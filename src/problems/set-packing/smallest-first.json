@@ -1,0 +1,35 @@
+{
+  "id": "smallest-first",
+  "problem": "set-packing",
+  "name": "Greedy, smallest set first",
+  "primarySource": "wiki-independent-set",
+  "draftedBy": "ai",
+  "summary": "Go through the sets from smallest to largest and keep each one that shares no element with the sets already kept.",
+  "intuition": [
+    "Small sets use up few elements, so they leave more room for others. Taking them first is a cheap way to fit many in.",
+    "The result is always maximal: no remaining set could be added. When every set has at most k elements, any maximal packing has at least 1/k as many sets as the largest one, because each kept set can clash with at most k sets of the best packing (one per element) [@wiki-set-packing|Related problems] [@wiki-independent-set|In d-claw-free graphs]."
+  ],
+  "complexity": {
+    "time": "O(m log m + Σ|S|)",
+    "space": "O(n + m)",
+    "reasoning": "One sort of the m sets by size, then each element of each set is checked once against a hash set of used elements."
+  },
+  "guarantee": "Approximate: at least 1/k of the largest packing when no set has more than k elements [@wiki-independent-set|In d-claw-free graphs]. In general, no polynomial-time method can promise a constant factor unless P = NP [@wiki-set-packing|Complexity].",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "You want a quick, reasonable packing, especially when set sizes vary a lot.",
+  "worksWell": [
+    { "text": "On the meetings example it finds 3 meetings that share no one, the most possible, with 12 element checks.", "preset": "meetings", "compare": ["exact"] },
+    { "text": "On the trap for the fewest-conflicts rule it finds 3 sets, the optimum, where that rule finds 2.", "preset": "conflict-trap", "compare": ["fewest-conflicts"] }
+  ],
+  "fallsShort": [
+    { "text": "A small set can block two larger ones: it takes A = {1, 4} and then neither B nor C fits, so it packs 1 set where 2 are possible.", "preset": "small-blocks", "compare": ["fewest-conflicts"] },
+    { "text": "When all sets are the same size, size tells it nothing and it just takes them in input order: 5 of 24 random triples, against 7 for the fewest-conflicts rule and the optimum.", "preset": "random-24", "compare": ["fewest-conflicts", "exact"] }
+  ],
+  "correctness": "A set is kept only when none of its elements is used yet, so the kept sets are pairwise disjoint. For the 1/k bound: every set of the best packing either was kept or was skipped because it shares an element with a kept set. A kept set has at most k elements, and the best packing's sets are disjoint, so each kept set accounts for at most k of them [@wiki-independent-set|In d-claw-free graphs].",
+  "history": "Set packing was one of Karp's 21 NP-complete problems [@wiki-set-packing]. Seen as a graph problem, with one vertex per set and an edge between sets that clash, this is the simple greedy method for a maximal independent set [@wiki-set-packing|Equivalent problems].",
+  "learnMore": [
+    { "source": "wiki-set-packing", "locator": "Packing sets with a bounded size" },
+    { "source": "wiki-independent-set", "locator": "Approximation algorithms" }
+  ]
+}

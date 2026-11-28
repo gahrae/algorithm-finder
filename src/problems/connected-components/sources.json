@@ -1,0 +1,57 @@
+{
+  "skiena-repo-cc": {
+    "title": "Connected Components",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Connected_Components.html",
+    "free": true,
+    "kind": "web"
+  },
+  "erickson-graphs": {
+    "title": "Chapter 5: Basic Graph Algorithms",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/05-graphs.pdf",
+    "free": true,
+    "kind": "book-chapter",
+    "note": "Whatever-first search, depth-first and breadth-first search, and counting components."
+  },
+  "algs4-graph": {
+    "title": "4.1 Undirected Graphs",
+    "authors": "Robert Sedgewick and Kevin Wayne",
+    "in": "Algorithms, 4th edition (book website)",
+    "url": "https://algs4.cs.princeton.edu/41graph/",
+    "free": true,
+    "kind": "web"
+  },
+  "algs4-digraph": {
+    "title": "4.2 Directed Graphs",
+    "authors": "Robert Sedgewick and Kevin Wayne",
+    "in": "Algorithms, 4th edition (book website)",
+    "url": "https://algs4.cs.princeton.edu/42digraph/",
+    "free": true,
+    "kind": "web"
+  },
+  "algs4-uf": {
+    "title": "1.5 Case Study: Union-Find",
+    "authors": "Robert Sedgewick and Kevin Wayne",
+    "in": "Algorithms, 4th edition (book website)",
+    "url": "https://algs4.cs.princeton.edu/15uf/",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-component": { "title": "Component (graph theory)", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Component_(graph_theory)", "free": true, "kind": "encyclopedia" },
+  "wiki-scc": { "title": "Strongly connected component", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Strongly_connected_component", "free": true, "kind": "encyclopedia" },
+  "wiki-kosaraju": { "title": "Kosaraju's algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Kosaraju%27s_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-tarjan-scc": { "title": "Tarjan's strongly connected components algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Tarjan%27s_strongly_connected_components_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-disjoint-set": { "title": "Disjoint-set data structure", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Disjoint-set_data_structure", "free": true, "kind": "encyclopedia" },
+  "wiki-dfs": { "title": "Depth-first search", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Depth-first_search", "free": true, "kind": "encyclopedia" },
+  "graphology-components": {
+    "title": "graphology-components",
+    "authors": "graphology project",
+    "url": "https://graphology.github.io/standard-library/components.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

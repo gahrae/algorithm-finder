@@ -1,0 +1,196 @@
+{
+  "id": "approximate-string-matching",
+  "name": "Approximate String Matching",
+  "short": "Approximate string matching",
+  "family": "sets-strings",
+  "catalogueId": "Approximate_String_Matching",
+  "summary": "Find every place in a text where a pattern occurs with at most k typos: insertions, deletions or substitutions.",
+  "statement": {
+    "input": "A text T of length n, a pattern P of length m, and a number of edits k.",
+    "output": "Every position j in T such that some substring of T ending at j can be turned into P with at most k insertions, deletions and substitutions."
+  },
+  "primarySource": "skiena-repo-approximate-string-matching",
+  "draftedBy": "ai",
+  "aka": [
+    "fuzzy string search",
+    "fuzzy matching",
+    "string matching with errors",
+    "k-differences problem",
+    "edit distance search",
+    "Levenshtein search"
+  ],
+  "phrasings": [
+    "find a word even if it is misspelt",
+    "search allowing typos",
+    "did you mean",
+    "find a DNA sequence with a few mutations",
+    "fuzzy find in a log file",
+    "how many changes turn one word into another"
+  ],
+  "cues": [
+    "Small differences are allowed. If the match must be exact, see string matching.",
+    "The differences are counted as **edits**: inserting, deleting or replacing one character [@wiki-approximate-string-matching|Overview].",
+    "You want positions in a long text. To compare two whole strings, you only need the edit distance itself, which is one table [@erickson-dynprog|3.7]."
+  ],
+  "intro": [
+    "Skiena calls approximate matching fundamental to text processing, \"because we live in an error-prone world\": spelling correction must find the closest match for a word not in the dictionary, and DNA similarity searches look for genes that differ by mutations [@skiena-repo-approximate-string-matching].",
+    "Closeness is usually measured by edit distance, the fewest insertions, deletions and substitutions that turn one string into the other [@wiki-approximate-string-matching|Overview]. The classic search algorithm fills an m × n table in O(mn) time, and methods that skip parts of the table run in O(kn) time on average [@navarro-2001|5.1.2, 5.3]."
+  ],
+  "recommendations": [
+    {
+      "when": "Fuzzy search over a list of names or records in JavaScript",
+      "use": null,
+      "why": "Use a library such as Fuse.js, which ranks items with a bit-parallel matcher [@fusejs]."
+    },
+    {
+      "when": "Few errors compared with the pattern length",
+      "use": "ukkonen",
+      "why": "Fills each column only down to the last cell within k, O(kn) expected time [@navarro-2001|5.3]."
+    },
+    {
+      "when": "Many errors allowed, or weighted edit costs",
+      "use": "sellers",
+      "why": "The full table costs O(mn) whatever k is, and adapts easily to other distance functions [@navarro-2001|5.1]."
+    },
+    {
+      "when": "Testing your own implementation on tiny inputs",
+      "use": "brute-force",
+      "why": "It follows the definition directly, so it is easy to trust."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "ratio",
+        "text": "How many errors do you allow compared with the pattern length?",
+        "options": [
+          {
+            "value": "few",
+            "label": "A few, like 1 or 2 typos in a word"
+          },
+          {
+            "value": "many",
+            "label": "Many, like half the pattern"
+          }
+        ]
+      },
+      {
+        "id": "costs",
+        "text": "Do all edits cost the same?",
+        "options": [
+          {
+            "value": "same",
+            "label": "Yes, each edit counts 1"
+          },
+          {
+            "value": "weighted",
+            "label": "No, some edits cost more"
+          }
+        ]
+      },
+      {
+        "id": "size",
+        "text": "How big is the input?",
+        "options": [
+          {
+            "value": "tiny",
+            "label": "A few dozen characters, for testing"
+          },
+          {
+            "value": "real",
+            "label": "Real data"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "size": "tiny"
+        },
+        "use": "brute-force",
+        "reason": "On tiny inputs the definition itself is fast enough and is the easiest to check."
+      },
+      {
+        "if": {
+          "costs": "weighted"
+        },
+        "use": "sellers",
+        "reason": "The full dynamic programming table is among the most flexible methods for other distance functions [@navarro-2001|5.1]."
+      },
+      {
+        "if": {
+          "ratio": "many"
+        },
+        "use": "sellers",
+        "reason": "With a high error level most cells stay within k, so the cut-off saves little and the plain table is simpler."
+      },
+      {
+        "if": {},
+        "use": "ukkonen",
+        "reason": "With few errors most of each column is already above k, so skipping it gives O(kn) expected time [@navarro-2001|5.3]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "special-case",
+      "target": "String_Matching",
+      "note": "With k = 0 the problem is exact string matching."
+    },
+    {
+      "type": "related",
+      "target": "Longest_Common_Substring",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-approximate-string-matching]."
+    },
+    {
+      "type": "related",
+      "target": "Suffix_Trees_and_Arrays",
+      "note": "Indexes such as suffix trees make repeated searches of the same text faster [@wiki-approximate-string-matching|Online versus offline]."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "Fuse.js",
+      "lang": "JavaScript",
+      "source": "fusejs",
+      "note": "Typo-tolerant search over lists of strings or objects, with no dependencies. It returns the matching items with a score [@fusejs]."
+    },
+    {
+      "name": "TRE and agrep",
+      "lang": "C",
+      "source": "skiena-repo-approximate-string-matching",
+      "note": "Approximate regular expression matching libraries listed on Skiena's repository page [@skiena-repo-approximate-string-matching]."
+    }
+  ],
+  "workedExample": {
+    "title": "Skipping cells that cannot matter",
+    "steps": [
+      "**Situation.** Searching 100 letters of DNA for an 8-letter probe, allowing 1 mutation.",
+      "**Run.** [#dna-small-k|Load the DNA search|brute-force,sellers]. Brute force computes 34,080 table cells. Sellers' single table computes 800 (8 × 100) and finds the same single match.",
+      "**Why.** Brute force builds a new table for every substring, but the substrings ending at one position share almost all their work. Sellers' method shares it by letting a match start anywhere: the top row of the table is all zeros [@navarro-2001|5.1.2].",
+      "**Better still.** [#dna-small-k|Compare with the cut-off|sellers,ukkonen]. Ukkonen's cut-off computes 337 cells. Most columns pass k after a few rows, and below that point the exact values cannot change the answer [@navarro-2001|5.3].",
+      "**But not always.** [#dna-large-k|Allow 4 errors|sellers,ukkonen]. With half the pattern allowed to differ, 36 positions match and the cut-off still computes 761 of the 800 cells."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "navarro-2001"
+    },
+    {
+      "source": "erickson-dynprog",
+      "locator": "section 3.7, Edit Distance"
+    },
+    {
+      "source": "wiki-approximate-string-matching"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on approximate string matching"
+    },
+    {
+      "source": "clrs",
+      "locator": "chapter 15, problem on edit distance"
+    }
+  ]
+}

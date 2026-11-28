@@ -1,0 +1,38 @@
+{
+  "erickson-nphard": {
+    "title": "Chapter 12: NP-Hardness",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/12-nphard.pdf",
+    "free": true,
+    "kind": "book-chapter"
+  },
+  "skiena-repo-independent-set": {
+    "title": "Independent Set",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Independent_Set.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-independent-set": { "title": "Independent set (graph theory)", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Independent_set_(graph_theory)", "free": true, "kind": "encyclopedia" },
+  "wiki-maximal-independent-set": { "title": "Maximal independent set", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Maximal_independent_set", "free": true, "kind": "encyclopedia" },
+  "wiki-vertex-cover": { "title": "Vertex cover", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Vertex_cover", "free": true, "kind": "encyclopedia" },
+  "wiki-petersen-graph": { "title": "Petersen graph", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Petersen_graph", "free": true, "kind": "encyclopedia" },
+  "networkx-independent-set": {
+    "title": "maximum_independent_set (approximation)",
+    "authors": "NetworkX developers",
+    "in": "NetworkX documentation",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.approximation.clique.maximum_independent_set.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "kamis": {
+    "title": "KaMIS: Karlsruhe Maximum Independent Sets",
+    "authors": "KarlsruheMIS developers",
+    "url": "https://github.com/KarlsruheMIS/KaMIS",
+    "free": true,
+    "kind": "software"
+  }
+}

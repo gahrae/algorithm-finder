@@ -1,0 +1,63 @@
+{
+  "skiena-repo-range-search": {
+    "title": "Range Search",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Range_Search.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-range-searching": {
+    "title": "Range searching",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Range_searching",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "algs4-geometric-search": {
+    "title": "6.2 Geometric Search",
+    "authors": "Robert Sedgewick and Kevin Wayne",
+    "in": "Algorithms, 4th edition (book website)",
+    "url": "https://algs4.cs.princeton.edu/92search/",
+    "free": true,
+    "kind": "web",
+    "note": "Draft section: gridding, 2-d trees, range search and nearest neighbour."
+  },
+  "wiki-k-d-tree": {
+    "title": "k-d tree",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/K-d_tree",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "kdbush": {
+    "title": "KDBush",
+    "authors": "Vladimir Agafonkin",
+    "url": "https://github.com/mourner/kdbush",
+    "free": true,
+    "kind": "code"
+  },
+  "flatbush": {
+    "title": "Flatbush",
+    "authors": "Vladimir Agafonkin",
+    "url": "https://github.com/mourner/flatbush",
+    "free": true,
+    "kind": "code"
+  },
+  "deberg-cgaa": {
+    "title": "Computational Geometry: Algorithms and Applications, 3rd edition",
+    "authors": "Mark de Berg, Otfried Cheong, Marc van Kreveld and Mark Overmars",
+    "year": 2008,
+    "in": "Springer",
+    "free": false,
+    "kind": "book",
+    "note": "Not free. Cited for further reading; nothing on this site is copied from it."
+  },
+  "rbush": {
+    "title": "RBush",
+    "authors": "Vladimir Agafonkin",
+    "url": "https://github.com/mourner/rbush",
+    "free": true,
+    "kind": "code"
+  }
+}

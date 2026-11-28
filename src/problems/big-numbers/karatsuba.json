@@ -1,0 +1,68 @@
+{
+  "id": "karatsuba",
+  "problem": "big-numbers",
+  "name": "Karatsuba multiplication",
+  "primarySource": "erickson-recursion",
+  "draftedBy": "ai",
+  "summary": "Split both numbers in half. The four half-size products of the obvious split can be replaced by three, because the middle term can be worked out from the other two and one extra product.",
+  "intuition": [
+    "Write x = x₁·10^h + x₀ and y = y₁·10^h + y₀. The product needs x₁y₁, x₀y₀ and the middle term x₁y₀ + x₀y₁. Splitting and recursing on all four products is still quadratic, since every digit still meets every digit [@erickson-recursion|Fast Multiplication].",
+    "The trick: x₁y₀ + x₀y₁ = x₁y₁ + x₀y₀ − (x₁ − x₀)(y₁ − y₀). Two of those products are already needed, so the middle term costs only one more multiplication [@erickson-recursion|Fast Multiplication]. This version uses the differences rather than the sums, which keeps the factors to h digits; GMP uses the same form [@gmp-karatsuba].",
+    "This version recurses all the way down to one-digit numbers, to show the method in its pure form."
+  ],
+  "complexity": {
+    "time": "O(n^1.585)",
+    "space": "O(n)",
+    "reasoning": "The recurrence is T(n) = 3T(n/2) + O(n), which solves to O(n^(log₂ 3)) = O(n^1.58496) [@erickson-recursion|Fast Multiplication]. For n a power of two, recursing down to one digit makes 3^(log₂ n) single-digit multiplications [@wiki-karatsuba|Time complexity analysis]. The pieces at each level are half the size of the level above, so the extra space adds up to O(n)."
+  },
+  "guarantee": "Exact.",
+  "exact": true,
+  "ease": "Moderate (signs and shifts need care)",
+  "chooseWhen": "Both numbers are long (hundreds of digits or more) and of similar length.",
+  "worksWell": [
+    {
+      "text": "Long numbers: 256 digits × 256 digits takes 5,242 digit multiplications, against 65,536 for schoolbook. That is under 3⁸ = 6,561, since some differences x₁ − x₀ come out shorter than h digits.",
+      "preset": "two-fifty-six-digits",
+      "compare": [
+        "schoolbook"
+      ]
+    },
+    {
+      "text": "Counting every digit operation, it is ahead of schoolbook by 64 digits: 9,869 against 12,288.",
+      "preset": "sixty-four-digits",
+      "compare": [
+        "schoolbook"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Short numbers: at 16 digits it makes only 62 digit multiplications, but 885 digit additions, so 947 operations in all against 768 for schoolbook. Wikipedia notes the extra additions and shifts can make it slower than long multiplication for small n [@wiki-karatsuba|Time complexity analysis].",
+      "preset": "sixteen-digits",
+      "compare": [
+        "schoolbook"
+      ]
+    },
+    {
+      "text": "Very different lengths: 64 digits × 4 digits takes 2,551 operations, against 768 for schoolbook, because the short number is split into pieces that are mostly zero.",
+      "preset": "unbalanced",
+      "compare": [
+        "schoolbook"
+      ]
+    }
+  ],
+  "correctness": "For any split point h, x·y = x₁y₁·10^(2h) + (x₁y₀ + x₀y₁)·10^h + x₀y₀, and the middle coefficient equals x₁y₁ + x₀y₀ − (x₁ − x₀)(y₁ − y₀) by expanding the brackets. The three recursive products are of smaller numbers, so by induction they are correct, and the combination is exact [@erickson-recursion|Fast Multiplication].",
+  "history": "In 1960 Kolmogorov stated the conjecture that multiplication needs on the order of n² operations; within a week Anatoly Karatsuba, then a 23-year-old student, found this method, published in 1962 [@wiki-karatsuba|History]. Erickson notes that the form with differences used here is a simplification due to Knuth [@erickson-recursion|Fast Multiplication].",
+  "learnMore": [
+    {
+      "source": "erickson-recursion",
+      "locator": "Fast Multiplication"
+    },
+    {
+      "source": "wiki-karatsuba"
+    },
+    {
+      "source": "gmp-karatsuba"
+    }
+  ]
+}

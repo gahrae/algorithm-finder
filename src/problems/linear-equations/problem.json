@@ -1,0 +1,86 @@
+{
+  "id": "linear-equations",
+  "name": "Solving Linear Equations",
+  "short": "Linear equations",
+  "family": "numerical",
+  "catalogueId": "Solving_Linear_Equations",
+  "summary": "Find the values of n unknowns that satisfy n linear equations at once.",
+  "statement": {
+    "input": "An n × n matrix A of coefficients and a vector b of n right-hand sides.",
+    "output": "A vector x with Ax = b, or a report that no unique solution exists (A is singular)."
+  },
+  "primarySource": "skiena-repo-linear-equations",
+  "draftedBy": "ai",
+  "aka": ["system of linear equations", "simultaneous equations", "Ax = b", "linear system", "matrix equation", "linear solve"],
+  "phrasings": [
+    "solve these simultaneous equations",
+    "find x, y and z from three equations",
+    "solve Ax = b in JavaScript",
+    "balance a set of linear constraints exactly",
+    "fit unknowns so every equation holds",
+    "invert a matrix to get the answer"
+  ],
+  "cues": [
+    "Every equation is a **weighted sum of the unknowns** equal to a number, with no squares or products of unknowns.",
+    "There are as many equations as unknowns, and you want the one point that satisfies all of them.",
+    "If you only need the answer to hold approximately, or there are more equations than unknowns, you are looking at least squares instead."
+  ],
+  "intro": [
+    "Skiena's advice is blunt: good solvers are freely available, so there is likely no good reason to write your own, especially for large systems [@skiena-repo-linear-equations]. It still pays to know how they work, because the failures are easy to hit.",
+    "Gaussian elimination adds multiples of one equation to another until the system is triangular, then reads the unknowns off from the bottom up [@skiena-repo-linear-equations]. For n equations this takes about 2n³/3 arithmetic operations [@wiki-gaussian-elimination|Computational efficiency]. The catch is the pivot, the number you divide by at each step: if it is zero the plain method stops, and if it is tiny, rounding errors are amplified [@wiki-pivot-element|Examples of systems that require pivoting].",
+    "Iterative methods such as Jacobi and Gauss–Seidel start from a guess and improve it equation by equation. Each sweep is cheap, but they are only guaranteed to converge for special matrices, such as strictly diagonally dominant ones [@wiki-gauss-seidel|Convergence]."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "math.js has lusolve, which solves A x = b for an invertible n × n matrix through its LU decomposition [@mathjs-lusolve]." },
+    { "when": "Any small or dense system", "use": "gauss-partial-pivoting", "why": "Partial pivoting is usually considered stable for general matrices, and it handles zero pivots by swapping rows [@wiki-gaussian-elimination|Numeric instability]." },
+    { "when": "Large sparse system with a strong diagonal", "use": "gauss-seidel", "why": "Converges for strictly diagonally dominant or symmetric positive-definite matrices, and needs only one vector of storage [@wiki-gauss-seidel|Convergence]." },
+    { "when": "Iterating in parallel", "use": "jacobi", "why": "Every update in a sweep reads only the previous sweep, so they are independent; Gauss–Seidel's updates are much harder to run in parallel [@wiki-gauss-seidel|Discussion]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "size", "text": "How big is the system?", "options": [
+        { "value": "small", "label": "Up to a few thousand unknowns, mostly non-zero" },
+        { "value": "sparse", "label": "Very large, with most coefficients zero" }
+      ] },
+      { "id": "dominant", "text": "In each row, is the diagonal coefficient bigger than the others put together?", "help": "This is strict diagonal dominance. It often holds for systems from physical simulations.", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No, or not sure" }
+      ] },
+      { "id": "parallel", "text": "Will you run it on many cores or a GPU?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "size": "sparse", "dominant": "yes", "parallel": "yes" }, "use": "jacobi", "reason": "Jacobi converges for strictly diagonally dominant matrices and its updates are independent within a sweep [@wiki-jacobi-method|Convergence] [@wiki-gauss-seidel|Discussion]." },
+      { "if": { "size": "sparse", "dominant": "yes" }, "use": "gauss-seidel", "reason": "Gauss–Seidel converges for strictly diagonally dominant matrices [@wiki-gauss-seidel|Convergence]. On the 4 × 4 example here it needs 11 sweeps against 28 for Jacobi." },
+      { "if": {}, "use": "gauss-partial-pivoting", "reason": "Without a guarantee of convergence, use a direct method. Partial pivoting avoids zero and tiny pivots [@wiki-pivot-element|Partial, rook, and complete pivoting]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Determinants_and_Permanents", "note": "Elimination also gives the determinant: it is the product of the pivots, with a sign for each row swap [@wiki-gaussian-elimination|Computing determinants]." },
+    { "type": "related", "target": "Matrix_Multiplication", "note": "Listed as related by Skiena's repository [@skiena-repo-linear-equations]." },
+    { "type": "related", "target": "Bandwidth_Reduction", "note": "Listed as related by Skiena's repository [@skiena-repo-linear-equations]: reordering a sparse matrix keeps its non-zeros near the diagonal." },
+    { "type": "related", "target": "Linear_Programming", "note": "Linear inequalities instead of equations, with something to maximise." }
+  ],
+  "libraries": [
+    { "name": "math.js lusolve", "lang": "JavaScript", "source": "mathjs-lusolve", "note": "Solves A x = b for an invertible n × n matrix, or reuses a decomposition from math.lup(A) [@mathjs-lusolve]." }
+  ],
+  "workedExample": {
+    "title": "Why solvers swap rows",
+    "steps": [
+      "**Situation.** Two equations: 10⁻²⁰·x₁ + x₂ = 1 and x₁ + x₂ = 2. The answer is x₁ ≈ 1, x₂ ≈ 1.",
+      "**Run.** [#tiny-pivot|Load the system|gauss-naive,gauss-partial-pivoting]. Plain elimination divides by 10⁻²⁰, subtracts 10²⁰ times the first equation from the second, and the 1 and 2 are lost in rounding. It returns x₁ = 0, and Ax misses b by 1 in the second equation.",
+      "**Why.** Dividing by a number close to zero amplifies any error already present [@wiki-gaussian-elimination|Numeric instability]. Wikipedia shows the same effect with four-digit arithmetic: a pivot of 0.003 turns the answer x₁ = 10 into about 9873 [@wiki-pivot-element|Examples of systems that require pivoting].",
+      "**Fix.** Partial pivoting first swaps the two rows so the pivot is 1, the largest entry in the column [@wiki-pivot-element|Partial, rook, and complete pivoting]. It returns (1, 1) with the same 6 multiplications and divisions plus one swap.",
+      "**And a zero pivot.** [#zero-pivot|Try a system with a zero on the diagonal|gauss-naive,gauss-partial-pivoting]. Plain elimination stops at column 2; one swap fixes it."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-gaussian-elimination" },
+    { "source": "cp-gauss-linear" },
+    { "source": "wiki-gauss-seidel" },
+    { "source": "skiena-adm", "locator": "catalogue entry on solving linear equations" },
+    { "source": "clrs", "locator": "chapter on matrix operations (LUP decomposition)" }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "fourier-transform",
+  "name": "Discrete Fourier Transform",
+  "short": "Fourier transform",
+  "family": "numerical",
+  "catalogueId": "Discrete_Fourier_Transform",
+  "summary": "Turn n evenly spaced samples of a signal into n complex numbers that say how much of each frequency it contains.",
+  "statement": {
+    "input": "A sequence of n samples x[0], …, x[n − 1] (real numbers here).",
+    "output": "X[0], …, X[n − 1] with X[k] = Σ_j x[j] · e^(−2πi·jk/n). |X[k]| is the strength of the frequency that repeats k times over the n samples."
+  },
+  "primarySource": "skiena-repo-dft",
+  "draftedBy": "ai",
+  "aka": ["DFT", "FFT", "fast Fourier transform", "spectrum", "frequency domain", "Cooley–Tukey"],
+  "phrasings": [
+    "find the main frequency in this signal",
+    "show the spectrum of an audio clip",
+    "filter out high-frequency noise",
+    "multiply two large polynomials quickly",
+    "speed up a convolution",
+    "FFT in JavaScript"
+  ],
+  "cues": [
+    "You have **evenly spaced samples** in time or space and care about repeating patterns, not individual values.",
+    "You need a convolution, a polynomial product or a correlation of long sequences: these become cheap pointwise products after a transform.",
+    "The question is \"which frequencies are present, and how strong\"."
+  ],
+  "intro": [
+    "Skiena notes that computer scientists tend to be unfamiliar with Fourier transforms, while electrical engineers eat them for breakfast. The transform converts samples into the frequency domain, where filtering, compression and convolution become easy. Convolving two sequences directly takes O(n²), while O(n lg n) suffices with the fast Fourier transform [@skiena-repo-dft].",
+    "Applying the definition costs O(n²) operations. Fast Fourier transforms reduce that to O(n log n), and the difference can be enormous for sequences of thousands or millions of samples [@wiki-fft]. The common radix-2 version needs n to be a power of two; more general versions handle any n [@erickson-fft|A.6]."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "math.js has fft (and ifft) for arrays and matrices, returning complex values [@mathjs-fft]." },
+    { "when": "n is a power of two", "use": "fft-radix2", "why": "The simplest and most common form of Cooley–Tukey [@wiki-cooley-tukey|The radix-2 DIT case]; (n/2) log₂ n multiplications." },
+    { "when": "n is not a power of two", "use": "fft-mixed-radix", "why": "Cooley–Tukey works for any composite n = pq, recursively [@erickson-fft|A.6]." },
+    { "when": "Only a few frequencies, or tiny n", "use": "naive-dft", "why": "Each X[k] is one sum of n terms, so a handful of frequencies cost only a handful of passes." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "pow2", "text": "Is the number of samples a power of two (8, 16, …, 1024, …)?", "help": "You can often choose it, by changing the window or padding with zeros [@wiki-cooley-tukey|The radix-2 DIT case].", "options": [
+        { "value": "yes", "label": "Yes, or I can choose it" },
+        { "value": "no", "label": "No, it is fixed" }
+      ] },
+      { "id": "few", "text": "Do you need every frequency, or just a few?", "options": [
+        { "value": "all", "label": "All of them" },
+        { "value": "few", "label": "Only a few" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "few": "few" }, "use": "naive-dft", "reason": "One X[k] costs n multiplications straight from the definition, so a few frequencies are cheaper than a full FFT." },
+      { "if": { "pow2": "yes" }, "use": "fft-radix2", "reason": "O(n log n) and the simplest FFT to write [@wiki-cooley-tukey|The radix-2 DIT case]." },
+      { "if": {}, "use": "fft-mixed-radix", "reason": "Handles any composite n; O(n log n) when the prime factors are small [@erickson-fft|A.6]." }
+    ]
+  },
+  "related": [
+    { "type": "used-inside", "target": "Arbitrary-Precision_Arithmetic", "note": "Multiplying long integers is a convolution, which the FFT speeds up from O(n²) to O(n lg n) [@skiena-repo-dft]." },
+    { "type": "related", "target": "Matrix_Multiplication", "note": "The DFT is a fixed n × n matrix times a vector; the FFT is a fast way to do that one product [@erickson-fft|A.3]." },
+    { "type": "related", "target": "Solving_Linear_Equations", "note": "Recovering coefficients from samples means inverting a Vandermonde matrix; at the roots of unity the inverse is another DFT [@erickson-fft|A.7]." }
+  ],
+  "libraries": [
+    { "name": "math.js fft", "lang": "JavaScript", "source": "mathjs-fft", "note": "N-dimensional Fourier transform of an array or matrix, with ifft for the inverse [@mathjs-fft]." }
+  ],
+  "workedExample": {
+    "title": "Finding the note in a noisy signal",
+    "steps": [
+      "**Situation.** 128 samples of a tone that repeats 10 times, buried in random noise. Looking at the samples, the tone is hard to see.",
+      "**Run.** [#noisy-128|Load the noisy tone|naive-dft,fft-radix2]. Both give the same 128 complex numbers. At the end the bars show |X[k]|: one tall bar at k = 10, and its mirror image at k = 118.",
+      "**Why the mirror.** For real input, X[n − k] is the complex conjugate of X[k], so half the output repeats the other half [@wiki-dft|DFT of real and purely imaginary signals].",
+      "**Cost.** The definition needs 128² = 16,384 complex multiplications. The radix-2 FFT splits the samples into even and odd halves, transforms each and combines them, for (n/2) log₂ n = 448 [@wiki-cooley-tukey|The radix-2 DIT case].",
+      "**When n is awkward.** [#twelve|Try 12 samples|fft-radix2,fft-mixed-radix]: the radix-2 version refuses, but splitting 12 = 2 × 2 × 3 still works, with 36 multiplications against 144."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-fft" },
+    { "source": "wiki-cooley-tukey" },
+    { "source": "wiki-dft" },
+    { "source": "skiena-adm", "locator": "catalogue entry on the discrete Fourier transform" },
+    { "source": "clrs", "locator": "chapter on polynomials and the FFT" }
+  ]
+}

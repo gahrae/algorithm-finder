@@ -1,0 +1,31 @@
+{
+  "skiena-repo-satisfiability": {
+    "title": "Satisfiability",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Satisfiability.html",
+    "free": true,
+    "kind": "web"
+  },
+  "erickson-nphard": {
+    "title": "Chapter 12: NP-Hardness",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/12-nphard.pdf",
+    "free": true,
+    "kind": "book-chapter"
+  },
+  "wiki-sat": { "title": "Boolean satisfiability problem", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Boolean_satisfiability_problem", "free": true, "kind": "encyclopedia" },
+  "wiki-dpll": { "title": "DPLL algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/DPLL_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-walksat": { "title": "WalkSAT", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/WalkSAT", "free": true, "kind": "encyclopedia" },
+  "wiki-2sat": { "title": "2-satisfiability", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/2-satisfiability", "free": true, "kind": "encyclopedia" },
+  "logic-solver": {
+    "title": "Logic Solver (README)",
+    "authors": "Meteor Development Group",
+    "url": "https://github.com/meteor/logic-solver",
+    "free": true,
+    "kind": "docs",
+    "note": "A JavaScript SAT solver containing MiniSat compiled with Emscripten. Published on npm as logic-solver."
+  }
+}

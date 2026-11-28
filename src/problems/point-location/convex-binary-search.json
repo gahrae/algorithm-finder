@@ -1,0 +1,44 @@
+{
+  "id": "convex-binary-search",
+  "problem": "point-location",
+  "name": "Binary search (convex polygons only)",
+  "primarySource": "cp-point-in-convex-polygon",
+  "draftedBy": "ai",
+  "summary": "For a convex polygon, the diagonals from one corner cut it into a fan of triangles ordered by angle. Binary search finds the triangle the query point could be in, and one more test decides it.",
+  "intuition": [
+    "Seen from one corner p0, the other corners of a convex polygon appear in angular order, so the orientation test against p0→p(i) works like a comparison in a sorted list [@cp-point-in-convex-polygon|Algorithm].",
+    "This only pays off when many points are tested against the same polygon: checking that the polygon is convex takes a pass over all its corners, once."
+  ],
+  "complexity": {
+    "time": "O(log n) per query, after O(n) setup",
+    "space": "O(1) extra",
+    "reasoning": "Binary search over the n − 2 fan triangles, one orientation test per step, plus a few tests at the start and end [@cp-point-in-convex-polygon|Algorithm]."
+  },
+  "guarantee": "Exact for integer coordinates. Refuses polygons that are not strictly convex.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Many queries against one convex polygon.",
+  "worksWell": [
+    {
+      "text": "On the 64-corner convex polygon a query takes 9 orientation tests, against 66 for ray casting. The convexity check (126 tests) is paid once.",
+      "preset": "convex-64",
+      "compare": ["ray-casting"]
+    },
+    {
+      "text": "Points on the boundary are reported as such, here a point in the middle of an edge.",
+      "preset": "on-edge"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Concave polygons are out of scope: it refuses this one. General polygons need a point location structure such as slab decomposition instead [@wiki-point-location|Slab decomposition].",
+      "preset": "concave"
+    }
+  ],
+  "correctness": "In a convex polygon listed counterclockwise, every corner p(i) is counterclockwise of p(i−1) as seen from p0. So 'q is counterclockwise of p0→p(i)' is true for a prefix of the corners and false after, and binary search finds the boundary. The point is inside exactly when it is inside that one fan triangle [@cp-point-in-convex-polygon|Algorithm].",
+  "history": "A standard technique in programming-contest geometry; cp-algorithms gives a version for convex polygons with integer corners [@cp-point-in-convex-polygon].",
+  "learnMore": [
+    { "source": "cp-point-in-convex-polygon" },
+    { "source": "wiki-point-in-polygon", "locator": "Special cases" }
+  ]
+}

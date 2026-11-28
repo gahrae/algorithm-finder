@@ -1,0 +1,35 @@
+{
+  "id": "nelder-mead",
+  "problem": "optimization",
+  "name": "Nelder–Mead (downhill simplex)",
+  "primarySource": "wiki-nelder-mead",
+  "draftedBy": "ai",
+  "summary": "Keep a triangle of three points. Flip the worst corner through the other two, stretch the triangle if that worked well, pull it in if it did not, and shrink it toward the best corner when nothing helps.",
+  "intuition": [
+    "It only compares function values, so it needs no derivatives at all. That is why it is popular for functions whose derivatives are unknown, noisy or do not exist [@wiki-nelder-mead].",
+    "The moves let the triangle stretch along a valley, turn with it, and shrink once it is near the bottom. This version uses the standard coefficients: reflect 1, expand 2, contract ½, shrink ½ [@wiki-nelder-mead|One possible variation of the NM algorithm]."
+  ],
+  "complexity": {
+    "time": "1 or 2 function evaluations per move, occasionally d + 2 (a shrink); no derivatives",
+    "space": "O(d²): d + 1 points of d coordinates",
+    "reasoning": "Each move evaluates the reflected point and perhaps one expanded or contracted point; a shrink re-evaluates every corner except the best [@wiki-nelder-mead|One possible variation of the NM algorithm]."
+  },
+  "guarantee": "None: it is a heuristic and can converge to points that are not stationary [@wiki-nelder-mead].",
+  "exact": false,
+  "ease": "Moderate",
+  "chooseWhen": "No derivatives are available, the function is not smooth, and there are only a few variables.",
+  "worksWell": [
+    { "text": "Rosenbrock's curved valley: reaches (1, 1) with 210 function evaluations and no gradient. Gradient descent is still short after 200 steps (1,868 evaluations).", "preset": "rosenbrock", "compare": ["gradient-descent"] },
+    { "text": "Kinks do not bother it: on the sharp diagonal valley it reaches the minimum (0.5, 0.5) with 177 evaluations, where gradient descent and coordinate search both get stuck.", "preset": "kink", "compare": ["gradient-descent", "coordinate-golden"] }
+  ],
+  "fallsShort": [
+    { "text": "Simple problems still cost dozens of evaluations: 137 on the round bowl, which gradient descent solves with 3 evaluations and 2 gradients.", "preset": "bowl", "compare": ["gradient-descent"] },
+    { "text": "With no derivatives it cannot tell a true minimum from a point where it has merely stalled. SciPy's documentation suggests derivative-based methods when derivatives can be trusted, for better performance in general [@scipy-minimize]." }
+  ],
+  "correctness": "Every accepted move replaces the worst corner by a better point, or shrinks the triangle toward the best corner, so the best value found never gets worse. There is no proof that the triangle ends at a minimum; Wikipedia notes it can converge to non-stationary points [@wiki-nelder-mead].",
+  "history": "Proposed by John Nelder and Roger Mead in 1965, building on an earlier simplex method by Spendley, Hext and Himsworth [@wiki-nelder-mead].",
+  "learnMore": [
+    { "source": "wiki-nelder-mead" },
+    { "source": "fmin-js" }
+  ]
+}

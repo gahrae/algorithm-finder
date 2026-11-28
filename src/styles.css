@@ -7,7 +7,7 @@
   --border: #dcdcdc;
   --accent: #1f3a5f;
   --accent-soft: #e4e9f0;
-  --hot: #e5484d;
+  --hot: #e8590c;
   --good: #18794e;
   --good-soft: #ddf3e6;
   --warn: #9a5b00;
@@ -36,7 +36,7 @@
   --border: #333333;
   --accent: #9db8de;
   --accent-soft: #22303f;
-  --hot: #ff6369;
+  --hot: #ff922b;
   --good: #4cc38a;
   --good-soft: #173226;
   --warn: #f1a10d;
@@ -61,7 +61,7 @@
     --border: #333333;
     --accent: #9db8de;
     --accent-soft: #22303f;
-    --hot: #ff6369;
+    --hot: #ff922b;
     --good: #4cc38a;
     --good-soft: #173226;
     --warn: #f1a10d;
@@ -1719,3 +1719,408 @@ pre.licence-text {
   border-radius: 6px;
   font-size: 0.82rem;
 }
+
+/* ---- Shared mark classes (tables, cells, bins, records) ---- */
+.mark-hot {
+  background: color-mix(in srgb, var(--hot) 25%, transparent);
+  fill: var(--hot);
+}
+.mark-good,
+.mark-chosen {
+  background: var(--good-soft);
+  fill: var(--good);
+}
+.mark-bad {
+  background: var(--bad-soft);
+  fill: var(--bad);
+}
+.mark-done {
+  background: color-mix(in srgb, var(--settled) 22%, transparent);
+  fill: var(--settled);
+}
+.mark-muted {
+  opacity: 0.45;
+  fill: var(--muted);
+}
+.mark-accent {
+  background: var(--accent-soft);
+  fill: var(--accent);
+}
+
+/* ---- Step extras ---- */
+.panel-extras:empty {
+  display: none;
+}
+.step-extras {
+  margin-top: 8px;
+  display: grid;
+  gap: 8px;
+}
+.step-table-wrap {
+  overflow-x: auto;
+}
+table.step-table {
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.step-table th,
+.step-table td {
+  border: 1px solid var(--border);
+  padding: 2px 6px;
+  text-align: center;
+  min-width: 1.8em;
+}
+.step-table th {
+  background: var(--surface-2);
+  font-weight: 600;
+}
+.step-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.chip-item {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+}
+pre.step-output {
+  margin: 0;
+  padding: 6px 8px;
+  max-height: 160px;
+  overflow: auto;
+  background: var(--code-bg);
+  border-radius: 4px;
+  font-size: 0.78rem;
+  white-space: pre-wrap;
+}
+
+/* ---- Form-based kinds ---- */
+.fields-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: flex-end;
+  width: 100%;
+}
+.field-control {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.field-wide {
+  flex: 1 1 260px;
+}
+.fields-form input[type='text'],
+.fields-form input[type='number'],
+.fields-form textarea,
+.fields-form select {
+  font: inherit;
+  font-size: 0.88rem;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  width: 100%;
+}
+.fields-form textarea {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+.generators {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.form-error {
+  color: var(--bad);
+  flex-basis: 100%;
+}
+.form-error:empty {
+  display: none;
+}
+
+/* Array bars */
+.bar {
+  fill: var(--accent);
+  opacity: 0.8;
+}
+.bar-muted {
+  opacity: 0.25;
+}
+.bar-done {
+  fill: var(--good);
+  opacity: 0.9;
+}
+.bar-hl {
+  stroke: var(--hot);
+  stroke-width: 2;
+}
+.bar-compare {
+  fill: var(--hot);
+  opacity: 1;
+}
+.bar-swap {
+  fill: var(--bad);
+  opacity: 1;
+}
+.bar-value,
+.bar-index,
+.bar-mark,
+.bar-pointer,
+.bin-label {
+  font-size: 10px;
+  text-anchor: middle;
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.bar-value {
+  fill: var(--text);
+}
+.bar-mark {
+  fill: var(--hot);
+  font-weight: 700;
+}
+.bar-pointer {
+  fill: var(--accent);
+  font-weight: 700;
+}
+.bar-axis {
+  stroke: var(--border);
+}
+
+/* Text cells */
+.text-view {
+  padding: 8px;
+  background: var(--viz-bg);
+  border-radius: 4px;
+  overflow-x: auto;
+}
+.text-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+.text-label {
+  min-width: 60px;
+  text-align: right;
+}
+.cells {
+  display: flex;
+}
+.cell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cell-w, 22px);
+  height: calc(var(--cell-w, 22px) + 4px);
+  border: 1px solid var(--border);
+  margin-right: -1px;
+  font-family: var(--mono);
+  font-size: calc(var(--cell-w, 22px) * 0.6);
+  background: var(--surface);
+}
+.cell.mark-hot {
+  background: color-mix(in srgb, var(--hot) 30%, var(--surface));
+}
+.cell.mark-good,
+.cell.mark-chosen {
+  background: var(--good-soft);
+  border-color: var(--good);
+}
+.cell.mark-bad {
+  background: var(--bad-soft);
+  border-color: var(--bad);
+}
+.cell.mark-done {
+  background: color-mix(in srgb, var(--settled) 25%, var(--surface));
+}
+.cell.mark-accent {
+  background: var(--accent-soft);
+}
+.cell.mark-muted {
+  opacity: 0.4;
+}
+.cell-pad {
+  border-color: transparent;
+  background: transparent;
+}
+.cell-pointer {
+  position: absolute;
+  top: 100%;
+  font-size: 9px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* Grid, records, number views */
+.grid-view,
+.records-view,
+.number-view {
+  padding: 8px;
+  background: var(--viz-bg);
+  border-radius: 4px;
+  display: grid;
+  gap: 10px;
+  overflow-x: auto;
+}
+.records-table tr.mark-chosen td,
+.records-table tr.mark-good td {
+  background: var(--good-soft);
+}
+.records-table tr.mark-hot td {
+  background: color-mix(in srgb, var(--hot) 22%, transparent);
+}
+.records-table tr.mark-bad td {
+  background: var(--bad-soft);
+}
+.records-table tr.mark-muted td {
+  opacity: 0.5;
+}
+.bin-outline {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 4 3;
+}
+.bin-item {
+  opacity: 0.85;
+}
+.bin-label {
+  fill: var(--on-accent);
+  font-weight: 600;
+}
+.number-value {
+  font-family: var(--mono);
+  font-size: 1.6rem;
+  word-break: break-all;
+}
+.number-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Points shapes */
+.shape {
+  fill: none;
+  stroke-width: 2;
+  stroke: var(--accent);
+}
+.shape-region {
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
+  stroke: color-mix(in srgb, var(--accent) 40%, transparent);
+  stroke-width: 1;
+}
+.shape-hull {
+  fill: color-mix(in srgb, var(--good) 10%, transparent);
+  stroke: var(--good);
+  stroke-width: 2.5;
+}
+.shape-split {
+  stroke: var(--muted);
+  stroke-dasharray: 5 4;
+  stroke-width: 1.5;
+}
+.shape-query {
+  stroke: var(--hot);
+  stroke-dasharray: 6 3;
+  fill: color-mix(in srgb, var(--hot) 8%, transparent);
+}
+.shape-good {
+  stroke: var(--good);
+}
+.shape-bad {
+  stroke: var(--bad);
+}
+.shape-hot {
+  stroke: var(--hot);
+}
+.shape-muted {
+  stroke: var(--muted);
+  opacity: 0.5;
+}
+.shape-text {
+  font-size: 11px;
+  fill: var(--text);
+  stroke: none;
+}
+.pt-hot circle {
+  fill: var(--hot);
+}
+.pt-good circle {
+  fill: var(--good);
+}
+.pt-bad circle {
+  fill: var(--bad);
+}
+.pt-muted circle {
+  opacity: 0.3;
+}
+.pt-accent circle {
+  fill: var(--accent);
+}
+.pt-done circle {
+  fill: var(--settled);
+}
+
+/* Graph classes and colour palette (for colouring problems) */
+.node-chosen circle,
+.node-good circle {
+  fill: var(--good);
+  stroke: var(--good);
+}
+.node-chosen .node-label,
+.node-good .node-label {
+  fill: #fff;
+}
+.node-hot circle {
+  fill: var(--hot);
+  stroke: var(--hot);
+}
+.node-done circle {
+  fill: var(--settled);
+}
+.node-muted {
+  opacity: 0.35;
+}
+.node-accent circle {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+}
+.edge-muted {
+  opacity: 0.3;
+}
+.node-c0 circle { fill: #e15759; }
+.node-c1 circle { fill: #4e79a7; }
+.node-c2 circle { fill: #59a14f; }
+.node-c3 circle { fill: #f28e2b; }
+.node-c4 circle { fill: #b07aa1; }
+.node-c5 circle { fill: #76b7b2; }
+.node-c6 circle { fill: #edc948; }
+.node-c7 circle { fill: #9c755f; }
+[class*='node-c'] .node-label { fill: #fff; }
+.edge-c0 { stroke: #e15759; stroke-width: 4; }
+.edge-c1 { stroke: #4e79a7; stroke-width: 4; }
+.edge-c2 { stroke: #59a14f; stroke-width: 4; }
+.edge-c3 { stroke: #f28e2b; stroke-width: 4; }
+.edge-c4 { stroke: #b07aa1; stroke-width: 4; }
+.edge-c5 { stroke: #76b7b2; stroke-width: 4; }
+.edge-c6 { stroke: #edc948; stroke-width: 4; }
+.edge-c7 { stroke: #9c755f; stroke-width: 4; }
+
+/* Highlight classes must win over the plain chip background. */
+.chip-item.mark-hot { background: color-mix(in srgb, var(--hot) 25%, var(--surface)); border-color: var(--hot); }
+.chip-item.mark-good,
+.chip-item.mark-chosen { background: var(--good-soft); border-color: var(--good); }
+.chip-item.mark-bad { background: var(--bad-soft); border-color: var(--bad); }
+.chip-item.mark-done { background: color-mix(in srgb, var(--settled) 25%, var(--surface)); }
+.chip-item.mark-accent { background: var(--accent-soft); border-color: var(--accent); }
+.chip-item.mark-muted { opacity: 0.45; }

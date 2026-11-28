@@ -1,0 +1,35 @@
+{
+  "id": "branch-and-reduce",
+  "problem": "independent-set",
+  "name": "Branch and reduce (exact)",
+  "primarySource": "wiki-independent-set",
+  "draftedBy": "ai",
+  "summary": "Take every vertex with at most one neighbour, since that is always safe. Then pick a vertex with many neighbours and try both cases: it is in the set (so its neighbours are out), or it is out. Skip any branch that can no longer beat the best set found.",
+  "intuition": [
+    "A vertex with no neighbours belongs in the set. A vertex with one neighbour can always replace that neighbour in a largest set, so it can be taken too. These safe moves shrink the graph without any guessing.",
+    "Branching on a vertex with many neighbours removes a lot of the graph in the 'in' case, which keeps the search tree small.",
+    "The bound: in any matching of what is left, each matched pair can give at most one vertex, so at most (vertices left) − (matched pairs) more can be added."
+  ],
+  "complexity": {
+    "time": "Exponential in the worst case; O(n + m) per search call",
+    "space": "O(n + m)",
+    "reasoning": "Each branch removes at least one vertex, so the search tree has at most 2ⁿ leaves. Trying every subset would take about n²·2ⁿ time; the best known algorithms bring this down to O(1.1996ⁿ) [@wiki-independent-set|Exact algorithms]. This simpler version has no such proven bound, but the safe moves and the matching bound cut most branches on sparse graphs."
+  },
+  "guarantee": "Exact: returns a largest independent set. Limited here to 50 vertices and 2,000,000 search calls.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "You need the true maximum on a graph of up to a few dozen vertices, or a sparse graph with many low-degree vertices.",
+  "worksWell": [
+    { "text": "Sparse graphs: the safe moves do most of the work. The 30-vertex network needs 13 search calls to prove that 14 is the maximum.", "preset": "network" },
+    { "text": "On a star the safe move alone solves it in one call: every spoke has one neighbour, so all six are taken.", "preset": "star", "compare": ["first-fit"] }
+  ],
+  "fallsShort": [
+    { "text": "The work grows exponentially with size: 73 search calls on the 50-vertex network against 13 on the 30-vertex one. This page refuses graphs above 50 vertices, and even the best known exact algorithms take time exponential in n [@wiki-independent-set|Exact algorithms].", "preset": "network-50" }
+  ],
+  "correctness": "Every independent set either contains the branching vertex v (and then none of its neighbours) or does not, so the two branches between them reach every independent set. The safe moves never lose a largest set, by the swap argument above, and a branch is only dropped when its upper bound is no better than a set already found.",
+  "history": "Wikipedia notes that the naive method, checking every subset, takes O(n²·2ⁿ) time, and that as of 2017 the best polynomial-space algorithm, by Xiao and Nagamochi, takes O(1.1996ⁿ) [@wiki-independent-set|Exact algorithms]. Those algorithms use many more reduction rules and a careful choice of branching vertex; this one keeps only the simplest.",
+  "learnMore": [
+    { "source": "wiki-independent-set", "locator": "Exact algorithms" },
+    { "source": "kamis" }
+  ]
+}

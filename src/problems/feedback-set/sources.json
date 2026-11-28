@@ -1,0 +1,21 @@
+{
+  "skiena-repo-feedback-set": {
+    "title": "Feedback Edge/Vertex Set",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Feedback_Edge_Vertex_Set.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-feedback-vertex-set": { "title": "Feedback vertex set", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Feedback_vertex_set", "free": true, "kind": "encyclopedia" },
+  "wiki-feedback-arc-set": { "title": "Feedback arc set", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Feedback_arc_set", "free": true, "kind": "encyclopedia" },
+  "wiki-cyclomatic-number": { "title": "Cyclomatic number (circuit rank)", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Cyclomatic_number", "free": true, "kind": "encyclopedia" },
+  "igraph-graphbase": {
+    "title": "GraphBase: feedback_arc_set and feedback_vertex_set",
+    "authors": "The igraph core team",
+    "in": "python-igraph API reference",
+    "url": "https://python.igraph.org/en/stable/api/igraph.GraphBase.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

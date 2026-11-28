@@ -1,0 +1,35 @@
+{
+  "id": "kosaraju",
+  "problem": "connected-components",
+  "name": "Kosaraju–Sharir (strong components)",
+  "primarySource": "erickson-dfs",
+  "draftedBy": "ai",
+  "summary": "Two depth-first searches. The first runs on the graph with every edge reversed and records the order in which vertices finish. The second runs on the original graph, taking start vertices in reverse finishing order; each start sweeps out exactly one strong component.",
+  "intuition": [
+    "A search from a vertex in a sink component (one that no edge leaves) reaches exactly that component and nothing else. The hard part is finding such a vertex. The last vertex to finish in a depth-first search of the reversed graph always lies in a sink component of the original [@erickson-dfs|Kosaraju and Sharir's Algorithm].",
+    "Taking start vertices in that order, each new search in the original graph finds exactly one strong component [@erickson-dfs|Kosaraju and Sharir's Algorithm]."
+  ],
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V + E)",
+    "reasoning": "Two complete traversals, each O(V + E) with adjacency lists [@wiki-kosaraju|Complexity]. It also needs the reversed graph, a second copy of the edges."
+  },
+  "guarantee": "Exact. Finds strong components; on an undirected graph these are the ordinary components.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "You need strong components and want the method that is easiest to get right.",
+  "worksWell": [
+    { "text": "Finds the 4 strong components of the one-way streets: the west loop, the east loop, and H and I each on their own, because no street leads back to them.", "preset": "one-way" },
+    { "text": "In a graph with no cycles, nothing can get back to where it started, so every vertex is its own strong component: 7 here [@algs4-digraph].", "preset": "tasks" }
+  ],
+  "fallsShort": [
+    { "text": "Every edge is examined twice, once in each pass: 22 looks for 11 one-way streets, against 11 for Tarjan's single pass. It is slower in practice than the one-pass methods [@wiki-kosaraju|Complexity].", "preset": "one-way", "compare": ["tarjan"] }
+  ],
+  "correctness": "Shrinking each strong component to a point leaves a DAG [@erickson-dfs|Strong Connectivity]. The last vertex to finish in a depth-first search lies in a source component. Reversing every edge keeps the same components but swaps sources and sinks, so the last vertex to finish in the reversed graph lies in a sink component of the original. A search from there cannot leave its component, and repeating the argument on what is left gives the rest [@erickson-dfs|Kosaraju and Sharir's Algorithm].",
+  "history": "Rao Kosaraju suggested it in 1978 but did not publish it; Micha Sharir found it independently and published it in 1981 [@wiki-kosaraju]. Erickson passes on a legend that Kosaraju made it up during a lecture, having forgotten his notes on Tarjan's algorithm [@erickson-dfs|Kosaraju and Sharir's Algorithm].",
+  "learnMore": [
+    { "source": "erickson-dfs", "locator": "Kosaraju and Sharir's Algorithm" },
+    { "source": "algs4-digraph" },
+    { "source": "wiki-kosaraju" }
+  ]
+}

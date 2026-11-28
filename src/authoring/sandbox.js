@@ -5,12 +5,19 @@
 // This runs the author's own code in their own browser tab. A draft with an
 // endless loop will freeze the tab; drafts autosave, so reloading is safe.
 
-const modules = import.meta.glob(['/src/algorithms/**/*.js', '/src/lib/heap.js', '/src/lib/rng.js'], { eager: true });
+const loaders = import.meta.glob(['/src/problems/*/*.js', '/src/lib/heap.js', '/src/lib/rng.js', '/src/lib/trace.js']);
+const modules = {};
+
+/** Load the modules a draft for this problem may import. Call before loadDraft(). */
+export async function prepareSandbox(problem) {
+  const wanted = Object.keys(loaders).filter((p) => p.startsWith(`/src/problems/${problem}/`) || p.startsWith('/src/lib/'));
+  await Promise.all(wanted.map(async (p) => (modules[p] ??= await loaders[p]())));
+}
 
 export function availableImports(problem) {
-  const base = `/src/algorithms/${problem}/`;
+  const base = `/src/problems/${problem}/`;
   return Object.keys(modules)
-    .filter((p) => !p.endsWith('registry.js') && !p.endsWith('/index.js'))
+    .filter((p) => (p.startsWith(base) || p.startsWith('/src/lib/')) && !/\/(index|presets|results|template)\.js$/.test(p))
     .map((p) => relative(base, p));
 }
 
@@ -28,7 +35,7 @@ function relative(base, path) {
  * @throws Error with a message meant for the author
  */
 export function loadDraft(code, problem) {
-  const base = `http://draft/src/algorithms/${problem}/`;
+  const base = `http://draft/src/problems/${problem}/`;
   const resolve = (spec) => new URL(spec, base).pathname;
   const __import = (spec) => {
     const m = modules[resolve(spec)];

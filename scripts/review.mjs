@@ -16,12 +16,13 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { unitStatus, statusLabel } from '../src/lib/review-core.js';
+import { discoverUnits } from './project.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const manifestPath = join(root, 'src/content/manifest.json');
 const ledgerPath = join(root, 'src/content/reviews.json');
 
-const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+// Units are discovered from the folders: see scripts/project.mjs.
+const manifest = { units: discoverUnits(root) };
 const ledger = JSON.parse(readFileSync(ledgerPath, 'utf8'));
 const readFile = (p) => (existsSync(join(root, p)) ? readFileSync(join(root, p), 'utf8') : undefined);
 

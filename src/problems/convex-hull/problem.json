@@ -1,0 +1,91 @@
+{
+  "id": "convex-hull",
+  "name": "Convex hull",
+  "short": "Convex hull",
+  "family": "geometry",
+  "catalogueId": "Convex_Hull",
+  "inputKind": "points",
+  "summary": "Find the smallest convex polygon that contains every point in a set.",
+  "statement": {
+    "input": "A set of n points in the plane.",
+    "output": "The corners of the convex hull, in order around its boundary (here counterclockwise as drawn). Points that lie on a hull edge but are not corners are left out."
+  },
+  "primarySource": "skiena-repo-convex-hull",
+  "draftedBy": "ai",
+  "aka": ["convex hull", "convex envelope", "hull of a point set", "gift wrapping", "rubber band around points", "outer boundary"],
+  "phrasings": [
+    "draw an outline around a group of points",
+    "rubber band stretched around all the pins",
+    "smallest fence that encloses all the trees",
+    "outer boundary of a scatter plot cluster",
+    "which points are on the outside of the set",
+    "find the farthest pair of points"
+  ],
+  "cues": [
+    "You want the **outside** of a point set: the corners of a tight, bulge-free outline.",
+    "The answer is a subset of the input points, in order around the boundary.",
+    "Dents are not allowed. If the outline should follow the shape inward, you want a concave hull or alpha shape instead.",
+    "It is often a first step: the two farthest-apart points, for example, are always corners of the hull [@skiena-repo-convex-hull]."
+  ],
+  "intro": [
+    "Skiena calls the convex hull the most elementary interesting problem in computational geometry, and notes that it is a first step in many, if not most, geometric algorithms [@skiena-repo-convex-hull]. Erickson's picture: drive a nail into the plane at each point and wrap a string around the nails [@erickson-hull|14.1].",
+    "Every method here is built on one test: given three points, do they turn counterclockwise, clockwise, or lie on a line? Erickson points out that this test plays the same role in hull algorithms that comparisons play in sorting [@erickson-hull|14.2]. In general a hull cannot be found faster than sorting, since points on a parabola come out of the hull in sorted order [@wiki-convex-hull-algorithms|Lower bound on computational complexity]. The interesting differences are how each method copes with few corners, many corners, and points that line up exactly."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "Use d3.polygonHull from d3-polygon, which uses Andrew's monotone chain and returns the hull corners in order [@d3-polygon]." },
+    { "when": "Writing your own, any input", "use": "monotone-chain", "why": "O(n log n), sorts by plain coordinates and handles collinear points with one comparison [@cp-convex-hull]." },
+    { "when": "You expect only a few corners", "use": "gift-wrapping", "why": "Its cost is about n times the number of corners, so a handful of corners makes it nearly linear [@erickson-hull|14.3]." },
+    { "when": "Many points well inside the hull", "use": "quickhull", "why": "Discards whole triangles of interior points at each step, though its worst case is O(n²) [@wiki-quickhull]." },
+    { "when": "You need O(n log h) in theory", "use": null, "why": "Chan's algorithm combines Graham scan on small groups with gift wrapping and runs in O(n log h) [@erickson-hull|14.6]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "corners", "text": "How many of the points do you expect on the hull?", "options": [
+        { "value": "few", "label": "A handful" },
+        { "value": "many", "label": "Most of them" },
+        { "value": "unknown", "label": "Not sure" }
+      ] },
+      { "id": "use", "text": "What is it for?", "options": [
+        { "value": "js", "label": "A JavaScript app" },
+        { "value": "own", "label": "My own code, any language" },
+        { "value": "learn", "label": "Learning how it works" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "use": "js" }, "use": null, "reason": "d3.polygonHull from d3-polygon already implements the monotone chain [@d3-polygon]." },
+      { "if": { "use": "learn" }, "use": "gift-wrapping", "reason": "The simplest method to follow by hand: it finds one corner at a time [@erickson-hull|14.3]." },
+      { "if": { "corners": "few" }, "use": "gift-wrapping", "reason": "About n orientation tests per corner, so few corners means little work [@erickson-hull|14.3]." },
+      { "if": { "corners": "many" }, "use": "monotone-chain", "reason": "O(n log n) whatever the number of corners, where gift wrapping becomes O(n²) [@erickson-hull|14.3]." },
+      { "if": {}, "use": "monotone-chain", "reason": "A safe default: O(n log n), short, and easy to get right with collinear points [@cp-convex-hull]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Sorting", "note": "A hull cannot be found faster than sorting in general, and Graham scan and the monotone chain sort first [@wiki-convex-hull-algorithms|Lower bound on computational complexity]." },
+    { "type": "uses", "target": "Robust_Geometric_Primitives", "note": "Every hull algorithm relies on the orientation test, which can give the wrong sign with floating point [@erickson-hull|14.2]." },
+    { "type": "related", "target": "Voronoi_Diagrams", "note": "Listed as related by Skiena's repository [@skiena-repo-convex-hull]." },
+    { "type": "related", "target": "Traveling_Salesman_Problem", "note": "Listed as related by Skiena's repository [@skiena-repo-convex-hull]." },
+    { "type": "related", "target": "Simplifying_Polygons", "note": "Listed as related by Skiena's repository [@skiena-repo-convex-hull]." },
+    { "type": "related", "target": "Triangulation", "note": "The outer boundary of any triangulation of a point set is its convex hull." }
+  ],
+  "libraries": [
+    { "name": "d3-polygon (polygonHull)", "lang": "JavaScript", "source": "d3-polygon", "note": "Andrew's monotone chain; returns null for fewer than three points [@d3-polygon]." }
+  ],
+  "workedExample": {
+    "title": "Why the number of corners matters",
+    "steps": [
+      "**Situation.** You have a cloud of points and want the outline around it, for example to draw a boundary around a cluster on a map.",
+      "**Recognise.** A tight outline with no dents, made from some of the points themselves: that is the convex hull.",
+      "**Few corners.** [#few-corners|Load 120 points with 4 corners|gift-wrapping,graham-scan]. Gift wrapping finds each corner with one pass over the points: 472 orientation tests. Graham scan sorts all 120 points first and makes 914.",
+      "**Many corners.** [#circle-40|Load 40 points on a circle|gift-wrapping,graham-scan]. Now every point is a corner, and gift wrapping needs 40 passes: 1,520 tests against 191 [@erickson-hull|14.3].",
+      "**Choose.** If you cannot predict the shape, an O(n log n) method is the safe choice. [#random-200|Compare all four on 200 random points|monotone-chain,quickhull]: the monotone chain makes 781 tests plus its sort, quickhull 730."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-hull" },
+    { "source": "cp-convex-hull" },
+    { "source": "wiki-convex-hull-algorithms" },
+    { "source": "skiena-adm", "locator": "catalogue entry on convex hull" },
+    { "source": "deberg-cgaa", "locator": "chapter 1" },
+    { "source": "clrs", "locator": "section 33.3" }
+  ]
+}

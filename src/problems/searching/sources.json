@@ -1,0 +1,36 @@
+{
+  "skiena-repo-searching": {
+    "title": "Searching",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Searching.html",
+    "free": true,
+    "kind": "web"
+  },
+  "algs4-st": {
+    "title": "3.1 Elementary Symbol Tables",
+    "authors": "Robert Sedgewick and Kevin Wayne",
+    "in": "Algorithms, 4th edition (book website)",
+    "url": "https://algs4.cs.princeton.edu/31elementary/",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-binary-search": { "title": "Binary search", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Binary_search", "free": true, "kind": "encyclopedia" },
+  "wiki-linear-search": { "title": "Linear search", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Linear_search", "free": true, "kind": "encyclopedia" },
+  "wiki-interpolation-search": { "title": "Interpolation search", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Interpolation_search", "free": true, "kind": "encyclopedia" },
+  "wiki-exponential-search": { "title": "Exponential search", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Exponential_search", "free": true, "kind": "encyclopedia" },
+  "mdn-array-indexof": {
+    "title": "Array.prototype.indexOf()",
+    "authors": "MDN Web Docs",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf",
+    "free": true,
+    "kind": "docs"
+  },
+  "lodash-sortedindexof": {
+    "title": "_.sortedIndexOf (Lodash 4.17.15 documentation)",
+    "authors": "Lodash",
+    "url": "https://lodash.com/docs/4.17.15#sortedIndexOf",
+    "free": true,
+    "kind": "docs"
+  }
+}

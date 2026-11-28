@@ -1,0 +1,76 @@
+{
+  "id": "bandwidth-reduction",
+  "name": "Bandwidth Reduction",
+  "short": "Bandwidth reduction",
+  "family": "numerical",
+  "catalogueId": "Bandwidth_Reduction",
+  "summary": "Renumber the vertices of a graph (the rows and columns of a sparse matrix) so that every edge joins vertices whose numbers are close.",
+  "statement": {
+    "input": "A graph G = (V, E), standing for the pattern of non-zeros in a symmetric n × n matrix.",
+    "output": "An ordering p of the vertices that makes the bandwidth, the largest |p(u) − p(v)| over all edges, as small as possible."
+  },
+  "primarySource": "skiena-repo-bandwidth",
+  "draftedBy": "ai",
+  "aka": ["bandwidth minimization", "matrix bandwidth", "Cuthill–McKee", "RCM ordering", "sparse matrix reordering", "linear arrangement"],
+  "phrasings": [
+    "reorder a sparse matrix so the non-zeros hug the diagonal",
+    "make Gaussian elimination faster on a sparse system",
+    "renumber mesh nodes to cut memory use",
+    "place components in a row so the longest wire is short",
+    "reverse Cuthill-McKee in JavaScript"
+  ],
+  "cues": [
+    "You have a **sparse symmetric matrix** (or a mesh) and the numbering of rows and columns is yours to choose.",
+    "Cost depends on how far the non-zeros are from the diagonal: banded solvers, profile storage, fill-in during elimination.",
+    "Items go in a line and you care about the longest connection, not the total."
+  ],
+  "intro": [
+    "Skiena describes the problem as hidden but important. For matrices it permutes rows and columns so that no non-zero is far from the diagonal, which matters because Gaussian elimination on a matrix of bandwidth b takes O(nb²) instead of O(n³). For graphs, it is like placing circuit components in a row to keep the longest wire short [@skiena-repo-bandwidth].",
+    "Finding the smallest bandwidth is NP-hard, and even hard to approximate within any constant [@wiki-graph-bandwidth|Computing the bandwidth]. In practice people use the Cuthill–McKee heuristic, a breadth-first search, or its reverse, which generally causes less fill-in during elimination [@wiki-cuthill-mckee]."
+  ],
+  "recommendations": [
+    { "when": "In JavaScript", "use": "reverse-cuthill-mckee", "why": "No widely used JavaScript library offers it that we could verify; the code on this page is short. In Python, SciPy has reverse_cuthill_mckee for sparse matrices [@scipy-rcm]." },
+    { "when": "Before a sparse direct solve", "use": "reverse-cuthill-mckee", "why": "Same bandwidth as Cuthill–McKee, and generally less fill-in when Gaussian elimination is applied [@wiki-cuthill-mckee]." },
+    { "when": "A small graph where the exact answer matters", "use": "brute-force", "why": "Finds the true minimum, but the problem is NP-hard so it only works for a dozen or so vertices [@wiki-graph-bandwidth|Computing the bandwidth]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "size", "text": "How many vertices (rows)?", "options": [
+        { "value": "tiny", "label": "About a dozen or fewer" },
+        { "value": "large", "label": "More" }
+      ] },
+      { "id": "goal", "text": "What will you do with the reordered matrix?", "options": [
+        { "value": "factor", "label": "Factor it (Gaussian elimination, Cholesky)" },
+        { "value": "band", "label": "Only the bandwidth matters" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "size": "tiny", "goal": "band" }, "use": "brute-force", "reason": "On a few vertices, exhaustive search finds the true minimum; heuristics can miss it, as on the star example." },
+      { "if": { "goal": "factor" }, "use": "reverse-cuthill-mckee", "reason": "Reversing the Cuthill–McKee order generally results in less fill-in during Gaussian elimination [@wiki-cuthill-mckee]." },
+      { "if": {}, "use": "cuthill-mckee", "reason": "The standard heuristic for low bandwidth layouts [@wiki-graph-bandwidth|Computing the bandwidth]." }
+    ]
+  },
+  "related": [
+    { "type": "used-inside", "target": "Solving_Linear_Equations", "note": "Elimination on a matrix of bandwidth b costs O(nb²) instead of O(n³) [@skiena-repo-bandwidth]." },
+    { "type": "related", "target": "Topological_Sorting", "note": "Another way of putting vertices in a line; listed as related by Skiena's repository [@skiena-repo-bandwidth]." },
+    { "type": "related", "target": "Feedback_Edge_Vertex_Set", "note": "Listed as related by Skiena's repository [@skiena-repo-bandwidth]." }
+  ],
+  "libraries": [
+    { "name": "SciPy reverse_cuthill_mckee", "lang": "Python", "source": "scipy-rcm", "note": "Returns the RCM permutation of a sparse CSR or CSC matrix; works on A + Aᵀ unless told the pattern is symmetric [@scipy-rcm]. We found no well-known JavaScript package for this." }
+  ],
+  "workedExample": {
+    "title": "Renumbering a mesh",
+    "steps": [
+      "**Situation.** A 3 × 4 grid, the kind of mesh a finite-element model produces, with its 12 vertices numbered in no useful order. As given, the matrix has bandwidth 9.",
+      "**Run.** [#grid-3x4|Load the grid|cuthill-mckee,brute-force]. Cuthill–McKee starts at a corner (a vertex of degree 2) and numbers the grid in breadth-first waves, diagonal by diagonal. The bandwidth drops to 3.",
+      "**Is that the best?** Exhaustive search agrees: 3 is the minimum, and Wikipedia gives min(m, n) as the bandwidth of an m × n grid [@wiki-graph-bandwidth|Bandwidth formulas for some graphs]. It needed 43,121 partial orderings to prove it, against one pass of breadth-first search.",
+      "**Why it matters.** With bandwidth b, elimination costs O(nb²) instead of O(n³) [@skiena-repo-bandwidth].",
+      "**Where it goes wrong.** [#star|Try a star|cuthill-mckee,brute-force]: Cuthill–McKee starts at a spoke, numbers the hub second, then all the other spokes, so the last spoke is 7 places from the hub. The best ordering puts the hub in the middle for a bandwidth of 4."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-cuthill-mckee" },
+    { "source": "wiki-graph-bandwidth" },
+    { "source": "skiena-adm", "locator": "catalogue entry on bandwidth reduction" }
+  ]
+}

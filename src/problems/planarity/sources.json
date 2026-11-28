@@ -1,0 +1,40 @@
+{
+  "skiena-repo-planarity": {
+    "title": "Planarity Detection and Embedding",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Planarity_Detection_and_Embedding.html",
+    "free": true,
+    "kind": "web"
+  },
+  "patrignani-planarity": {
+    "title": "Planarity Testing and Embedding",
+    "authors": "Maurizio Patrignani",
+    "year": 2013,
+    "in": "Handbook of Graph Drawing and Visualization, ed. Roberto Tamassia (chapter hosted by the editor)",
+    "url": "https://cs.brown.edu/people/rtamassi/gdhandbook/chapters/planarity.pdf",
+    "free": true,
+    "kind": "book-chapter"
+  },
+  "kohnert-dmp": {
+    "title": "Algorithm of Demoucron, Malgrange, Pertuiset",
+    "authors": "Axel Kohnert",
+    "year": 2004,
+    "in": "Lecture notes, University of Bayreuth",
+    "url": "https://www.mathe2.uni-bayreuth.de/EWS/demoucron.pdf",
+    "free": true,
+    "kind": "notes",
+    "note": "A short description of the algorithm with a worked example and a correctness proof."
+  },
+  "wiki-planar-graph": { "title": "Planar graph", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Planar_graph", "free": true, "kind": "encyclopedia" },
+  "wiki-planarity-testing": { "title": "Planarity testing", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Planarity_testing", "free": true, "kind": "encyclopedia" },
+  "wiki-kuratowski": { "title": "Kuratowski's theorem", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Kuratowski%27s_theorem", "free": true, "kind": "encyclopedia" },
+  "wiki-combinatorial-map": { "title": "Combinatorial map (rotation systems)", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Combinatorial_map", "free": true, "kind": "encyclopedia" },
+  "networkx-planarity": {
+    "title": "check_planarity (NetworkX reference)",
+    "authors": "NetworkX developers",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.planarity.check_planarity.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

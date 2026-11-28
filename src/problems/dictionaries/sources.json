@@ -1,0 +1,13 @@
+{
+  "skiena-repo-dictionaries": { "title": "Dictionaries", "authors": "Steven Skiena", "in": "The Stony Brook Algorithm Repository", "url": "https://algorist.com/problems/Dictionaries.html", "free": true, "kind": "web" },
+  "algs4-st": { "title": "3.1 Elementary Symbol Tables", "authors": "Robert Sedgewick and Kevin Wayne", "in": "Algorithms, 4th edition (book website)", "url": "https://algs4.cs.princeton.edu/31elementary/", "free": true, "kind": "web" },
+  "algs4-bst": { "title": "3.2 Binary Search Trees", "authors": "Robert Sedgewick and Kevin Wayne", "in": "Algorithms, 4th edition (book website)", "url": "https://algs4.cs.princeton.edu/32bst/", "free": true, "kind": "web" },
+  "algs4-balanced": { "title": "3.3 Balanced Search Trees", "authors": "Robert Sedgewick and Kevin Wayne", "in": "Algorithms, 4th edition (book website)", "url": "https://algs4.cs.princeton.edu/33balanced/", "free": true, "kind": "web" },
+  "algs4-hash": { "title": "3.4 Hash Tables", "authors": "Robert Sedgewick and Kevin Wayne", "in": "Algorithms, 4th edition (book website)", "url": "https://algs4.cs.princeton.edu/34hash/", "free": true, "kind": "web" },
+  "wiki-bst": { "title": "Binary search tree", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Binary_search_tree", "free": true, "kind": "encyclopedia" },
+  "wiki-avl": { "title": "AVL tree", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/AVL_tree", "free": true, "kind": "encyclopedia" },
+  "wiki-hash-table": { "title": "Hash table", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Hash_table", "free": true, "kind": "encyclopedia" },
+  "wiki-linear-probing": { "title": "Linear probing", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Linear_probing", "free": true, "kind": "encyclopedia" },
+  "wiki-associative-array": { "title": "Associative array", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Associative_array", "free": true, "kind": "encyclopedia" },
+  "mdn-map": { "title": "Map", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map", "free": true, "kind": "docs" }
+}

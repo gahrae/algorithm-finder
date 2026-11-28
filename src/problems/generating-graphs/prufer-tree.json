@@ -1,0 +1,34 @@
+{
+  "id": "prufer-tree",
+  "problem": "generating-graphs",
+  "name": "Random tree from a Prüfer sequence",
+  "primarySource": "wiki-prufer",
+  "draftedBy": "ai",
+  "summary": "Pick n − 2 random vertex labels. Decode this Prüfer sequence into the one labelled tree it describes: each label in turn is joined to the smallest vertex that is still a leaf.",
+  "intuition": [
+    "Every labelled tree on n vertices has exactly one Prüfer sequence of length n − 2, and every such sequence decodes to a tree, so trees and sequences match one to one [@wiki-prufer|Cayley's formula].",
+    "That makes uniform random trees easy: a random sequence of labels is a random tree. Generating uniformly distributed random Prüfer sequences and converting them is a straightforward method [@wiki-prufer|Other applications]."
+  ],
+  "complexity": {
+    "time": "O(n²) as written",
+    "space": "O(n)",
+    "reasoning": "n − 2 random numbers, then for each label a scan for the smallest leaf, as in the decoding procedure on Wikipedia [@wiki-prufer|Algorithm to convert a Prüfer sequence into a tree]. A priority queue of leaves brings this to O(n log n)."
+  },
+  "guarantee": "Always a tree: n − 1 edges, connected, no cycles. Each of the nⁿ⁻² labelled trees is equally likely [@wiki-prufer|Cayley's formula].",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "You need a connected graph with no cycles, or a random spanning tree of the complete graph.",
+  "worksWell": [
+    { "text": "Always connected: 29 edges joining all 30 vertices, where G(n, p) with p = 0.06 breaks into 4 pieces.", "preset": "sparse", "compare": ["gnp"] },
+    { "text": "Very few random numbers: 58 for a tree on 60 vertices.", "preset": "large" }
+  ],
+  "fallsShort": [
+    { "text": "Only trees: no cycles, so it cannot test code on graphs with alternative routes. The parameters p, m and d are ignored.", "preset": "connected", "compare": ["gnm"] }
+  ],
+  "correctness": "Decoding keeps a degree count for each vertex (1 plus its number of appearances in the sequence). Joining each label to the smallest vertex of remaining degree 1 never closes a cycle, since that vertex is a leaf of what remains, and the final edge joins the last two vertices, giving n − 1 edges and one connected tree [@wiki-prufer|Algorithm to convert a Prüfer sequence into a tree].",
+  "history": "Heinz Prüfer introduced these sequences in 1918 to prove Cayley's formula, that there are nⁿ⁻² labelled trees on n vertices [@wiki-prufer].",
+  "learnMore": [
+    { "source": "wiki-prufer" },
+    { "source": "networkx-generators" }
+  ]
+}

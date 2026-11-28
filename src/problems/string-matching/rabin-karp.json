@@ -1,0 +1,34 @@
+{
+  "id": "rabin-karp",
+  "problem": "string-matching",
+  "name": "Rabin–Karp",
+  "primarySource": "erickson-strings",
+  "summary": "Turn the pattern and each window of text into a number (a fingerprint). Only compare characters where the fingerprints agree.",
+  "intuition": [
+    "Treat a string as a number written in base 256, and keep only its remainder modulo a prime q. Sliding the window one place updates that number in constant time: drop the first character, add the next [@erickson-strings|7.2–7.3].",
+    "Different strings can share a fingerprint, so a match of fingerprints is checked character by character. A larger q makes these false alarms rare; this page uses q = 101 so you can see one happen."
+  ],
+  "complexity": {
+    "time": "O(n + m) expected",
+    "space": "O(1)",
+    "reasoning": "Each window's fingerprint costs constant time, and with a randomly chosen prime modulus the expected number of false alarms is small, giving O(n) expected time [@erickson-strings|7.3]."
+  },
+  "guarantee": "Exact (every fingerprint match is checked). The running time is only good in expectation.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "You want a simple fast search, or fingerprints are useful for other reasons (many patterns of one length, 2D search).",
+  "worksWell": [
+    { "text": "When the pattern isn't there, it compares no characters at all: every window is ruled out by its fingerprint.", "preset": "no-match", "compare": ["naive"] }
+  ],
+  "fallsShort": [
+    { "text": "False alarms: with the small modulus used here, one window of the long-word search shares the pattern's fingerprint, so characters are compared for nothing.", "preset": "long-word" },
+    { "text": "The character-comparison count hides the real cost: every window's fingerprint is updated with arithmetic, so it does work at every position.", "preset": "english", "compare": ["horspool"] }
+  ],
+  "correctness": "Equal strings always have equal fingerprints, so no occurrence can be ruled out wrongly, and every fingerprint match is confirmed by comparing characters before it is reported [@erickson-strings|7.3].",
+  "history": "Proposed by Richard Karp and Michael Rabin in 1981 [@erickson-strings|7.3].",
+  "learnMore": [
+    { "source": "erickson-strings", "locator": "7.2–7.3" },
+    { "source": "cp-rabin-karp" },
+    { "source": "wiki-rabin-karp" }
+  ]
+}

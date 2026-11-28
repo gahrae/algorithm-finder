@@ -1,0 +1,32 @@
+{
+  "id": "hash-table",
+  "problem": "dictionaries",
+  "name": "Hash table (linear probing)",
+  "primarySource": "algs4-hash",
+  "draftedBy": "ai",
+  "summary": "Turn each key into a slot number with a hash function and store it there. If the slot is taken, use the next free one.",
+  "intuition": [
+    "A hash function turns a key into an array index, here the key modulo the table size m. When two keys want the same slot (a collision), linear probing simply tries the next slot, and the next, until it finds the key or an empty slot [@algs4-hash|Hashing with linear probing].",
+    "Keeping the table at most half full keeps the runs of occupied slots short. This version doubles the table and re-places every key whenever it would pass half full."
+  ],
+  "complexity": {
+    "time": "O(1) expected per operation; O(n) worst case",
+    "space": "O(n)",
+    "reasoning": "If the hash spreads keys evenly, a table that is a fraction α full needs about ½(1 + 1/(1 − α)) probes for a hit and ½(1 + 1/(1 − α)²) for a miss or insert [@algs4-hash|Proposition M]: at most 1.5 and 2.5 when half full. If many keys collide, a search can scan a long run, which is the O(n) worst case [@wiki-hash-table]."
+  },
+  "guarantee": "Exact. Fast on average if the hash function spreads the keys; no order and no worst-case guarantee.",
+  "exact": true,
+  "ease": "Moderate (deletion needs care)",
+  "chooseWhen": "You only need insert, find and delete, and not sorted order. This is the usual default.",
+  "worksWell": [
+    { "text": "39 slots looked at for 20 random inserts and 10 finds, about 1.3 per operation, against 102 comparisons for the AVL tree.", "preset": "random", "compare": ["avl"] },
+    { "text": "Lookups: 48 slots for 8 inserts and 24 finds, against 83 comparisons for binary search in a sorted array.", "preset": "many-finds", "compare": ["sorted-array"] }
+  ],
+  "fallsShort": [
+    { "text": "Keys that are all multiples of 64 all hash to slot 0 in a table of 16 or 32 slots, so they pile up in one run: 191 slots looked at, against 65 comparisons for the AVL tree. Linear probing is known to suffer from this primary clustering, and needs a good hash function [@wiki-linear-probing|Properties].", "preset": "clustered", "compare": ["avl"] },
+    { "text": "It keeps no order. Finding the smallest key, or every key between 10 and 20, means scanning the whole table, while a search tree keeps keys sorted [@wiki-associative-array|Comparison].", "preset": "tiny", "compare": ["bst"] }
+  ],
+  "correctness": "A key always sits at or after its hash slot, with no empty slot in between, so a search that stops at an empty slot hasn't missed it. Simply emptying a deleted key's slot would break that and make later searches stop too early, so delete re-places the keys that follow it, up to the next empty slot [@wiki-linear-probing|Deletion].",
+  "history": "Hans Peter Luhn described hashing with chaining in an IBM memo in January 1953 [@wiki-hash-table|History]. Linear probing was first used in 1954 by Gene Amdahl, Elaine McGraw and Arthur Samuel [@wiki-linear-probing].",
+  "learnMore": [{ "source": "algs4-hash" }, { "source": "wiki-hash-table" }, { "source": "wiki-linear-probing" }]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "backtracking",
+  "problem": "hamiltonian-cycle",
+  "name": "Backtracking search",
+  "primarySource": "wiki-hamiltonian-path-problem",
+  "draftedBy": "ai",
+  "summary": "Build a path from the first vertex one step at a time, always moving to a vertex not yet used. When the path gets stuck, undo the last step and try the next option. Stop when the path covers every vertex and its last vertex is joined to the first.",
+  "intuition": [
+    "Trying every ordering of the vertices would mean up to n! sequences [@wiki-hamiltonian-path-problem|Brute force]. Backtracking only follows edges that exist and abandons a partial path as soon as it can't be extended, so on most graphs it explores far fewer.",
+    "Any Hamiltonian cycle passes through every vertex, so it is enough to start from one fixed vertex."
+  ],
+  "complexity": {
+    "time": "O(n!) in the worst case",
+    "space": "O(n)",
+    "reasoning": "In the worst case it may try every simple path from the start, of which a complete graph has (n − 1)!. Careful backtracking with extra rules does much better on special graphs; for example, O(1.251ⁿ) on graphs where no vertex has more than three neighbours [@wiki-hamiltonian-path-problem|Backtracking]."
+  },
+  "guarantee": "Exact: finds a cycle if one exists, and otherwise proves there is none. Limited here to 60 vertices and 3,000,000 extensions.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Sparse graphs, or graphs that are likely to have a cycle; also when the graph is too big for the subset table.",
+  "worksWell": [
+    { "text": "Graphs with many cycles: it finds one on Hamilton's dodecahedron, 20 vertices, after 43 extensions, beyond the reach of the subset table.", "preset": "dodecahedron", "compare": ["held-karp"] },
+    { "text": "Dense graphs: when every vertex has n/2 neighbours, the first path it tries already closes into a cycle, with no back-ups.", "preset": "dense" }
+  ],
+  "fallsShort": [
+    { "text": "Proving that no cycle exists means trying every path. With one vertex I joined by a single edge, a cycle is clearly impossible, but it makes 15,656 extensions before giving up; the subset table needs 4,616 checks.", "preset": "pendant", "compare": ["held-karp"] },
+    { "text": "On the Petersen graph, which has no Hamiltonian cycle [@wiki-petersen-graph|Hamiltonian paths and cycles], it needs 273 extensions to be sure.", "preset": "petersen" }
+  ],
+  "correctness": "Every Hamiltonian cycle, read from the first vertex, is a sequence of edges that the search follows unless an earlier branch already succeeded. A branch is abandoned only when no unused neighbour remains or the full path can't close, so no cycle is missed.",
+  "history": "Wikipedia lists backtracking among the main exact approaches, alongside an early enumerative algorithm by Martello and a search procedure by Frank Rubin that classifies edges as required, forbidden or undecided, which it calls still the fastest in practice [@wiki-hamiltonian-path-problem|Partial paths].",
+  "learnMore": [
+    { "source": "wiki-hamiltonian-path-problem", "locator": "Algorithms" },
+    { "source": "erickson-backtracking", "locator": "the general method" }
+  ]
+}

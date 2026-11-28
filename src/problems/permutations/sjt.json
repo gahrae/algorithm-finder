@@ -1,0 +1,35 @@
+{
+  "id": "sjt",
+  "problem": "permutations",
+  "name": "Steinhaus–Johnson–Trotter (plain changes)",
+  "primarySource": "wiki-sjt",
+  "draftedBy": "ai",
+  "summary": "Give every item a direction. At each step, the largest item that can move swaps with its neighbour in its direction; then the larger items turn around. Consecutive permutations always differ by swapping two neighbours.",
+  "intuition": [
+    "The largest item n sweeps from one end to the other and back, one position per step. Each time it reaches an end, the smaller items take one step of their own plain-changes order [@wiki-sjt|Recursive structure].",
+    "Shimon Even's version stores a direction with each item, so the next swap can be found without remembering earlier permutations [@wiki-sjt|Even's speedup]. The arrows in the boxes show those directions."
+  ],
+  "complexity": {
+    "time": "O(n!) in total, constant average work per permutation (with Even's speedup)",
+    "space": "O(n) for the directions",
+    "reasoning": "Swaps that move the largest item take constant time, and they are all but a 1/n fraction of the swaps, so the average time per permutation is constant [@wiki-sjt|Even's speedup]. Our simple version scans for the largest mobile item each step, which costs O(n) per step."
+  },
+  "guarantee": "Lists every permutation exactly once, and consecutive permutations differ by one swap of adjacent items.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Each step should change as little as possible, for example when you update a cost incrementally and a neighbour swap is cheap to account for.",
+  "worksWell": [
+    { "text": "Every one of the 23 swaps for n = 4 is between neighbours. Heap's algorithm also makes 23 swaps, but some of them are between items far apart [@wiki-sjt].", "preset": "n-4", "compare": ["heap"] },
+    { "text": "For n = 3 the order is 123, 132, 312, 321, 231, 213: the 3 walks left, then 1 and 2 swap, then the 3 walks right, as in Wikipedia's example [@wiki-sjt|Recursive structure].", "preset": "n-3" }
+  ],
+  "fallsShort": [
+    { "text": "The order is not sorted, so it cannot give the next permutation in dictionary order.", "preset": "n-3", "compare": ["lexicographic"] },
+    { "text": "Our straightforward version finds the largest item with a direction by scanning all n items at every step, more work per step than Heap's counters; the loopless versions that fix this are slower in practice [@wiki-sjt|Even's speedup].", "preset": "n-6", "compare": ["heap"] }
+  ],
+  "correctness": "The sequence has a recursive structure: it consists of (n − 1)! blocks, one for each permutation of 1 … n − 1 in plain-changes order, and within each block the item n visits every position, alternately right to left and left to right. Each change is either a move of n or a change of two smaller items inherited from the shorter sequence, and both are swaps of neighbours [@wiki-sjt|Recursive structure].",
+  "history": "English change ringers knew this order in the 17th century, as a way to ring a set of bells through every ordering while changing only two bells at a time. Johnson and Trotter rediscovered it independently in the early 1960s [@wiki-sjt|History].",
+  "learnMore": [
+    { "source": "wiki-sjt" },
+    { "source": "wiki-permutation", "locator": "Generation with minimal changes" }
+  ]
+}

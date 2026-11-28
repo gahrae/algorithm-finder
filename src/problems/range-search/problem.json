@@ -1,0 +1,91 @@
+{
+  "id": "range-search",
+  "name": "Range search",
+  "short": "Range search",
+  "family": "geometry",
+  "catalogueId": "Range_Search",
+  "inputKind": "points",
+  "summary": "Given a set of points and a region such as a rectangle, report every point that lies inside the region.",
+  "statement": {
+    "input": "A set of points in the plane and an axis-aligned query rectangle. On this page points 0 and 1 are opposite corners of the rectangle and every other point is data.",
+    "output": "Every data point inside the rectangle, including points on its edge."
+  },
+  "primarySource": "skiena-repo-range-search",
+  "draftedBy": "ai",
+  "aka": ["orthogonal range search", "range query", "range reporting", "rectangle query", "bounding box query", "window query", "box query"],
+  "phrasings": [
+    "find all points inside a rectangle",
+    "which map markers are in the visible window",
+    "database query with a range on two numeric fields",
+    "everyone aged 30 to 40 earning between 50k and 80k",
+    "select points with a drag rectangle",
+    "count the points in a box"
+  ],
+  "cues": [
+    "You want **every** point in a region, not just the closest one (that is nearest neighbour search).",
+    "The region is a box: a range on each coordinate. Circles, polygons and half-planes are harder variants [@wiki-range-searching|Variations].",
+    "The answer can be large. Any method must at least list the k points it reports.",
+    "Many queries over the same points make it worth building an index first [@algs4-geometric-search]."
+  ],
+  "intro": [
+    "Skiena notes that range search arises in databases and geographic information systems: any record with d numeric fields is a point in d dimensions, and a query that asks for a range on each field is a box [@skiena-repo-range-search].",
+    "Checking every point is O(n) per query. For many queries over fixed points, an index helps: a grid is good for uniform data but can be bad for skewed data [@algs4-geometric-search|2-D orthogonal range searching], and Bentley's k-d tree answers a box query in O(√n + k) in the plane with linear space [@wiki-range-searching|Orthogonal range searching]. The shape of the box matters too, as the presets show."
+  ],
+  "recommendations": [
+    { "when": "One query or a few hundred points", "use": "brute-force", "why": "Nothing to build, and the cost is close to the output size when the box is large." },
+    { "when": "Many queries, uneven data or varied box shapes", "use": "kd-tree", "why": "O(√n + k) per query in the plane with O(n) space [@wiki-range-searching|Orthogonal range searching]." },
+    { "when": "Many queries, evenly spread data", "use": "grid", "why": "Cheapest to build and fast on uniform data [@algs4-geometric-search|2-D orthogonal range searching]." },
+    { "when": "Only one coordinate is ever restricted", "use": "x-sorted", "why": "Sorting plus binary search answers one-dimensional range queries in O(log n + k) [@algs4-geometric-search|1-D range searching]." },
+    { "when": "In everyday JavaScript", "use": null, "why": "KDBush's range(minX, minY, maxX, maxY) for static points [@kdbush]; RBush if items are inserted and removed over time [@rbush]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "queries", "text": "How many queries against the same points?", "options": [
+        { "value": "one", "label": "One or a few" },
+        { "value": "many", "label": "Many" }
+      ] },
+      { "id": "spread", "text": "How are the points spread?", "options": [
+        { "value": "even", "label": "Fairly evenly" },
+        { "value": "clustered", "label": "Clustered or uneven" },
+        { "value": "unknown", "label": "Not sure" }
+      ] },
+      { "id": "dims", "text": "Which coordinates does a query restrict?", "options": [
+        { "value": "one", "label": "Only one" },
+        { "value": "both", "label": "Both" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "queries": "one" }, "use": "brute-force", "reason": "Building an index costs more than a single scan." },
+      { "if": { "dims": "one" }, "use": "x-sorted", "reason": "In one dimension, sorting and binary search give O(log n + k) [@algs4-geometric-search|1-D range searching]." },
+      { "if": { "spread": "even" }, "use": "grid", "reason": "Gridding is good for uniform data [@algs4-geometric-search|2-D orthogonal range searching]." },
+      { "if": {}, "use": "kd-tree", "reason": "Adapts to the data, with O(√n + k) queries in the plane [@wiki-range-searching|Orthogonal range searching]." }
+    ]
+  },
+  "related": [
+    { "type": "uses", "target": "Kd-Trees", "note": "The standard index for orthogonal range search [@wiki-k-d-tree]. Listed as related by Skiena's repository [@skiena-repo-range-search]." },
+    { "type": "related", "target": "Nearest_Neighbor_Search", "note": "The same indexes answer closest-point queries. Listed as related by Skiena's repository [@skiena-repo-range-search]." },
+    { "type": "related", "target": "Point_Location", "note": "Listed as related by Skiena's repository [@skiena-repo-range-search]." },
+    { "type": "related", "target": "Searching", "note": "In one dimension, range search is binary search in a sorted list plus a scan [@algs4-geometric-search|1-D range searching]." }
+  ],
+  "libraries": [
+    { "name": "KDBush", "lang": "JavaScript", "source": "kdbush", "note": "Static k-d tree for points with range(minX, minY, maxX, maxY) and within(x, y, r) [@kdbush]." },
+    { "name": "Flatbush", "lang": "JavaScript", "source": "flatbush", "note": "Static index for points and rectangles; search(minX, minY, maxX, maxY) [@flatbush]." },
+    { "name": "RBush", "lang": "JavaScript", "source": "rbush", "note": "R-tree for rectangles and points that supports inserting and removing items [@rbush]." }
+  ],
+  "workedExample": {
+    "title": "Map markers in the visible window",
+    "steps": [
+      "**Situation.** A map has a few hundred markers. Each time the user pans, the app must draw the markers inside the visible window.",
+      "**Recognise.** Every point inside an axis-aligned box, over and over: orthogonal range search [@wiki-range-searching|Orthogonal range searching].",
+      "**Small window.** [#small-box|Load 300 points and a small box|brute-force,grid]. Checking every point costs 300 tests to find 4; the grid checks 11.",
+      "**Shape matters.** [#wide-flat|Try a wide, flat box|x-sorted,kd-tree]. Sorting by x helps only when the box is narrow in x: here it checks all 300 points, the 2-d tree 74.",
+      "**Data matters.** Markers in a city bunch up. [#clustered|Load a cluster|grid,kd-tree]: the grid checks 178 points, the 2-d tree 47 [@algs4-geometric-search|2-D orthogonal range searching]. In JavaScript, KDBush does this for you [@kdbush]."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-range-searching" },
+    { "source": "algs4-geometric-search" },
+    { "source": "skiena-adm", "locator": "catalogue entry on range search" },
+    { "source": "deberg-cgaa", "locator": "chapter 5, orthogonal range searching" }
+  ]
+}

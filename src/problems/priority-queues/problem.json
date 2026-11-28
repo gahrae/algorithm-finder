@@ -1,0 +1,85 @@
+{
+  "id": "priority-queues",
+  "name": "Priority queues",
+  "short": "Priority queues",
+  "family": "data-structures",
+  "catalogueId": "Priority_Queues",
+  "summary": "Keep a changing collection of keys so that you can always take out the smallest one quickly.",
+  "statement": {
+    "input": "A sequence of operations: insert a key, or pop (remove and return the smallest key).",
+    "output": "The key returned by each pop."
+  },
+  "primarySource": "skiena-repo-priority-queues",
+  "draftedBy": "ai",
+  "aka": ["heap", "min-heap", "max-heap", "priority queue", "event queue", "delete-min", "extract-min"],
+  "phrasings": [
+    "always process the most urgent task next",
+    "schedule events in time order",
+    "keep the top 10 scores as new ones arrive",
+    "merge several sorted lists",
+    "pick the job with the earliest deadline"
+  ],
+  "cues": [
+    "You repeatedly want **the smallest (or largest)** item, not a particular one.",
+    "New items keep arriving between removals. If everything arrives before the first removal, just sort once [@skiena-repo-priority-queues].",
+    "You never need to search for an arbitrary key; for that, see dictionaries."
+  ],
+  "intro": [
+    "Skiena points out that a priority queue retrieves items neither by arrival time, as a stack or queue does, nor by key, as a dictionary does, but by priority. Simulations are a typical use: keep future events ordered by time and repeatedly take the next one [@skiena-repo-priority-queues].",
+    "The simple array methods make either insert or pop linear [@algs4-pq|Elementary implementations]. A binary heap makes both logarithmic [@algs4-pq|Proposition], which is why it is the usual choice."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "JavaScript has no built-in priority queue. tinyqueue is a small binary heap with push, pop and peek and a custom comparator [@tinyqueue]." },
+    { "when": "Inserts and pops mixed (the usual case)", "use": "binary-heap", "why": "Both operations take O(log n) comparisons in the worst case [@algs4-pq|Proposition]." },
+    { "when": "Many inserts, very few pops", "use": "unsorted-array", "why": "Insert is a single write; only the rare pop pays for a scan [@algs4-pq|Array representation (unordered)]." },
+    { "when": "All keys arrive before the first pop", "use": "sorted-array", "why": "Sort once and take keys from the end; no real priority queue is needed [@skiena-repo-priority-queues]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "mix", "text": "Do new keys arrive after you start removing?", "options": [
+        { "value": "yes", "label": "Yes, inserts and pops are mixed" },
+        { "value": "no", "label": "No, everything arrives first" }
+      ] },
+      { "id": "pops", "text": "How often do you pop, compared with inserting?", "options": [
+        { "value": "rare", "label": "Rarely" },
+        { "value": "often", "label": "About as often" }
+      ] },
+      { "id": "size", "text": "How many keys are in the queue at once?", "options": [
+        { "value": "small", "label": "A dozen or so" },
+        { "value": "large", "label": "Many more" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "mix": "no" }, "use": "sorted-array", "reason": "If nothing is inserted after the first query, sort the keys once and work through them in order [@skiena-repo-priority-queues]." },
+      { "if": { "pops": "rare" }, "use": "unsorted-array", "reason": "Cheap inserts, and the occasional pop can afford a scan [@algs4-pq|Array representation (unordered)]." },
+      { "if": { "size": "small" }, "use": "sorted-array", "reason": "With a dozen keys the shifting is cheap, and pop is a single step." },
+      { "if": {}, "use": "binary-heap", "reason": "Logarithmic insert and pop, whatever the order of the keys [@algs4-pq|Proposition]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Dictionaries", "note": "For finding any key, not only the smallest [@skiena-repo-priority-queues]." },
+    { "type": "related", "target": "Sorting", "note": "Pop everything from a heap and you have heapsort [@algs4-pq|Heapsort]." },
+    { "type": "used-inside", "target": "Shortest_Path", "note": "Dijkstra's algorithm repeatedly takes the nearest unvisited vertex from a priority queue [@wiki-priority-queue|Dijkstra's algorithm]." },
+    { "type": "related", "target": "Median_and_Selection", "note": "Listed as related by Skiena's repository [@skiena-repo-priority-queues]." }
+  ],
+  "libraries": [
+    { "name": "tinyqueue", "lang": "JavaScript", "source": "tinyqueue", "note": "A small binary heap: push, pop, peek, and an optional comparison function [@tinyqueue]." }
+  ],
+  "workedExample": {
+    "title": "Running an event simulation",
+    "steps": [
+      "**Situation.** A simulation keeps a list of future events by time. Each round it handles the earliest event, which schedules a new event later on. Skiena gives this as the typical use of a priority queue [@skiena-repo-priority-queues].",
+      "**Run.** [#simulation|Load the simulation|sorted-array,binary-heap]. The sorted array makes 382 comparisons and 390 moves: every newly scheduled event has to be shifted into place.",
+      "**Why.** Keeping the whole list sorted does more work than needed. The question is only ever \"what comes next?\", and one of the simple array methods always pays linear time for insert or for pop [@algs4-pq|Elementary implementations].",
+      "**Fix.** A binary heap keeps just enough order: each parent is no later than its children. Insert and pop each walk one path of the tree, at most about lg n levels [@algs4-pq|Proposition]. It makes 197 comparisons here.",
+      "**But for small queues.** [#mixed|Try a short mixed list|sorted-array,binary-heap]. With a dozen keys the sorted array makes 69 comparisons to the heap's 86, so for tiny queues simple is fine."
+    ]
+  },
+  "learnMore": [
+    { "source": "algs4-pq" },
+    { "source": "wiki-priority-queue" },
+    { "source": "wiki-binary-heap" },
+    { "source": "skiena-adm", "locator": "catalogue entry on priority queues" },
+    { "source": "clrs", "locator": "chapter 6" }
+  ]
+}

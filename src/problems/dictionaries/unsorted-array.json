@@ -1,0 +1,31 @@
+{
+  "id": "unsorted-array",
+  "problem": "dictionaries",
+  "name": "Unsorted array (sequential search)",
+  "primarySource": "algs4-st",
+  "draftedBy": "ai",
+  "summary": "Keep the keys in a plain list in the order they arrive. To find a key, look at each one in turn.",
+  "intuition": [
+    "There is nothing to maintain: a new key goes on the end, and a deleted key is replaced by the last one. All the work happens in searching, which compares the search key with every stored key until it finds a match [@algs4-st|Sequential search in an unordered linked list].",
+    "Inserting also needs a search first, so that the same key isn't stored twice."
+  ],
+  "complexity": {
+    "time": "O(n) per operation",
+    "space": "O(n)",
+    "reasoning": "A search miss and an insert both compare with all n keys, and a hit can too in the worst case, so inserting n keys into an empty table takes about n²/2 comparisons [@algs4-st|Proposition A]."
+  },
+  "guarantee": "Exact. Slow for anything but small n.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "A few dozen keys at most, or code where simplicity matters more than speed.",
+  "worksWell": [
+    { "text": "A handful of keys: 10 comparisons for these 7 operations, against 7 slots for the hash table and 8 comparisons for a binary search tree. At this size the simplest structure is fine.", "preset": "tiny", "compare": ["hash-table"] }
+  ],
+  "fallsShort": [
+    { "text": "20 random inserts and 10 finds take 336 comparisons, against 101 for the sorted array and 39 slots for the hash table. Every insert has to scan everything already stored.", "preset": "random", "compare": ["hash-table"] },
+    { "text": "Lookups don't get cheaper with repetition: 140 comparisons for 8 inserts and 24 finds, against 83 for binary search.", "preset": "many-finds", "compare": ["sorted-array"] }
+  ],
+  "correctness": "A key is reported missing only after it has been compared with every stored key, and insert refuses a key that the search found, so the list never holds duplicates.",
+  "history": "Sequential search is the obvious method and the baseline that the other structures improve on [@algs4-st|Sequential search in an unordered linked list].",
+  "learnMore": [{ "source": "algs4-st", "locator": "Sequential search" }]
+}

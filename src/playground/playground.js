@@ -5,6 +5,7 @@
 import { h } from '../lib/dom.js';
 import { currentRoute, setQueryParams } from '../lib/router.js';
 import { registerPlayground } from '../lib/shortcuts.js';
+import { renderExtras } from '../viz/extras.js';
 
 const MAX_COMPARE = 3;
 const SPEEDS = [
@@ -117,6 +118,7 @@ export function createPlayground({ problem, algorithms, adapter, initialAlgo, us
       const view = adapter.createView({ onChange: inputChanged, onLiveEdit: liveEdit, getInput: () => state.input, tools: editTools });
       const note = h('p.step-note', { 'aria-live': 'polite' });
       const vars = h('dl.vars');
+      const extras = h('div.panel-extras');
       const code = h(
         'ol.pseudo',
         algo.pseudocode.map((line) => h('li', h('code', line))),
@@ -125,11 +127,12 @@ export function createPlayground({ problem, algorithms, adapter, initialAlgo, us
         'article.panel',
         h('header', h('h4', h('a', { href: `/problem/${problem.id}/${id}/` }, algo.meta.name))),
         h('div.viz-wrap', view.el),
+        extras,
         note,
         vars,
         h('details.pseudo-wrap', { open: state.selected.length === 1 || window.innerWidth > 900 }, h('summary', 'Pseudocode'), code),
       );
-      return { id, algo, view, note, vars, code, el };
+      return { id, algo, view, note, vars, code, el, extras };
     });
     panelsEl.dataset.count = panels.length;
     panelsEl.replaceChildren(...panels.map((p) => p.el));
@@ -142,7 +145,13 @@ export function createPlayground({ problem, algorithms, adapter, initialAlgo, us
     state.results.clear();
     for (const p of panels) {
       const t0 = performance.now();
-      const res = adapter.run(p.algo, state.input);
+      let res;
+      try {
+        res = adapter.run(p.algo, state.input);
+      } catch (e) {
+        console.error(e);
+        res = { error: `This algorithm failed on this input: ${e.message}` };
+      }
       const ms = performance.now() - t0;
       state.results.set(p.id, { res, ms });
     }
@@ -155,7 +164,7 @@ export function createPlayground({ problem, algorithms, adapter, initialAlgo, us
 
   function maxSteps() {
     let m = 1;
-    for (const { res } of state.results.values()) if (res.trace) m = Math.max(m, res.trace.steps.length);
+    for (const { res } of state.results.values()) if (res?.trace) m = Math.max(m, res.trace.steps.length);
     return m;
   }
 
@@ -166,6 +175,7 @@ export function createPlayground({ problem, algorithms, adapter, initialAlgo, us
       const { res } = state.results.get(p.id) ?? {};
       if (!res || res.error) {
         p.view.render(state.input, {}, { inputOnly: true });
+        p.extras.replaceChildren();
         p.note.replaceChildren(h('span.warn', res?.error ?? 'Not run.'));
         p.vars.replaceChildren();
         highlight(p, 0);
@@ -173,7 +183,10 @@ export function createPlayground({ problem, algorithms, adapter, initialAlgo, us
       }
       const steps = res.trace.steps;
       const step = steps[Math.min(state.k, steps.length - 1)];
-      p.view.render(state.input, adapter.decorateStep(step, state.input), {});
+      const shown = adapter.decorateStep(step, state.input);
+      p.view.render(state.input, shown, {});
+      const extra = renderExtras(shown);
+      p.extras.replaceChildren(...(extra ? [extra] : []));
       const done = state.k >= steps.length - 1;
       p.note.replaceChildren(step.note ?? '', done && res.trace.dropped ? h('span.muted', ` (${res.trace.dropped.toLocaleString()} intermediate steps not recorded)`) : '');
       p.vars.replaceChildren(...Object.entries(step.vars ?? {}).flatMap(([k, v]) => [h('dt', k), h('dd', String(v))]));

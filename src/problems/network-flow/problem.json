@@ -1,0 +1,93 @@
+{
+  "id": "network-flow",
+  "name": "Network flow",
+  "short": "Network flow",
+  "family": "graph-polynomial",
+  "catalogueId": "Network_Flow",
+  "draftedBy": "ai",
+  "summary": "Send as much as possible from a source to a target through a network whose links each have a capacity.",
+  "statement": {
+    "input": "A graph whose edges have capacities (whole numbers here), a source s and a target t.",
+    "output": "A flow on every edge, within its capacity and balanced at every other vertex, whose total arriving at t is as large as possible. A minimum cut comes with it."
+  },
+  "primarySource": "erickson-maxflow",
+  "aka": ["maximum flow", "max flow", "max-flow min-cut", "minimum cut", "s-t cut", "flow network", "augmenting paths"],
+  "phrasings": [
+    "how much water can these pipes carry",
+    "maximum traffic between two points of a network",
+    "how many trains per hour can get through the rail network",
+    "fewest links to cut to separate two places",
+    "assign workers to jobs they can do, as many as possible",
+    "bandwidth bottleneck between two servers"
+  ],
+  "cues": [
+    "Each link has a **limit** on how much it can carry, and you want the **total** through the network to be as large as possible.",
+    "Whatever goes into a junction must come out again.",
+    "You want the cheapest set of links to cut so that s can no longer reach t: that is the same problem seen from the other side.",
+    "A matching or assignment problem with yes/no pairs can be turned into flow with every capacity 1."
+  ],
+  "intro": [
+    "Skiena's repository describes network flow as reaching far beyond plumbing: shipping goods from factories to stores, allocating resources in communication networks and many scheduling problems can be written as flow problems, and so can bipartite matching, shortest path and edge or vertex connectivity [@skiena-repo-flow].",
+    "The maxflow-mincut theorem says that the largest flow from s to t equals the smallest total capacity of edges whose removal separates t from s [@erickson-maxflow|The Maxflow-Mincut Theorem]. Every algorithm on this page proves its own answer this way: when it stops, the vertices it can still reach from s mark out a cut whose capacity equals the flow.",
+    "All three methods here push flow along augmenting paths in the residual graph, where an edge with flow on it can also be used backwards to take flow away [@erickson-maxflow|Ford and Fulkerson's augmenting-path algorithm]. They differ in which path they pick."
+  ],
+  "recommendations": [
+    { "when": "Small integer capacities or a small total flow", "use": "ford-fulkerson", "why": "With integer capacities it needs at most |f*| augmenting paths, each found in O(E), so O(E|f*|) in all [@erickson-maxflow|Ford and Fulkerson's augmenting-path algorithm]." },
+    { "when": "Large or arbitrary capacities, and you want something short to write", "use": "edmonds-karp", "why": "Shortest augmenting paths need at most about VE/2 augmentations whatever the capacities, so O(VE²) [@erickson-maxflow|Edmonds and Karp's Algorithms]." },
+    { "when": "Larger networks, or matching with every capacity 1", "use": "dinic", "why": "O(V²E) in general and O(E√V) on unit networks such as matching [@cp-dinic]." },
+    { "when": "In production code", "use": null, "why": "Use a library: NetworkX offers Edmonds-Karp, Dinitz, preflow-push and others [@networkx-flow], and OR-Tools has a SimpleMaxFlow solver [@ortools-maxflow]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "caps", "text": "What are the capacities like?", "options": [
+        { "value": "unit", "label": "All 1 (matching, disjoint paths)" },
+        { "value": "small", "label": "Small whole numbers" },
+        { "value": "large", "label": "Large or varied" }
+      ] },
+      { "id": "size", "text": "How big is the network?", "options": [
+        { "value": "small", "label": "Up to a few hundred edges" },
+        { "value": "large", "label": "Thousands of edges or more" }
+      ] },
+      { "id": "costs", "text": "Do edges also have a cost per unit, and you want the cheapest maximum flow?", "options": [
+        { "value": "no", "label": "No, only capacities" },
+        { "value": "yes", "label": "Yes, costs too" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "costs": "yes" }, "use": null, "reason": "That is minimum-cost flow, a harder problem not built here; Erickson covers it in a separate set of notes [@erickson-book]." },
+      { "if": { "caps": "unit" }, "use": "dinic", "reason": "On unit networks such as bipartite matching, Dinitz's algorithm runs in O(E√V) [@cp-dinic]." },
+      { "if": { "size": "large" }, "use": "dinic", "reason": "O(V²E), better than Edmonds-Karp's O(VE²) on dense inputs [@erickson-maxflow|Edmonds and Karp's Algorithms]." },
+      { "if": { "caps": "large" }, "use": "edmonds-karp", "reason": "Its number of augmentations does not depend on the capacities, unlike plain Ford-Fulkerson [@erickson-maxflow|Edmonds and Karp's Algorithms]." },
+      { "if": {}, "use": "ford-fulkerson", "reason": "With small integer capacities, O(E|f*|) is fast and the code is the simplest [@erickson-maxflow|Ford and Fulkerson's augmenting-path algorithm]." }
+    ]
+  },
+  "related": [
+    { "type": "uses", "target": "Shortest_Path", "note": "Edmonds-Karp finds each augmenting path with breadth-first search, the unweighted shortest-path algorithm [@erickson-maxflow|Edmonds and Karp's Algorithms]." },
+    { "type": "generalises-to", "target": "Matching", "note": "Bipartite matching is a maximum flow with every capacity 1 [@erickson-maxflowapps|Bipartite Matching]." },
+    { "type": "used-inside", "target": "Edge_and_Vertex_Connectivity", "note": "The number of edge-disjoint paths between two vertices is a maximum flow with unit capacities [@erickson-maxflowapps|Edge-Disjoint Paths]." },
+    { "type": "related", "target": "Linear_Programming", "note": "Many linear programs that arise in practice are flow problems, which special-purpose flow algorithms solve much faster [@skiena-repo-flow]." },
+    { "type": "related", "target": "Graph_Partition", "note": "Listed as related by Skiena's repository [@skiena-repo-flow]." }
+  ],
+  "libraries": [
+    { "name": "NetworkX (flow)", "lang": "Python", "source": "networkx-flow", "note": "maximum_flow and minimum_cut, with a choice of Edmonds-Karp, Dinitz, preflow-push, shortest augmenting path and Boykov-Kolmogorov." },
+    { "name": "OR-Tools SimpleMaxFlow", "lang": "C++, Python, Java, C#", "source": "ortools-maxflow", "note": "Google's solver; you add arcs with capacities and call Solve. No well-known JavaScript library covers max flow, so for the browser a short Edmonds-Karp like the one on this page is the usual choice." }
+  ],
+  "workedExample": {
+    "title": "Assigning workers to jobs",
+    "steps": [
+      "**Situation.** Five workers each say which of five jobs they can do. You want as many workers as possible to get a job, one job each.",
+      "**Recognise.** Add a source joined to every worker and a target joined from every job, all with capacity 1. A flow of k units is k worker-job pairs, so the maximum flow is the largest matching [@erickson-maxflowapps|Bipartite Matching].",
+      "**Run.** [#matching|Load the workers and jobs|ford-fulkerson,dinic]. Both find a flow of 5: everyone gets a job. Dinitz's method finds all five paths in 2 phases.",
+      "**Read the answer.** The worker-to-job edges with flow 1/1 are the assignment. Because capacities are 1, flows are whole numbers, so no job is split [@erickson-maxflow|Ford and Fulkerson's augmenting-path algorithm].",
+      "**Check.** At the end the source side of the minimum cut is shown in green. Its capacity equals the flow, which proves no larger assignment exists."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-maxflow" },
+    { "source": "erickson-maxflowapps" },
+    { "source": "cp-edmonds-karp" },
+    { "source": "cp-dinic" },
+    { "source": "skiena-adm", "locator": "catalogue entry on network flow" },
+    { "source": "clrs", "locator": "chapter 26" }
+  ]
+}

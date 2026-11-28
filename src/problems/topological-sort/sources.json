@@ -1,0 +1,33 @@
+{
+  "skiena-repo-topo": {
+    "title": "Topological Sorting",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Topological_Sorting.html",
+    "free": true,
+    "kind": "web"
+  },
+  "algs4-digraph": {
+    "title": "4.2 Directed Graphs",
+    "authors": "Robert Sedgewick and Kevin Wayne",
+    "in": "Algorithms, 4th edition (book website)",
+    "url": "https://algs4.cs.princeton.edu/42digraph/",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-topological-sorting": { "title": "Topological sorting", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Topological_sorting", "free": true, "kind": "encyclopedia" },
+  "cp-topological-sort": {
+    "title": "Topological Sorting",
+    "authors": "cp-algorithms",
+    "url": "https://cp-algorithms.com/graph/topological-sort.html",
+    "free": true,
+    "kind": "web"
+  },
+  "graphology-dag": {
+    "title": "graphology-dag",
+    "authors": "graphology project",
+    "url": "https://graphology.github.io/standard-library/dag.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

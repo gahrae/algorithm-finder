@@ -1,0 +1,22 @@
+{
+  "skiena-repo-dft": {
+    "title": "Discrete Fourier Transform",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Discrete_Fourier_Transform.html",
+    "free": true,
+    "kind": "web"
+  },
+  "erickson-fft": {
+    "title": "Lecture notes A: Fast Fourier Transforms",
+    "authors": "Jeff Erickson",
+    "in": "Algorithms lecture notes, University of Illinois",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/notes/A-fft.pdf",
+    "free": true,
+    "kind": "lecture-notes"
+  },
+  "wiki-dft": { "title": "Discrete Fourier transform", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Discrete_Fourier_transform", "free": true, "kind": "encyclopedia" },
+  "wiki-fft": { "title": "Fast Fourier transform", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Fast_Fourier_transform", "free": true, "kind": "encyclopedia" },
+  "wiki-cooley-tukey": { "title": "Cooley–Tukey FFT algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Cooley%E2%80%93Tukey_FFT_algorithm", "free": true, "kind": "encyclopedia" },
+  "mathjs-fft": { "title": "Function fft", "authors": "math.js documentation", "url": "https://mathjs.org/docs/reference/functions/fft.html", "free": true, "kind": "docs" }
+}

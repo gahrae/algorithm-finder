@@ -1,0 +1,227 @@
+{
+  "id": "polygon-partitioning",
+  "name": "Polygon partitioning",
+  "short": "Polygon partitioning",
+  "family": "geometry",
+  "catalogueId": "Polygon_Partitioning",
+  "summary": "Cut a polygon into a few simple pieces, such as triangles or convex shapes, that fit together exactly.",
+  "statement": {
+    "input": "A simple polygon: corners in order around the boundary, with no two edges crossing.",
+    "output": "A set of pieces (here triangles or convex polygons) whose corners are corners of the polygon, that do not overlap and together cover it exactly. Usually the goal is as few pieces as possible."
+  },
+  "primarySource": "skiena-repo-polygon-partitioning",
+  "draftedBy": "ai",
+  "aka": [
+    "polygon decomposition",
+    "convex decomposition",
+    "convex partition",
+    "polygon triangulation",
+    "split a polygon into convex parts",
+    "ear clipping"
+  ],
+  "phrasings": [
+    "split a concave shape into convex pieces",
+    "break an L-shaped room into rectangles or convex parts",
+    "turn a polygon into triangles for drawing with WebGL",
+    "convex decomposition for a physics engine",
+    "fill a polygon by cutting it into triangles",
+    "cut a floor plan into simple regions"
+  ],
+  "cues": [
+    "You have **one shape** and need it in smaller, simpler pieces, not a different shape.",
+    "The pieces must **fit exactly**: no gaps and no overlaps.",
+    "Something downstream only works on triangles or on convex shapes (a renderer, a collision test, a point-in-polygon test).",
+    "If the input is a set of loose points rather than a boundary, you want triangulation of points or a convex hull instead."
+  ],
+  "intro": [
+    "Skiena describes polygon partitioning as an important preprocessing step for many geometric algorithms, because most geometric problems are simpler and faster on convex objects than on nonconvex ones [@skiena-repo-polygon-partitioning].",
+    "The best-known version is triangulation. Any triangulation of a simple polygon with n corners, using only its own corners, has exactly n − 2 triangles separated by n − 3 diagonals [@wiki-polygon-triangulation|Polygon triangulation without extra vertices]. Convex pieces can be much fewer than that. Finding the fewest convex pieces, using only the polygon's corners, has exact algorithms [@wiki-polygon-partition|Partition a polygon into convex polygons]: Greene's takes O(n⁴) time [@cgal-partition-2|Convex Partitioning], and the Keil and Snoeyink method in PolyPartition takes O(n³) [@polypartition]. A quick approximation removes unneeded diagonals from a triangulation and never uses more than four times the fewest [@cgal-partition-2|Convex Partitioning].",
+    "On this page the points you place are joined in order to make the polygon. A corner is reflex when its inside angle is more than 180°; those are the corners that make the polygon non-convex, and the playground marks them red."
+  ],
+  "recommendations": [
+    {
+      "when": "You need triangles, for example to draw the shape on a GPU",
+      "use": "ear-clipping",
+      "why": "Easy to write and always gives n − 2 triangles; O(n²) with simple bookkeeping [@wiki-polygon-triangulation|Ear clipping method]."
+    },
+    {
+      "when": "You need a few convex pieces, quickly",
+      "use": "hertel-mehlhorn",
+      "why": "Removes unneeded diagonals from a triangulation and is guaranteed at most four times the fewest pieces [@cgal-partition-2|Convex Partitioning]; PolyPartition's README notes it often gives the optimum in practice [@polypartition]."
+    },
+    {
+      "when": "You need the fewest convex pieces and the polygon is small",
+      "use": "exact-convex",
+      "why": "Tries every set of diagonals, smallest first. Fine up to about a dozen corners; beyond that use a dynamic programming method [@cgal-partition-2|Convex Partitioning]."
+    },
+    {
+      "when": "In JavaScript",
+      "use": null,
+      "why": "Use earcut for triangles [@earcut] or poly-decomp.js for convex pieces [@poly-decomp-js]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "pieces",
+        "text": "What pieces do you need?",
+        "options": [
+          {
+            "value": "triangles",
+            "label": "Triangles"
+          },
+          {
+            "value": "convex",
+            "label": "Convex pieces, a few is fine"
+          },
+          {
+            "value": "fewest",
+            "label": "The fewest possible convex pieces"
+          }
+        ]
+      },
+      {
+        "id": "size",
+        "text": "How many corners does the polygon have?",
+        "options": [
+          {
+            "value": "small",
+            "label": "About a dozen or fewer"
+          },
+          {
+            "value": "large",
+            "label": "More"
+          }
+        ]
+      },
+      {
+        "id": "holes",
+        "text": "Does the shape have holes in it?",
+        "options": [
+          {
+            "value": "no",
+            "label": "No"
+          },
+          {
+            "value": "yes",
+            "label": "Yes"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "holes": "yes"
+        },
+        "use": null,
+        "reason": "The methods on this page only handle polygons without holes, and plain ear clipping only works without holes [@wiki-polygon-triangulation|Ear clipping method]. earcut handles holes [@earcut], and PolyPartition can first join holes to the outer boundary [@polypartition]."
+      },
+      {
+        "if": {
+          "pieces": "triangles"
+        },
+        "use": "ear-clipping",
+        "reason": "Every triangulation of an n-corner polygon has n − 2 triangles, and ear clipping is the simplest way to get one [@wiki-polygon-triangulation|Ear clipping method]."
+      },
+      {
+        "if": {
+          "pieces": "fewest",
+          "size": "small"
+        },
+        "use": "exact-convex",
+        "reason": "At this size, trying every set of diagonals is quick and gives the true minimum."
+      },
+      {
+        "if": {
+          "pieces": "fewest",
+          "size": "large"
+        },
+        "use": null,
+        "reason": "Use a dynamic programming method: Greene's in CGAL takes O(n⁴) time [@cgal-partition-2|Convex Partitioning], Keil and Snoeyink's in PolyPartition O(n³) [@polypartition]."
+      },
+      {
+        "if": {},
+        "use": "hertel-mehlhorn",
+        "reason": "Fast, simple and never more than four times the fewest pieces [@cgal-partition-2|Convex Partitioning]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "related",
+      "target": "Triangulation",
+      "note": "Triangulating a polygon is the most studied partition problem [@wiki-polygon-partition|Partitioning a polygon into triangles]. Skiena's repository lists it as related [@skiena-repo-polygon-partitioning]."
+    },
+    {
+      "type": "related",
+      "target": "Set_Cover",
+      "note": "Covering a polygon with pieces that may overlap is the covering version of this problem [@wiki-polygon-partition]. Skiena's repository lists set cover as related [@skiena-repo-polygon-partitioning]."
+    },
+    {
+      "type": "related",
+      "target": "Convex_Hull",
+      "note": "A convex polygon needs no partitioning at all: it is one piece."
+    },
+    {
+      "type": "related",
+      "target": "Simplifying_Polygons",
+      "note": "Fewer corners means fewer pieces, so a noisy outline is worth simplifying first."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "earcut",
+      "lang": "JavaScript",
+      "source": "earcut",
+      "note": "Fast ear-slicing triangulation with support for holes, used by Mapbox GL JS and Three.js. It favours speed and does not guarantee a correct triangulation on every input [@earcut]."
+    },
+    {
+      "name": "poly-decomp.js",
+      "lang": "JavaScript",
+      "source": "poly-decomp-js",
+      "note": "Convex decomposition with a fast method (quickDecomp) and a slow optimal one (decomp) [@poly-decomp-js]."
+    },
+    {
+      "name": "CGAL 2D Polygon Partitioning",
+      "lang": "C++",
+      "source": "cgal-partition-2",
+      "note": "Optimal convex partition, Hertel–Mehlhorn, Greene's approximation and y-monotone partition [@cgal-partition-2]."
+    },
+    {
+      "name": "PolyPartition",
+      "lang": "C++",
+      "source": "polypartition",
+      "note": "Ear clipping, monotone triangulation, Hertel–Mehlhorn and an optimal convex partition [@polypartition]."
+    }
+  ],
+  "workedExample": {
+    "title": "Convex pieces for a game's collision shapes",
+    "steps": [
+      "**Situation.** A 2D game has a star-shaped obstacle. The physics engine only tests collisions between convex shapes, and each extra shape costs time on every frame.",
+      "**Recognise.** One shape has to be cut into convex pieces that fit exactly: that is polygon partitioning, and fewer pieces is better.",
+      "**First try.** [#star|Load the star|ear-clipping,hertel-mehlhorn]. Ear clipping gives 8 triangles, n − 2 for 10 corners. Hertel–Mehlhorn removes 3 of the 7 diagonals and leaves 5 convex pieces.",
+      "**Is that the best?** [#star|Compare with the exhaustive search|hertel-mehlhorn,exact-convex]. It finds 4 pieces after trying 87 sets of diagonals. Hertel–Mehlhorn is only promised to stay within four times the fewest [@cgal-partition-2|Convex Partitioning], and here it uses one piece more.",
+      "**Decide.** For a fixed obstacle, computing the best partition once is worth it. For shapes made while the game runs, the quick method is usually close enough: on the [#comb|comb|hertel-mehlhorn,exact-convex] it matches the optimum of 4."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "wiki-polygon-triangulation"
+    },
+    {
+      "source": "wiki-two-ears-theorem"
+    },
+    {
+      "source": "cgal-partition-2",
+      "locator": "Convex Partitioning"
+    },
+    {
+      "source": "polypartition"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on polygon partitioning"
+    }
+  ]
+}

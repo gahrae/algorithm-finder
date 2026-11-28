@@ -1,0 +1,35 @@
+{
+  "id": "elimination",
+  "problem": "determinants",
+  "name": "Gaussian elimination",
+  "primarySource": "wiki-gaussian-elimination",
+  "draftedBy": "ai",
+  "summary": "Reduce the matrix to upper triangular form with row operations, tracking how each one changes the determinant. Then multiply the diagonal.",
+  "intuition": [
+    "Adding a multiple of one row to another leaves the determinant unchanged, and swapping two rows flips its sign [@wiki-gaussian-elimination|Computing determinants].",
+    "The determinant of a triangular matrix is the product of its diagonal. So the determinant comes almost for free from elimination [@wiki-determinant|Gaussian elimination]."
+  ],
+  "complexity": {
+    "time": "O(n³)",
+    "space": "O(n²)",
+    "reasoning": "About n³/3 multiplications to eliminate, plus n − 1 for the diagonal product [@wiki-gaussian-elimination|Computing determinants]. Rows that already have a zero below the pivot are skipped, so an upper triangular matrix costs only the n − 1 multiplications of the diagonal product."
+  },
+  "guarantee": "Exact in exact arithmetic; with floating point, partial pivoting keeps rounding errors small. A matrix with no usable pivot in some column has determinant 0.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Any determinant larger than 3 × 3.",
+  "worksWell": [
+    { "text": "Polynomial time: 159 multiplications and divisions on 8 × 8, against 69,280 for cofactor expansion [@wiki-determinant|Decomposition methods].", "preset": "random-8", "compare": ["cofactor"] },
+    { "text": "An upper triangular 5 × 5 is already reduced: 4 multiplications for the diagonal product, against 205 for cofactor expansion.", "preset": "triangular", "compare": ["cofactor"] }
+  ],
+  "fallsShort": [
+    { "text": "It divides, so integer input becomes floating point. On the 1 to 9 matrix it still returns 0 here, but only because pivots smaller than a tolerance are treated as zero.", "preset": "three" },
+    { "text": "It cannot compute the permanent. Without the signs, row operations change the value, and no polynomial method is known [@wiki-computing-permanent].", "preset": "all-ones-6", "compare": ["ryser"] }
+  ],
+  "correctness": "Each row operation either keeps the determinant (adding a multiple of another row) or negates it (a swap), and the code tracks the sign. At the end the matrix is triangular, and the determinant of a triangular matrix is the product of its diagonal [@wiki-gaussian-elimination|Computing determinants].",
+  "history": "The method is old; the Wikipedia article notes that it appears, without proof, in the Chinese Nine Chapters on the Mathematical Art [@wiki-gaussian-elimination|History].",
+  "learnMore": [
+    { "source": "wiki-gaussian-elimination", "locator": "Computing determinants" },
+    { "source": "wiki-determinant", "locator": "Computation" }
+  ]
+}

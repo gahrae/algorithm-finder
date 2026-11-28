@@ -1,0 +1,59 @@
+{
+  "id": "lzw",
+  "problem": "text-compression",
+  "name": "LZW (growing dictionary)",
+  "primarySource": "algs4-compression",
+  "draftedBy": "ai",
+  "summary": "Start with a dictionary of single characters. Read the longest string already in the dictionary, output its code, and add that string plus the next character as a new entry.",
+  "intuition": [
+    "Each time a string is seen, a slightly longer one is learned, so repeated phrases end up as single codes [@wiki-lempel-ziv-welch|Encoding].",
+    "The decoder builds the same dictionary from the codes it reads, so no dictionary is sent [@wiki-lempel-ziv-welch|Decoding]. The one subtle case is a code the encoder created on the step just before; the decoder can still work it out.",
+    "Codes here start at 9 bits, enough for 512 entries, and grow by a bit each time the dictionary doubles, as in Sedgewick and Wayne's description [@algs4-compression|LZW compression]."
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)",
+    "reasoning": "Each character extends the current string once, with one dictionary lookup (Sedgewick and Wayne use a trie), and adds at most one entry [@algs4-compression|LZW compression]."
+  },
+  "guarantee": "Lossless. LZ78, which LZW builds on, is proven to approach the entropy rate of a stationary ergodic source as the input grows [@wiki-lz77-and-lz78|Theoretical efficiency], but short inputs compress poorly.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "You want one simple pass with nothing to send in advance, such as GIF images or Unix compress [@algs4-compression|LZW compression].",
+  "worksWell": [
+    {
+      "text": "TOBEORNOTTOBEORTOBEORNOT, Wikipedia's example: 16 codes cover 24 characters, 144 bits from 192.",
+      "preset": "tobe"
+    },
+    {
+      "text": "When nothing repeats, it expands the least: 9 bits per character (324 bits from 288), because it sends no table. Huffman coding needs 547.",
+      "preset": "all-different",
+      "compare": [
+        "huffman"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "On short inputs the dictionary hasn't learned much yet: 828 bits for 200 letters of random DNA, against 439 for Huffman coding. Wikipedia notes that longer inputs are usually needed before LZW compresses well [@wiki-lempel-ziv-welch|Example].",
+      "preset": "dna",
+      "compare": [
+        "huffman"
+      ]
+    },
+    {
+      "text": "A short English sentence barely shrinks: 675 bits from 680.",
+      "preset": "english"
+    }
+  ],
+  "correctness": "The encoder always outputs the code for the longest dictionary string at the current position, and adds that string plus the next character. The decoder sees the same codes in the same order, so it can add the same entries one step behind; in the one case where it meets a code not yet added, that string must be the previous string plus its own first character [@wiki-lempel-ziv-welch|Decoding].",
+  "history": "Published by Terry Welch in 1984 as an improvement on Lempel and Ziv's LZ78. It was used in Unix compress from around 1986, and its patents led to disputes over GIF images in the 1990s [@wiki-lempel-ziv-welch].",
+  "learnMore": [
+    {
+      "source": "algs4-compression",
+      "locator": "LZW compression"
+    },
+    {
+      "source": "wiki-lempel-ziv-welch"
+    }
+  ]
+}

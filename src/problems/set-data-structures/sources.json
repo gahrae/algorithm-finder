@@ -1,0 +1,8 @@
+{
+  "skiena-repo-set-ds": { "title": "Set Data Structures", "authors": "Steven Skiena", "in": "The Stony Brook Algorithm Repository", "url": "https://algorist.com/problems/Set_Data_Structures.html", "free": true, "kind": "web" },
+  "algs4-uf": { "title": "1.5 Case Study: Union-Find", "authors": "Robert Sedgewick and Kevin Wayne", "in": "Algorithms, 4th edition (book website)", "url": "https://algs4.cs.princeton.edu/15uf/", "free": true, "kind": "web" },
+  "wiki-disjoint-set": { "title": "Disjoint-set data structure", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Disjoint-set_data_structure", "free": true, "kind": "encyclopedia" },
+  "cp-dsu": { "title": "Disjoint Set Union", "authors": "cp-algorithms", "url": "https://cp-algorithms.com/data_structures/disjoint_set_union.html", "free": true, "kind": "web" },
+  "mnemonist-disjoint-set": { "title": "Mnemonist: StaticDisjointSet", "authors": "Guillaume Plique", "url": "https://yomguithereal.github.io/mnemonist/static-disjoint-set", "free": true, "kind": "docs" },
+  "mdn-set": { "title": "Set", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set", "free": true, "kind": "docs" }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "interpolation-search",
+  "problem": "searching",
+  "name": "Interpolation search",
+  "primarySource": "wiki-interpolation-search",
+  "draftedBy": "ai",
+  "summary": "On a sorted list of numbers, estimate where the target should be from the values at the two ends of the range, check that position, and narrow the range as binary search does.",
+  "intuition": [
+    "Binary search always probes the middle. Interpolation search probes where the target ought to be if the values grew in a straight line from a[lo] to a[hi], like opening a phone book near the end for a name that starts with W [@wiki-interpolation-search].",
+    "When the values really are spread evenly, the first guess is almost right. When they are not, the guesses can be far off, and the range may shrink by only one item at a time.",
+    "Our probe count includes the items read at the ends of the range, since the guess needs their values."
+  ],
+  "complexity": {
+    "time": "O(log log n) on evenly spread values, O(n) worst case",
+    "space": "O(1)",
+    "reasoning": "Under a uniform distribution the expected number of comparisons is about log log n; in the worst case, for example when the values grow exponentially, it can make O(n) comparisons [@wiki-interpolation-search]."
+  },
+  "guarantee": "Exact on a sorted list of numbers. Its speed depends on how evenly the values are spread.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Large sorted files of evenly spread numbers where each probe is slow, such as reads from disk.",
+  "worksWell": [
+    { "text": "On 64 evenly spaced values the first guess lands exactly on the target: 3 probes (the two ends and the guess), against 6 for binary search.", "preset": "evenly-spaced", "compare": ["binary-search"] },
+    { "text": "Wikipedia notes it can help for a large sorted file on disk, where each probe is a slow seek and the extra arithmetic is cheap by comparison [@wiki-interpolation-search|Performance]. On 32 random sorted numbers it uses 4 probes to binary search's 5.", "preset": "sorted-32", "compare": ["binary-search"] }
+  ],
+  "fallsShort": [
+    { "text": "One huge value at the end ruins every guess: each one lands at the bottom of the range, so the search creeps forward one place at a time and needs 31 probes to find 30, against 4 for binary search.", "preset": "outlier", "compare": ["binary-search"] },
+    { "text": "On small arrays it is slower than binary search in practice, because each probe needs extra arithmetic, and the faster growth rate only pays off for large arrays [@wiki-binary-search|Interpolation search]. Here it saves just one probe over binary search on 32 sorted numbers.", "preset": "sorted-32", "compare": ["binary-search"] },
+    { "text": "It needs sorted numbers and refuses an unsorted list.", "preset": "unsorted", "compare": ["linear-search"] }
+  ],
+  "correctness": "Like binary search, it keeps the invariant that the target, if present, lies between lo and hi. The estimated position is always within that range because the target is between a[lo] and a[hi], so each probe either finds the target or moves lo or hi past the probed item.",
+  "history": "W. W. Peterson described it first, in 1957 [@wiki-interpolation-search].",
+  "learnMore": [
+    { "source": "wiki-interpolation-search" },
+    { "source": "wiki-binary-search", "locator": "Interpolation search" }
+  ]
+}

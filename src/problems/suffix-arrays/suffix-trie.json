@@ -1,0 +1,32 @@
+{
+  "id": "suffix-trie",
+  "problem": "suffix-arrays",
+  "name": "Suffix trie",
+  "primarySource": "skiena-repo-suffix",
+  "draftedBy": "ai",
+  "summary": "Insert every suffix of the text into a trie, a tree with one character on each edge. A query is answered by following its characters down from the root.",
+  "intuition": [
+    "In a trie each path from the root spells a string. Put every suffix in, and every substring of the text is spelled by some path, because every substring is the beginning of a suffix [@skiena-repo-suffix].",
+    "A query just follows its characters. If an edge is missing, the query isn't in the text; otherwise it is found in |q| steps, however long the text [@skiena-repo-suffix]."
+  ],
+  "complexity": {
+    "time": "O(n²) to build this simple way; O(m) per query",
+    "space": "O(n²) nodes in the worst case",
+    "reasoning": "Inserting the suffix at i walks n − i characters, about n²/2 in all, and a text with no repeated letters needs a node for every one of its n(n + 1)/2 substrings. Real suffix trees compress chains of single children and can be built in linear time, but still need far more memory than the text: 10 to 20 times its size in good implementations [@wiki-suffix-tree|Implementation]."
+  },
+  "guarantee": "Exact. Fastest queries, largest index.",
+  "exact": true,
+  "ease": "Easy (this uncompressed form); suffix trees are hard",
+  "chooseWhen": "Short texts with many queries, or as a stepping stone to understanding suffix trees.",
+  "worksWell": [
+    { "text": "Queries cost one step per character: 17 steps for five queries, against 91 comparisons for binary search in the suffix array.", "preset": "english", "compare": ["prefix-doubling"] },
+    { "text": "On a run of a's every suffix lies along one path, so the trie stays small: 41 nodes for 40 characters.", "preset": "repetitive" }
+  ],
+  "fallsShort": [
+    { "text": "26 different letters give 352 nodes, one for every substring plus the root, while a suffix array has 26 entries.", "preset": "distinct", "compare": ["prefix-doubling"] },
+    { "text": "A 37-character sentence already needs 633 nodes and 703 build steps.", "preset": "english" }
+  ],
+  "correctness": "Every substring is a prefix of some suffix, and the trie contains every suffix, so a query occurs exactly when its path exists. Each node records the starts of the suffixes that passed through it, which are exactly the positions where its string begins.",
+  "history": "Suffix trees, the compressed form of this trie, were introduced by Peter Weiner in 1973; McCreight (1976) and Ukkonen (1995) simplified their construction [@wiki-suffix-tree|History].",
+  "learnMore": [{ "source": "skiena-repo-suffix" }, { "source": "wiki-suffix-tree" }]
+}

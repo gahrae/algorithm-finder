@@ -1,0 +1,9 @@
+{
+  "skiena-repo-graph-ds": { "title": "Graph Data Structures", "authors": "Steven Skiena", "in": "The Stony Brook Algorithm Repository", "url": "https://algorist.com/problems/Graph_Data_Structures.html", "free": true, "kind": "web" },
+  "erickson-graphs": { "title": "Chapter 5: Basic Graph Algorithms", "authors": "Jeff Erickson", "year": 2019, "in": "Algorithms", "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/05-graphs.pdf", "free": true, "kind": "book-chapter" },
+  "algs4-graph": { "title": "4.1 Undirected Graphs", "authors": "Robert Sedgewick and Kevin Wayne", "in": "Algorithms, 4th edition (book website)", "url": "https://algs4.cs.princeton.edu/41graph/", "free": true, "kind": "web" },
+  "wiki-adjacency-matrix": { "title": "Adjacency matrix", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Adjacency_matrix", "free": true, "kind": "encyclopedia" },
+  "wiki-adjacency-list": { "title": "Adjacency list", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Adjacency_list", "free": true, "kind": "encyclopedia" },
+  "wiki-edge-list": { "title": "Edge list", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Edge_list", "free": true, "kind": "encyclopedia" },
+  "graphology": { "title": "graphology", "authors": "Guillaume Plique and contributors", "url": "https://github.com/graphology/graphology", "free": true, "kind": "code" }
+}

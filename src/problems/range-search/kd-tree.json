@@ -1,0 +1,51 @@
+{
+  "id": "kd-tree",
+  "problem": "range-search",
+  "name": "2-d tree (k-d tree)",
+  "primarySource": "wiki-k-d-tree",
+  "draftedBy": "ai",
+  "summary": "Build a binary tree that splits the points at the median, alternating x and y. A query walks down the tree and only enters a side of a split if the rectangle reaches that side.",
+  "intuition": [
+    "Each level halves the points, so the cells follow the data: crowded areas get small cells [@wiki-k-d-tree].",
+    "A split line that misses the rectangle rules out a whole subtree at once."
+  ],
+  "complexity": {
+    "time": "O(√n + k) per query in the plane",
+    "space": "O(n)",
+    "reasoning": "Bentley's k-d tree answers a d-dimensional box query in O(n^(1−1/d) + k), which is O(√n + k) in the plane, with O(n) space [@wiki-range-searching|Orthogonal range searching]. Building with medians takes O(n log n) [@algs4-geometric-search]; this page re-sorts at each level for simplicity, which costs a log factor more."
+  },
+  "guarantee": "Exact.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Many queries over a fixed set of points, especially if the points are unevenly spread or the box shapes vary.",
+  "worksWell": [
+    {
+      "text": "Clustered data: 47 points checked to report 19, against 178 for the grid.",
+      "preset": "clustered",
+      "compare": ["grid"]
+    },
+    {
+      "text": "A wide, flat box: 74 points checked to report 16. Sorting by x alone checks all 300, because the box spans every x.",
+      "preset": "wide-flat",
+      "compare": ["x-sorted"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "On evenly spread points the simple grid does better: 24 points checked for the small box, against 11 for the grid.",
+      "preset": "small-box",
+      "compare": ["grid"]
+    },
+    {
+      "text": "It costs more to build: 8,249 comparisons here for 300 points, so it pays off only over many queries.",
+      "preset": "small-box"
+    }
+  ],
+  "correctness": "A subtree is skipped only when the rectangle lies entirely on the other side of its split line, and every point in the subtree is on the split line's far side, so none of them can be inside.",
+  "history": "Jon Bentley introduced the k-d tree in 1975 [@wiki-k-d-tree] and used it for orthogonal range searching; he also proposed range trees, which answer queries in O(log^d n + k) at the cost of more space [@wiki-range-searching|Orthogonal range searching].",
+  "learnMore": [
+    { "source": "wiki-k-d-tree", "locator": "Range search" },
+    { "source": "wiki-range-searching", "locator": "Orthogonal range searching" },
+    { "source": "deberg-cgaa", "locator": "chapter 5, orthogonal range searching" }
+  ]
+}

@@ -1,5 +1,22 @@
-// SVG view for weighted graphs (shortest path). Draws one trace step and
-// supports editing in several modes chosen by the playground toolbar.
+// SVG view for graphs. Draws one trace step and supports editing in several
+// modes chosen by the playground toolbar.
+//
+// A trace step may contain (all optional; v = vertex index, e = edge index):
+//   current: v               vertex being processed (orange)
+//   settled: [v...]          finished vertices (filled grey)
+//   frontier: [v...]         waiting vertices (dashed ring)
+//   dist: [number per v]     shown under each vertex
+//   prev: [e per v, or -1]   tree edges (accent)
+//   edge: e                  edge being looked at (orange)
+//   path: [v...]             final path (green); pathEdges: [e...] overrides
+//   cycle: [v...]            vertices on a bad cycle (red)
+//   order: [v...]            processing order, shown as #1, #2, ...
+//   nodeClass: { v: cls }    cls: hot, good, bad, done, muted, accent, chosen
+//   edgeClass: { e: cls }    same classes
+//   colors: [colour index per v, or -1]   fills vertices from an 8-colour palette
+//   edgeColors: [colour index per e, or -1]
+//   nodeLabel: { v: 'text' } replaces the dist label under a vertex
+//   edgeLabel: { e: 'text' } replaces the weight label on an edge (e.g. flow "3/5")
 import { h, s } from '../lib/dom.js';
 
 export const VIEW_W = 600;
@@ -9,6 +26,7 @@ const R = 14;
 let markerSeq = 0;
 
 export function createGraphView(handlers) {
+  const weighted = handlers.options?.weighted ?? true;
   const id = `m${++markerSeq}`;
   const svg = s('svg', { viewBox: `0 0 ${VIEW_W} ${VIEW_H}`, class: 'viz', role: 'img' });
   const defs = s('defs');
@@ -166,13 +184,18 @@ export function createGraphView(handlers) {
       if (tree.has(i)) kind = 'tree';
       if (pathEdges.has(i)) kind = 'path';
       if (cycle.has(e.u) && cycle.has(e.v) && step.cycle && isCycleEdge(step.cycle, e)) kind = 'bad';
+      const ec = inputOnly ? null : step.edgeClass?.[i];
+      if (ec) kind = ec === 'chosen' || ec === 'good' ? 'path' : ec === 'bad' ? 'bad' : ec === 'hot' ? 'hot' : ec === 'muted' ? 'base' : 'tree';
       if (!inputOnly && step.edge === i) kind = 'hot';
-      const cls = `edge edge-${kind}${selectedEdge === i ? ' edge-selected' : ''}${e.w < 0 ? ' edge-neg' : ''}`;
-      const grp = s('g', { 'data-edge': i, class: 'edge-hit' }, s('title', `Weight ${e.w}. In Move mode, click to change it.`));
+      const colour = inputOnly ? -1 : step.edgeColors?.[i] ?? -1;
+      const cls = `edge edge-${kind}${ec === 'muted' ? ' edge-muted' : ''}${colour >= 0 ? ` edge-c${colour % 8}` : ''}${selectedEdge === i ? ' edge-selected' : ''}${e.w < 0 ? ' edge-neg' : ''}`;
+      const grp = s('g', { 'data-edge': i, class: 'edge-hit' }, weighted ? s('title', `Weight ${e.w}. In Move mode, click to change it.`) : null);
       grp.append(s('path', { d, class: 'edge-pad' }));
       grp.append(s('path', { d, class: cls, 'marker-end': g.directed ? `url(#${id}-${kind})` : null }));
       layers.edges.append(grp);
-      const label = String(e.w);
+      const custom = inputOnly ? undefined : step.edgeLabel?.[i];
+      if (!weighted && custom === undefined) return;
+      const label = custom !== undefined ? String(custom) : String(e.w);
       const lw = 7 * label.length + 8;
       const lg = s('g', { class: 'wlabel' + (e.w < 0 ? ' wlabel-neg' : ''), 'data-edge': i });
       lg.append(s('rect', { x: mx - lw / 2, y: my - 9, width: lw, height: 18, rx: 4 }));
@@ -190,11 +213,17 @@ export function createGraphView(handlers) {
       if (i === g.s) cls += ' node-s';
       if (i === g.t) cls += ' node-t';
       if (pendingEdge === i) cls += ' node-pending';
+      const nc = inputOnly ? null : step.nodeClass?.[i];
+      if (nc) cls += ` node-${nc}`;
+      const colour = inputOnly ? -1 : step.colors?.[i] ?? -1;
+      if (colour >= 0) cls += ` node-c${colour % 8}`;
       const grp = s('g', { 'data-node': i, class: cls });
       grp.append(s('circle', { cx: n.x, cy: n.y, r: R }));
       grp.append(s('text', { x: n.x, y: n.y + 4, class: 'node-label' }, n.label ?? String(i)));
       if (i === g.s || i === g.t) grp.append(s('text', { x: n.x - R - 2, y: n.y - R + 2, class: 'node-tag' }, i === g.s ? 'start' : 'target'));
-      if (!inputOnly && step.dist) {
+      const customLabel = inputOnly ? undefined : step.nodeLabel?.[i];
+      if (customLabel !== undefined) grp.append(s('text', { x: n.x, y: n.y + R + 13, class: 'node-dist' }, String(customLabel)));
+      else if (!inputOnly && step.dist) {
         const v = step.dist[i];
         const txt = v === Infinity ? '∞' : String(Math.round(v * 100) / 100);
         grp.append(s('text', { x: n.x, y: n.y + R + 13, class: 'node-dist' }, txt));

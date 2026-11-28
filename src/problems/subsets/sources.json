@@ -1,0 +1,55 @@
+{
+  "skiena-repo-subsets": {
+    "title": "Generating Subsets",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Generating_Subsets.html",
+    "free": true,
+    "kind": "web"
+  },
+  "erickson-backtracking": {
+    "title": "Chapter 2: Backtracking",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/02-backtracking.pdf",
+    "free": true,
+    "kind": "book-chapter"
+  },
+  "wiki-power-set": {
+    "title": "Power set",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Power_set",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-gray-code": {
+    "title": "Gray code",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Gray_code",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "cp-gray-code": {
+    "title": "Gray code",
+    "authors": "cp-algorithms",
+    "url": "https://cp-algorithms.com/algebra/gray-code.html",
+    "free": true,
+    "kind": "web"
+  },
+  "js-combinatorics": {
+    "title": "js-combinatorics",
+    "authors": "Dan Kogai",
+    "url": "https://github.com/dankogai/js-combinatorics",
+    "free": true,
+    "kind": "code",
+    "note": "MIT-licensed JavaScript module with Permutation, Combination, PowerSet and related classes."
+  },
+  "python-itertools": {
+    "title": "itertools: Functions creating iterators for efficient looping",
+    "authors": "Python Software Foundation",
+    "url": "https://docs.python.org/3/library/itertools.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

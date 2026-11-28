@@ -1,0 +1,35 @@
+{
+  "id": "face-splitting",
+  "problem": "line-arrangements",
+  "name": "Face splitting (cells as polygons)",
+  "primarySource": "wiki-arrangement-of-lines",
+  "draftedBy": "ai",
+  "summary": "Keep every region as a convex polygon inside a big box. For each new line, test every region and cut the ones it passes through.",
+  "intuition": [
+    "Each cell of a line arrangement is convex, the interior of a convex polygon or an unbounded convex region [@wiki-arrangement-of-lines|Definition]. Cutting a convex polygon with a line gives two convex polygons, so the cells stay simple to store.",
+    "Unbounded cells are clipped to a box that contains every crossing point, so each one is still a polygon you can draw."
+  ],
+  "complexity": {
+    "time": "O(n³)",
+    "space": "O(n²)",
+    "reasoning": "Before line i is added there are up to i(i + 1)/2 + 1 cells, and this version tests all of them, so the total is about n³/6 tests. The full incremental algorithm avoids this by walking only the cells in the new line's zone [@wiki-arrangement-of-lines|Algorithms]."
+  },
+  "guarantee": "Correct on the inputs here, but it works in floating point with a small tolerance. Vertices of an arrangement need several times the precision of the input points [@wiki-arrangement-of-lines|Algorithms], so nearly parallel or nearly concurrent lines can be misjudged.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "You need the regions themselves and have at most a few dozen lines.",
+  "worksWell": [
+    { "text": "It produces the cells, not just their number: the 22 regions of six lines in general position, each as a polygon that can be drawn or tested.", "preset": "general-6" },
+    { "text": "Parallel lines are no special case: the 3 by 3 grid gives 16 cells, without any extra code.", "preset": "grid" }
+  ],
+  "fallsShort": [
+    { "text": "It tests every cell for every line: 4,525 cell tests on 30 lines, against 435 pair tests for the all-pairs count.", "preset": "random-30", "compare": ["brute-force"] },
+    { "text": "On 12 lines it already makes 298 cell tests, and the count grows with the cube of n.", "preset": "random-12" }
+  ],
+  "correctness": "At every stage the cells are exactly the regions of the lines added so far, clipped to the box. A new line that passes through a cell's interior splits it into two regions on its two sides; cells it misses stay whole. The box contains every vertex, so every cell meets the box and no vertex is cut off. Then F is the number of cells, V the number of distinct corners inside the box, and E = V + F − 1.",
+  "history": "Arrangements are usually stored as a doubly connected edge list, which also records which cells are next to each other [@wiki-arrangement-of-lines|Algorithms]. This page's version keeps only the cell polygons, to stay short.",
+  "learnMore": [
+    { "source": "wiki-arrangement-of-lines", "locator": "Definition and Algorithms" },
+    { "source": "cgal-arrangements" }
+  ]
+}

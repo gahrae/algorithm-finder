@@ -1,0 +1,39 @@
+{
+  "erickson-nphard": {
+    "title": "Chapter 12: NP-Hardness",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/12-nphard.pdf",
+    "free": true,
+    "kind": "book-chapter"
+  },
+  "skiena-repo-vertex-cover": {
+    "title": "Vertex Cover",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Vertex_Cover.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-vertex-cover": { "title": "Vertex cover", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Vertex_cover", "free": true, "kind": "encyclopedia" },
+  "wiki-set-cover": { "title": "Set cover problem", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Set_cover_problem", "free": true, "kind": "encyclopedia" },
+  "wiki-matching": { "title": "Matching (graph theory)", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Matching_(graph_theory)", "free": true, "kind": "encyclopedia" },
+  "wiki-petersen-graph": { "title": "Petersen graph", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Petersen_graph", "free": true, "kind": "encyclopedia" },
+  "networkx-vertex-cover": {
+    "title": "min_weighted_vertex_cover",
+    "authors": "NetworkX developers",
+    "in": "NetworkX documentation",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.approximation.vertex_cover.min_weighted_vertex_cover.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "jgrapht-vertex-cover": {
+    "title": "Package org.jgrapht.alg.vertexcover",
+    "authors": "JGraphT developers",
+    "in": "JGraphT API documentation",
+    "url": "https://jgrapht.org/javadoc/org.jgrapht.core/org/jgrapht/alg/vertexcover/package-summary.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

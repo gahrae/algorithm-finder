@@ -1,0 +1,34 @@
+{
+  "id": "fft-mixed-radix",
+  "problem": "fourier-transform",
+  "name": "Mixed-radix FFT (any n)",
+  "primarySource": "erickson-fft",
+  "draftedBy": "ai",
+  "summary": "Write n = p × q with p the smallest prime factor. Do p transforms of size q on interleaved samples, then combine them with small transforms of size p. Recurse.",
+  "intuition": [
+    "Cooley–Tukey does not need n to be a power of two. For any composite n = pq, the DFT of size n breaks into smaller DFTs, and applying this recursively gives an FFT [@erickson-fft|A.6] [@wiki-cooley-tukey].",
+    "With p = 2 every time, it does exactly the same work as the radix-2 version. Multiplications by 1 and −1 are not counted, since they are only additions and subtractions."
+  ],
+  "complexity": {
+    "time": "O(n log n) when the prime factors are small",
+    "space": "O(n log n) here",
+    "reasoning": "If all prime factors of n are bounded by a constant, the whole algorithm runs in O(n log n) [@erickson-fft|A.6]. A large prime factor p costs about p² per split; for a prime n it is the direct DFT. Rader's and Bluestein's algorithms handle prime n in O(n log n) [@erickson-fft|A.6]."
+  },
+  "guarantee": "Exact up to floating-point rounding. Works for every n.",
+  "exact": true,
+  "ease": "Harder",
+  "chooseWhen": "n is fixed and not a power of two.",
+  "worksWell": [
+    { "text": "12 samples (12 = 2 × 2 × 3): 36 multiplications, against 144 for the definition; the radix-2 version refuses.", "preset": "twelve", "compare": ["fft-radix2"] },
+    { "text": "On powers of two it matches the radix-2 FFT exactly: 448 multiplications for 128 samples.", "preset": "noisy-128", "compare": ["fft-radix2"] }
+  ],
+  "fallsShort": [
+    { "text": "A prime n cannot be split: 13 samples cost 156 multiplications, nearly the 169 of the definition. Rader's or Bluestein's algorithm is needed for that [@erickson-fft|A.6].", "preset": "prime-13", "compare": ["naive-dft"] }
+  ],
+  "correctness": "For n = pq, index the output as k = b + aq. Splitting the defining sum by j mod p gives X[b + aq] = Σ_s ω_p^(sa) · ω_n^(sb) · Y_s[b], where Y_s is the size-q transform of the samples s, s + p, s + 2p, …. The code computes exactly this, and the Y_s are correct by induction.",
+  "history": "Gauss and, much later, Cooley and Tukey both described this general factoring and recommended applying it recursively [@erickson-fft|A.6].",
+  "learnMore": [
+    { "source": "erickson-fft", "locator": "A.6" },
+    { "source": "wiki-cooley-tukey", "locator": "Variations" }
+  ]
+}

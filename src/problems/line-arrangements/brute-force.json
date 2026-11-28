@@ -1,0 +1,34 @@
+{
+  "id": "brute-force",
+  "problem": "line-arrangements",
+  "name": "All pairs of lines",
+  "primarySource": "wiki-arrangement-of-lines",
+  "draftedBy": "ai",
+  "summary": "Intersect every pair of lines, merge crossing points that coincide, then count edges and faces from how many lines pass through each vertex.",
+  "intuition": [
+    "Every vertex of an arrangement is a point where two or more lines cross, so trying all pairs cannot miss one [@wiki-arrangement-of-lines|Definition].",
+    "Edges and faces then follow by counting. A line with k vertices on it is cut into k + 1 edges, and Euler's formula gives the faces from the vertices and edges [@wiki-arrangement-of-lines|Complexity of arrangements]."
+  ],
+  "complexity": {
+    "time": "O(n²)",
+    "space": "O(n²)",
+    "reasoning": "There are n(n − 1)/2 pairs, and each crossing point is looked up in a hash map to merge duplicates. Up to n(n − 1)/2 vertices may need storing [@wiki-arrangement-of-lines|Complexity of arrangements]."
+  },
+  "guarantee": "Exact counts. With integer input coordinates every crossing is stored as an exact fraction, so points where three lines meet are recognised without any tolerance.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "You want the crossing points or the counts, not the regions.",
+  "worksWell": [
+    { "text": "Lines through a common point: the exact crossing points merge into one vertex where 5 lines meet, so it reports 6 vertices instead of the 15 a general-position formula predicts.", "preset": "star" },
+    { "text": "Finding every vertex where three or more lines meet takes the same quadratic time, instead of the O(n³) of testing every triple [@skiena-repo-line-arrangements].", "preset": "star" }
+  ],
+  "fallsShort": [
+    { "text": "It gives counts and points, not the regions or which edges bound which face. On 12 lines it finds all 66 vertices, but drawing the 79 faces needs the cells themselves.", "preset": "random-12", "compare": ["face-splitting"] },
+    { "text": "Adding one more line means checking it against every earlier line again; it does not reuse anything. The incremental version makes the same 435 pair tests on 30 lines, but can stop after any line with up-to-date counts.", "preset": "random-30", "compare": ["incremental"] }
+  ],
+  "correctness": "Each vertex lies on at least two lines, so it is the crossing point of some pair and is found. Merging equal points gives each vertex once. A line with k vertices on it is cut into k + 1 edges, so E = n + (sum over vertices of the number of lines through it). Every arrangement of lines satisfies V − E + F = 1, which gives F.",
+  "history": "The study of arrangements is usually traced to an 1826 paper by Jakob Steiner, which bounded the numbers of features of arrangements [@wiki-arrangement-of-lines|History].",
+  "learnMore": [
+    { "source": "wiki-arrangement-of-lines", "locator": "Complexity of arrangements" }
+  ]
+}

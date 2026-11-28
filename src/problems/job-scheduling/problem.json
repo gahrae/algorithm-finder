@@ -1,0 +1,178 @@
+{
+  "id": "job-scheduling",
+  "name": "Job scheduling",
+  "short": "Job scheduling",
+  "family": "combinatorial",
+  "catalogueId": "Job_Scheduling",
+  "summary": "Choose which jobs one machine (or one room, or one person) should run when each job has fixed start and end times and no two may overlap.",
+  "statement": {
+    "input": "A list of n jobs, each with a start time, an end time and (optionally) a weight such as its value or priority.",
+    "output": "A set of jobs with no two overlapping in time: either as many jobs as possible, or the largest total weight."
+  },
+  "primarySource": "erickson-greedy",
+  "draftedBy": "ai",
+  "aka": [
+    "interval scheduling",
+    "activity selection",
+    "class scheduling",
+    "weighted interval scheduling",
+    "room booking",
+    "maximum non-overlapping intervals"
+  ],
+  "phrasings": [
+    "fit as many meetings as possible into one room",
+    "pick the most classes that don't clash",
+    "choose non-overlapping time slots",
+    "which bookings should I accept",
+    "maximise the value of jobs on one machine",
+    "remove the fewest overlapping intervals"
+  ],
+  "cues": [
+    "Each job has a **fixed** start and end time. You decide only whether to run it, not when.",
+    "There is **one** resource, so the chosen jobs must not overlap.",
+    "If jobs can move in time and must respect an order (task B after task A), you have precedence-constrained scheduling instead, which is what Skiena's catalogue entry covers [@skiena-repo-job-scheduling]."
+  ],
+  "intro": [
+    "Skiena calls scheduling fundamental to many applications, from mapping tasks to processors to assigning meetings to rooms, and notes that scheduling problems differ widely in their constraints [@skiena-repo-job-scheduling]. His catalogue entry focuses on jobs with precedence constraints. This page covers the simplest and most common case: jobs with fixed times competing for one resource, known as interval scheduling [@wiki-interval-scheduling].",
+    "To fit in the most jobs, one greedy rule is provably best: repeatedly take the job that finishes first among those that still fit [@erickson-greedy|Scheduling Classes]. Several other rules that look just as sensible, such as earliest start or shortest job, can do badly [@wiki-interval-scheduling|Unweighted]. When jobs have different values, no greedy rule is enough, but a short dynamic program finds the best total [@wiki-activity-selection|Weighted activity selection problem].",
+    "Here a job runs from its start up to its end, so a job ending at 5 and one starting at 5 do not clash, as in Wikipedia's definition of non-conflicting activities [@wiki-activity-selection|Formal definition]."
+  ],
+  "recommendations": [
+    {
+      "when": "As many jobs as possible",
+      "use": "earliest-finish",
+      "why": "Sort by finish time and keep every job that fits. It is optimal and takes O(n log n) time [@erickson-greedy|Scheduling Classes]."
+    },
+    {
+      "when": "Jobs have different values or weights",
+      "use": "weighted-dp",
+      "why": "Greedy rules can miss a valuable job; the dynamic program finds the largest total weight in O(n log n) time [@wiki-activity-selection|Weighted activity selection problem]."
+    },
+    {
+      "when": "Jobs can move, have deadlines, or need several machines",
+      "use": null,
+      "why": "These are different scheduling problems. Ordering by earliest due date minimises the maximum lateness on one machine [@wiki-single-machine-scheduling|Minimizing the cost of lateness]; harder versions call for a constraint solver such as Google OR-Tools [@ortools-job-shop]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "goal",
+        "text": "What should the chosen jobs maximise?",
+        "options": [
+          {
+            "value": "count",
+            "label": "The number of jobs"
+          },
+          {
+            "value": "weight",
+            "label": "Their total value or weight"
+          }
+        ]
+      },
+      {
+        "id": "fixed",
+        "text": "Are the start and end times fixed?",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes, each job has a set time"
+          },
+          {
+            "value": "no",
+            "label": "No, jobs can be moved (deadlines, orderings)"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "fixed": "no"
+        },
+        "use": null,
+        "reason": "This page assumes fixed times. For one machine with due dates, ordering by earliest due date minimises the maximum lateness [@wiki-single-machine-scheduling|Minimizing the cost of lateness]. For tasks with orderings across machines, see topological sorting or a constraint solver [@ortools-job-shop]."
+      },
+      {
+        "if": {
+          "goal": "weight"
+        },
+        "use": "weighted-dp",
+        "reason": "No greedy rule always gets the most weight; the dynamic program does [@wiki-activity-selection|Weighted activity selection problem]."
+      },
+      {
+        "if": {},
+        "use": "earliest-finish",
+        "reason": "Taking the job that finishes first, again and again, gives the most jobs [@erickson-greedy|Scheduling Classes]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "related",
+      "target": "Topological_Sorting",
+      "note": "Ordering jobs that must follow one another, the precedence constraints in Skiena's entry [@skiena-repo-job-scheduling]."
+    },
+    {
+      "type": "related",
+      "target": "Independent_Set",
+      "note": "Choosing the most non-overlapping intervals is the same as finding a maximum independent set in an interval graph [@wiki-interval-scheduling]."
+    },
+    {
+      "type": "related",
+      "target": "Vertex_Coloring",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-job-scheduling]."
+    },
+    {
+      "type": "related",
+      "target": "Bin_Packing",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-job-scheduling]."
+    },
+    {
+      "type": "related",
+      "target": "Matching",
+      "note": "Assigning people to jobs is a matching problem. Listed as related by Skiena's repository [@skiena-repo-job-scheduling]."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "Google OR-Tools (CP-SAT)",
+      "lang": "Python, C++, Java, C#",
+      "source": "ortools-job-shop",
+      "note": "No widely used JavaScript library covers scheduling. For anything beyond the simple cases on this page, OR-Tools' constraint solver handles machines, precedences and overlaps [@ortools-job-shop]. For the cases here, the code on this page is short enough to copy."
+    }
+  ],
+  "workedExample": {
+    "title": "Booking one meeting room",
+    "steps": [
+      "**Situation.** Nine teams ask for the same room on the same day. You want to say yes to as many as you can.",
+      "**Run.** [#room-bookings|Load the requests|earliest-finish,earliest-start]. Taking the earliest request first fits 4 meetings, because the four-hour Workshop blocks the afternoon. Taking the request that ends first fits 6.",
+      "**Why.** The job that ends first leaves the most time for everything else. Erickson proves by an exchange argument that some best schedule always contains it, so repeating the rule is optimal [@erickson-greedy|Scheduling Classes].",
+      "**Other plausible rules fail too.** [#short-bridge|Try a short job that bridges two others|earliest-finish,shortest-first]. Picking the shortest job first takes only Bridge and blocks both others [@wiki-interval-scheduling|Unweighted].",
+      "**When meetings have different value.** [#one-heavy|Load one valuable long job|earliest-finish,weighted-dp]. Earliest finish fits 3 small jobs worth 3 in total; the dynamic program picks the single job worth 10 [@wiki-activity-selection|Weighted activity selection problem]."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "erickson-greedy",
+      "locator": "Scheduling Classes, and the exercises at the end of the chapter"
+    },
+    {
+      "source": "wiki-interval-scheduling"
+    },
+    {
+      "source": "wiki-activity-selection"
+    },
+    {
+      "source": "wiki-single-machine-scheduling"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on job scheduling"
+    },
+    {
+      "source": "clrs",
+      "locator": "chapter 16, activity selection"
+    }
+  ]
+}

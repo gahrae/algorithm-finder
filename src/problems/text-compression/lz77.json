@@ -1,0 +1,55 @@
+{
+  "id": "lz77",
+  "problem": "text-compression",
+  "name": "LZ77 (sliding window)",
+  "primarySource": "wiki-lz77-and-lz78",
+  "draftedBy": "ai",
+  "summary": "Walk through the text. At each point, find the longest match among the recent characters and output a triple: how far back it starts, how long it is, and the next character.",
+  "intuition": [
+    "Text repeats itself. Instead of writing \"to be or not\" again, say \"copy 12 characters from 20 back\" [@wiki-lz77-and-lz78|LZ77].",
+    "The copy may overlap what it is writing. Wikipedia's example is \"go back four characters and copy ten\": copying one character at a time, each copied character is available to copy again [@wiki-lz77-and-lz78|LZ77].",
+    "This version follows the original 1977 article: every output is a triple of distance, length and next character, even when there is no match [@wiki-lz77-and-lz78|Implementations]. Here the window is 255 characters and a match at most 15, so a triple costs 8 + 4 + 8 = 20 bits."
+  ],
+  "complexity": {
+    "time": "O(n · W · L)",
+    "space": "O(W)",
+    "reasoning": "This simple encoder tries every start position in a window of W characters and extends each match up to L characters. Real encoders use hash tables to find candidate matches faster. Decoding only copies characters, so it is O(n)."
+  },
+  "guarantee": "Lossless. Compresses well when strings repeat within the window.",
+  "exact": true,
+  "ease": "Easy to decode, moderate to encode quickly",
+  "chooseWhen": "Words and phrases repeat. In practice, use deflate, which combines this idea with Huffman coding [@wiki-lz77-and-lz78|Implementations].",
+  "worksWell": [
+    {
+      "text": "A phrase repeated six times: after the first copy, each triple copies up to 15 characters. 18 triples, 360 bits from 960, the smallest here. Huffman coding needs 409.",
+      "preset": "repeated",
+      "compare": [
+        "huffman"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "A short English sentence has few long repeats, so most triples carry a single new character at 20 bits each: 940 bits, more than the original 680.",
+      "preset": "english"
+    },
+    {
+      "text": "Matches are capped at 15 characters here, so a run of 60 still needs several triples: 300 bits in total for the long-runs text, against 80 for run-length encoding.",
+      "preset": "runs",
+      "compare": [
+        "run-length"
+      ]
+    }
+  ],
+  "correctness": "Each triple tells the decoder to copy len characters starting dist back in what it has already written, then add one character. The encoder only refers to characters it has already passed, so the decoder always has them. The page checks this by decoding every answer.",
+  "history": "Published by Abraham Lempel and Jacob Ziv in 1977, with LZ78 following in 1978. They form the basis of LZW, LZSS, LZMA, and the deflate method used in PNG and ZIP [@wiki-lz77-and-lz78].",
+  "learnMore": [
+    {
+      "source": "wiki-lz77-and-lz78"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on text compression"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "suffix-array",
+  "problem": "longest-common-substring",
+  "name": "Suffix array of A#B",
+  "primarySource": "algs4-suffix-arrays",
+  "draftedBy": "ai",
+  "summary": "Join the strings as A#B, sort all its suffixes, and compute how many characters each suffix shares with the next one. The answer is the longest shared start of two neighbouring suffixes that come from different strings.",
+  "intuition": [
+    "Every common substring is the start of a suffix of A and of a suffix of B. Sorting all suffixes puts suffixes that start alike next to each other, so the longest shared start between an A-suffix and a B-suffix shows up between two neighbours. Sedgewick and Wayne suggest exactly this: build a suffix array for s#t, where # appears in neither string [@algs4-suffix-arrays|Exercises, Longest common substring].",
+    "The common prefix lengths of neighbouring suffixes form the LCP array. Kasai's method computes it in linear time by reusing the previous length minus one [@cp-suffix-array|Longest common prefix of two substrings without additional memory]."
+  ],
+  "complexity": {
+    "time": "O(N log N) suffix comparisons for the sort here; O(N) overall with a linear suffix sort",
+    "space": "O(N), where N = n + m + 1",
+    "reasoning": "This page sorts suffixes with merge sort, comparing them character by character, so the work depends on how long neighbouring suffixes agree. cp-algorithms gives an O(N log N) construction that does not compare whole suffixes [@cp-suffix-array|O(n log n) approach], and Kasai's LCP pass is O(N) [@cp-suffix-array|Longest common prefix of two substrings without additional memory]. With suffix trees or linear suffix sorting the whole problem takes linear time [@algs4-suffix-arrays|Exercises, Longest common substring] [@wiki-longest-common-substring|Algorithms]."
+  },
+  "guarantee": "Exact.",
+  "exact": true,
+  "ease": "Moderate (suffix sorting and the LCP array)",
+  "chooseWhen": "The strings are long, or you will ask many questions about the same text, so the suffix array pays for itself.",
+  "worksWell": [
+    { "text": "Long strings with short answers: 2,562 comparisons for two random 80-letter DNA strings, against 6,400 for the table.", "preset": "dna", "compare": ["dp"] },
+    { "text": "Two similar sentences: 1,001 comparisons against 1,763 for the table.", "preset": "sentences", "compare": ["dp"] }
+  ],
+  "fallsShort": [
+    { "text": "Sorting by comparing characters is slow when suffixes agree for a long way. On two runs of a's it makes 5,051 comparisons, three times the table's 1,600. A linear-time suffix sort avoids this, at the cost of a more complex program.", "preset": "repetitive", "compare": ["dp"] },
+    { "text": "On tiny strings the set-up costs more than it saves: 83 comparisons for BADANAT and CANADAS, against 49 for the table.", "preset": "badanat", "compare": ["dp"] }
+  ],
+  "correctness": "A common substring of length L is a common prefix of some A-suffix and some B-suffix. In sorted order, the common prefix of two suffixes is the minimum of the LCP values between them [@cp-suffix-array|Longest common prefix of two substrings without additional memory], so somewhere between that A-suffix and that B-suffix there is a neighbouring pair from different strings sharing at least L characters. The separator # occurs once, so no shared prefix runs across from A into B.",
+  "history": "Sedgewick and Wayne note that Knuth conjectured in 1970 that the problem could not be solved in linear time, and that suffix trees or suffix arrays do solve it in linear time [@algs4-suffix-arrays|Exercises, Longest common substring]. Kasai and colleagues gave the first linear-time LCP construction in 2001 [@wiki-lcp-array|Efficient construction algorithms].",
+  "learnMore": [
+    { "source": "algs4-suffix-arrays" },
+    { "source": "cp-suffix-array" },
+    { "source": "wiki-lcp-array" }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "scan",
+  "problem": "suffix-arrays",
+  "name": "No index (scan the text)",
+  "primarySource": "cp-suffix-array",
+  "draftedBy": "ai",
+  "summary": "Build nothing. For each query, slide it along the text and compare character by character, as plain string matching does.",
+  "intuition": [
+    "This is the baseline an index has to beat. It costs nothing up front, but every query reads the whole text again.",
+    "An index pays off only when the same text is searched many times, so that its one-off building cost is shared among the queries."
+  ],
+  "complexity": {
+    "time": "O(n·m) per query, nothing to build",
+    "space": "O(1)",
+    "reasoning": "Each of the n − m + 1 start positions may compare up to m characters. A suffix array instead answers a query in O(m log n) after it is built [@cp-suffix-array|Finding a substring in a string]."
+  },
+  "guarantee": "Exact. Every query costs a full pass over the text.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "One or two queries, or a text that changes between queries.",
+  "worksWell": [
+    { "text": "A single query: 46 comparisons, while sorting the suffixes takes 272 comparisons before the first lookup can start.", "preset": "one-query", "compare": ["naive-sort"] }
+  ],
+  "fallsShort": [
+    { "text": "Eight queries on a DNA string: 357 comparisons, re-reading the text each time, against 174 for binary search in a suffix array once it is built.", "preset": "dna", "compare": ["prefix-doubling"] },
+    { "text": "Five queries on a short English sentence: 218 comparisons, against 17 steps in the suffix trie.", "preset": "english", "compare": ["suffix-trie"] }
+  ],
+  "correctness": "Every start position is tried and a position is reported only when all of the query's characters match there, so the matches are exactly the occurrences.",
+  "history": "The obvious method; see the string matching page for faster single-query algorithms.",
+  "learnMore": [{ "source": "cp-suffix-array" }]
+}

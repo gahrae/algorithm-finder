@@ -1,0 +1,60 @@
+{
+  "id": "moore",
+  "problem": "fsm-minimization",
+  "name": "Moore's partition refinement",
+  "primarySource": "erickson-automata",
+  "draftedBy": "ai",
+  "summary": "Start with two groups, accepting and rejecting states. In each round, split any group whose states lead to different groups on some symbol. Stop when a round splits nothing.",
+  "intuition": [
+    "Assume all states are equivalent until proven otherwise. Two states are distinguishable if one accepts and the other does not, or if some symbol takes them to states already known to be distinguishable [@erickson-automata|3.10].",
+    "After round k, two states share a group exactly when no string of length k or less tells them apart. Erickson describes this as a dynamic program over the length of the distinguishing string [@erickson-automata|3.10, footnote 6]."
+  ],
+  "complexity": {
+    "time": "O(n² s) in the worst case",
+    "space": "O(n)",
+    "reasoning": "Each round looks at every state's s transitions, which takes O(ns) time with a radix-sort style grouping, and there are at most n rounds because each round except the last adds a group [@wiki-dfa-minimization|Moore's algorithm]. On typical inputs far fewer rounds are needed."
+  },
+  "guarantee": "Exact: returns the minimal machine.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Machines of modest size, or when you want the simplest correct method. The number of rounds is often small in practice.",
+  "worksWell": [
+    {
+      "text": "On a 10-state machine for \"contains 11\" it needs only 2 rounds to reach the 3-state minimum.",
+      "preset": "contains-11"
+    },
+    {
+      "text": "On a 6-state counter that only cares whether the number of 1s is even, the first round already finds the 2 groups.",
+      "preset": "parity"
+    },
+    {
+      "text": "States the start cannot reach are dropped first: C, D and E here, leaving 2 states after a single round.",
+      "preset": "unreachable"
+    },
+    {
+      "text": "An already minimal machine is confirmed quickly: binary multiples of 3 keeps its 3 states after 2 rounds.",
+      "preset": "div3"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "On a chain where each state is told apart only by a longer string, each round splits off one state: 9 rounds and 180 transitions examined, against 20 for Hopcroft.",
+      "preset": "chain",
+      "compare": [
+        "hopcroft"
+      ]
+    }
+  ],
+  "correctness": "Two states start in different groups only when one accepts and the other rejects, and are split later only when some symbol leads them to different groups, so states in different groups really are distinguishable. When a round splits nothing, every group is consistent on every symbol, so its states behave the same on every string. Merging each group gives an equivalent machine with one state per class of indistinguishable states, which is minimal by the Myhill-Nerode theorem [@erickson-automata|3.9–3.10].",
+  "history": "Described by Edward F. Moore in 1956 [@erickson-automata|3.10] [@wiki-dfa-minimization|Moore's algorithm].",
+  "learnMore": [
+    {
+      "source": "erickson-automata",
+      "locator": "3.9 and 3.10"
+    },
+    {
+      "source": "wiki-dfa-minimization",
+      "locator": "Moore's algorithm"
+    }
+  ]
+}

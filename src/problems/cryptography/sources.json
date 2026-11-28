@@ -1,0 +1,13 @@
+{
+  "skiena-repo-cryptography": { "title": "Cryptography", "authors": "Steven Skiena", "in": "The Stony Brook Algorithm Repository", "url": "https://algorist.com/problems/Cryptography.html", "free": true, "kind": "web" },
+  "wiki-caesar-cipher": { "title": "Caesar cipher", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Caesar_cipher", "free": true, "kind": "encyclopedia" },
+  "wiki-vigenere-cipher": { "title": "Vigenère cipher", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Vigen%C3%A8re_cipher", "free": true, "kind": "encyclopedia" },
+  "wiki-frequency-analysis": { "title": "Frequency analysis", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Frequency_analysis", "free": true, "kind": "encyclopedia" },
+  "wiki-letter-frequency": { "title": "Letter frequency", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Letter_frequency", "free": true, "kind": "encyclopedia" },
+  "wiki-rsa-cryptosystem": { "title": "RSA cryptosystem", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/RSA_cryptosystem", "free": true, "kind": "encyclopedia" },
+  "wiki-modular-exponentiation": { "title": "Modular exponentiation", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Modular_exponentiation", "free": true, "kind": "encyclopedia" },
+  "cp-binary-exp": { "title": "Binary Exponentiation", "authors": "cp-algorithms", "url": "https://cp-algorithms.com/algebra/binary-exp.html", "free": true, "kind": "web" },
+  "mdn-web-crypto-api": { "title": "Web Crypto API", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API", "free": true, "kind": "docs" },
+  "mdn-bigint": { "title": "BigInt", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt", "free": true, "kind": "docs" },
+  "libsodium-js": { "title": "libsodium.js", "authors": "Frank Denis", "url": "https://github.com/jedisct1/libsodium.js", "free": true, "kind": "web" }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "strassen",
+  "problem": "matrix-multiplication",
+  "name": "Strassen's algorithm",
+  "primarySource": "wiki-strassen",
+  "draftedBy": "ai",
+  "summary": "Split each matrix into four blocks. Form seven products of sums of blocks, instead of the eight block products the definition needs, and recurse.",
+  "intuition": [
+    "Multiplying 2 × 2 block matrices the ordinary way needs 8 block products. Strassen found seven products, M1 to M7, of sums and differences of blocks from which all four blocks of C can be assembled by additions alone [@wiki-strassen|Algorithm].",
+    "Saving one product in eight at every level of the recursion adds up: for n = 2^k it is 7^k multiplications instead of 8^k."
+  ],
+  "complexity": {
+    "time": "O(n^log₂7) ≈ O(n^2.807)",
+    "space": "O(n²)",
+    "reasoning": "The operation count obeys f(k) = 7 f(k − 1) + l·4^k for 2^k × 2^k matrices, which solves to O(n^2.8074) [@wiki-strassen|Asymptotic complexity]. Here the 18 block additions per split give 18, 198, 1,674 and 12,870 additions for sizes 2, 4, 8 and 16."
+  },
+  "guarantee": "Exact for integers. In floating point, somewhat less numerically stable than the ordinary method [@wiki-strassen|Asymptotic complexity].",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Very large square matrices, and only with a cutoff to the ordinary method for small blocks.",
+  "worksWell": [
+    { "text": "Fewer multiplications on square powers of two: 7 instead of 8 for 2 × 2, 343 instead of 512 for 8 × 8, 2,401 instead of 4,096 for 16 × 16 [@wiki-strassen|Algorithm].", "preset": "eight", "compare": ["naive"] },
+    { "text": "The 2 × 2 case shows the trick with numbers you can check by hand: 7 products, then 18 additions and subtractions to assemble C.", "preset": "two", "compare": ["naive"] }
+  ],
+  "fallsShort": [
+    { "text": "More operations in total at every size here: 2,017 against 960 for 8 × 8, because of the extra block additions. It adds a considerable O(n²) workload of additions at every level [@wiki-strassen|Implementation considerations].", "preset": "eight", "compare": ["naive"] },
+    { "text": "Padding: a 5 × 5 product becomes 8 × 8, so 343 multiplications against 125. Padding can easily eliminate the savings [@wiki-strassen|Implementation considerations].", "preset": "five", "compare": ["naive"] },
+    { "text": "Rectangular inputs are padded to a square power of two too: 3 × 6 times 6 × 2 becomes 8 × 8, 343 multiplications against 36.", "preset": "rectangular", "compare": ["naive"] }
+  ],
+  "correctness": "Expanding M1 + M4 − M5 + M7 and the other three combinations, every unwanted cross term cancels, leaving exactly the block formulas C11 = A11B11 + A12B21 and so on. Each block product is itself computed correctly by induction on the size.",
+  "history": "Volker Strassen published it in 1969, proving that the n³ method was not optimal. That started a line of research that has since pushed the exponent down to below 2.372 [@wiki-strassen|History] [@wiki-matrix-multiplication-algorithm|Sub-cubic algorithms].",
+  "learnMore": [
+    { "source": "wiki-strassen" },
+    { "source": "clrs", "locator": "section on Strassen's algorithm" }
+  ]
+}

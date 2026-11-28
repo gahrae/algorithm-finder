@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 
 import { join, dirname, resolve } from 'node:path';
 import { installDraft } from './scripts/algorithm-installer.mjs';
 import { unitStatus } from './src/lib/review-core.js';
+import { discoverUnits, problemIndex, algorithmIndex, searchIndex } from './scripts/project.mjs';
 
 // GitHub Pages serves a project site from /<repo>/. The deploy workflow sets
 // BASE_PATH to that; locally the site lives at /.
@@ -15,30 +16,19 @@ const readJson = (root, p) => JSON.parse(read(root, p));
 
 /** Review status of every unit, worked out at build time from the files. */
 function reviewStatus(root) {
-  const manifest = readJson(root, 'src/content/manifest.json');
   const ledger = readJson(root, 'src/content/reviews.json');
   const readFile = (p) => (existsSync(join(root, p)) ? read(root, p) : undefined);
-  return manifest.units.map((unit) => {
+  return discoverUnits(root).map((unit) => {
     const { status, entry } = unitStatus(unit, readFile, ledger);
     return { unit, status, entry: entry ?? null };
   });
 }
 
-/** Every algorithm's searchable fields, without loading its code or full text. */
-function algorithmIndex(root) {
-  const dir = join(root, 'src/content/algorithms');
-  const out = [];
-  for (const problem of readdirSync(dir)) {
-    for (const f of readdirSync(join(dir, problem))) {
-      if (!f.endsWith('.json')) continue;
-      const a = JSON.parse(readFileSync(join(dir, problem, f), 'utf8'));
-      out.push({ problem, id: a.id, name: a.name, summary: a.summary, chooseWhen: a.chooseWhen ?? '' });
-    }
-  }
-  return out;
-}
-
-const VIRTUAL = { 'virtual:review-status': reviewStatus, 'virtual:algorithm-index': algorithmIndex };
+const VIRTUAL = {
+  'virtual:review-status': reviewStatus,
+  'virtual:problem-index': problemIndex,
+  'virtual:search-index': searchIndex,
+};
 
 function dataPlugin() {
   let root;
@@ -58,7 +48,7 @@ function dataPlugin() {
     configureServer(server) {
       // Content or code changed (by hand or by "Add to project"): recompute and reload.
       server.watcher.on('all', (_, file) => {
-        if (!/src[\\/](content|algorithms)[\\/]/.test(file)) return;
+        if (!/src[\\/](content|problems)[\\/]/.test(file)) return;
         for (const name of Object.keys(VIRTUAL)) {
           const mod = server.moduleGraph.getModuleById('\0' + name);
           if (mod) server.moduleGraph.invalidateModule(mod);
@@ -133,15 +123,10 @@ function staticPagesPlugin() {
         ['review/', 'Review status', 'Which pages have been checked by a person.', true],
         ['author/', 'Draft an algorithm', 'Authoring tool.', true],
       ];
-      for (const f of readdirSync(join(root, 'src/content/problems'))) {
-        const p = readJson(root, `src/content/problems/${f}`);
+      const algos = algorithmIndex(root);
+      for (const p of problemIndex(root)) {
         pages.push([`problem/${p.id}/`, p.name, strip(p.summary)]);
-        const dir = join(root, 'src/content/algorithms', p.id);
-        if (!existsSync(dir)) continue;
-        for (const af of readdirSync(dir)) {
-          const a = JSON.parse(readFileSync(join(dir, af), 'utf8'));
-          pages.push([`problem/${p.id}/${a.id}/`, `${a.name} · ${p.name}`, strip(a.summary)]);
-        }
+        for (const a of algos.filter((x) => x.problem === p.id)) pages.push([`problem/${p.id}/${a.id}/`, `${a.name} · ${p.name}`, strip(a.summary)]);
       }
       const render = ([path, title, desc, noindex]) => {
         const full = title === 'Algorithm Finder' ? title : `${title} · Algorithm Finder`;

@@ -1,0 +1,61 @@
+{
+  "id": "visvalingam",
+  "problem": "polygon-simplification",
+  "name": "Visvalingam–Whyatt",
+  "primarySource": "wiki-visvalingam-whyatt-algorithm",
+  "draftedBy": "ai",
+  "summary": "Give every point the area of the triangle it makes with its two neighbours. Repeatedly remove the point with the smallest area, update its neighbours, and stop at the number of points you want.",
+  "intuition": [
+    "Removing a point changes the outline by exactly the triangle it forms with its neighbours. A small triangle means the point hardly matters, so it goes first [@wiki-visvalingam-whyatt-algorithm|Idea].",
+    "After a removal only the two neighbours' triangles change, so only those two areas need recomputing [@wiki-visvalingam-whyatt-algorithm|Algorithm].",
+    "Because points leave one at a time from least to most important, it can stop at any target count, or once the smallest area is too big to ignore [@wiki-visvalingam-whyatt-algorithm|Algorithm]."
+  ],
+  "complexity": {
+    "time": "O(n log n) with a priority queue; this version O(n²)",
+    "space": "O(n)",
+    "reasoning": "With a priority queue of areas each removal costs O(log n) and touches two neighbours, which makes it fast on large inputs [@wiki-visvalingam-whyatt-algorithm|Advantages]. The version here scans for the smallest area each time, which is simpler to follow."
+  },
+  "guarantee": "No distance bound. It keeps the target number of points and tends to change the enclosed area little, but a single point can end up far from the result.",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "You want a set number of points and a smooth, even result, as in map making.",
+  "worksWell": [
+    {
+      "text": "Smooth shapes: on the evenly spaced circle it keeps the same 16 points as Ramer–Douglas–Peucker, with the same worst error of 3.9.",
+      "preset": "circle",
+      "compare": [
+        "rdp"
+      ]
+    },
+    {
+      "text": "Area is well kept: on the hand-drawn rectangle with 5 points the area changes by 0.2%, against 0.7% for Ramer–Douglas–Peucker.",
+      "preset": "shaky-rectangle",
+      "compare": [
+        "rdp"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Thin spikes have small triangles, so they are removed early even though they stick far out: worst error 40 on the circle with a spike, against 7.7 for Ramer–Douglas–Peucker [@wiki-visvalingam-whyatt-algorithm|Disadvantages].",
+      "preset": "spike",
+      "compare": [
+        "rdp"
+      ]
+    },
+    {
+      "text": "No error bound: with the same 17 points as Ramer–Douglas–Peucker on the coastline, its worst error is 13.3 against 8.7.",
+      "preset": "coastline",
+      "compare": [
+        "rdp"
+      ]
+    }
+  ],
+  "correctness": "Each step removes one point and replaces its two edges with one, so the result is always a polygon through original points in their original order. The area changed by a step is the triangle that was removed, and that triangle was the smallest available at that moment.",
+  "history": "Named after M. Visvalingam and J. D. Whyatt, whose paper 'Line generalisation by repeated elimination of points' appeared in The Cartographic Journal in 1993 [@wiki-visvalingam-whyatt-algorithm|References].",
+  "learnMore": [
+    {
+      "source": "wiki-visvalingam-whyatt-algorithm"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "float-naive",
+  "problem": "geometric-primitives",
+  "name": "Plain floating point",
+  "primarySource": "kettner-classroom",
+  "draftedBy": "ai",
+  "summary": "Compute the orientation determinant (q.x − p.x)(r.y − p.y) − (q.y − p.y)(r.x − p.x) in ordinary double-precision arithmetic and use its sign.",
+  "intuition": [
+    "This is the textbook formula, and it is what most code does [@kettner-classroom|3]. The sign says whether p, q, r turn one way, the other way, or lie on a line.",
+    "Each subtraction and multiplication rounds to the nearest double. Far from the line the result is so large that rounding cannot change its sign. Near the line the true value is tiny and the rounding errors can be bigger than it."
+  ],
+  "complexity": {
+    "time": "O(1): two multiplications and five subtractions",
+    "space": "O(1)",
+    "reasoning": "The cheapest possible test, which is why it is everywhere."
+  },
+  "guarantee": "None near the line. The answer can be 0 for a point that is off the line, or the wrong side altogether [@kettner-classroom|3].",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "Coordinates are small whole numbers (every intermediate value stays an exact integer), or a rare wrong answer cannot break anything.",
+  "worksWell": [
+    {
+      "text": "Points clearly to one side: the determinant is far from zero, and all 256 nearby positions in the sign map are right.",
+      "preset": "clear"
+    },
+    {
+      "text": "Small whole-number coordinates: with integers this small every product and difference is computed exactly, so an exactly collinear point is reported as on the line.",
+      "preset": "collinear-integers"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Kettner and colleagues' first classroom example, scaled by 16: in a 16 × 16 grid of the closest possible positions to p, 114 of 256 answers are wrong, all of them 'on the line' for points that are not [@kettner-classroom|3.1].",
+      "preset": "kettner-a",
+      "compare": ["exact"]
+    },
+    {
+      "text": "With less round coordinates it gets worse: here it says p is on the right of the line when it is on the left, and 226 of the 256 nearby answers are wrong. Wrong answers like these can make geometric programs hang, crash or produce nonsense [@shewchuk-robust|1].",
+      "preset": "sign-flip",
+      "compare": ["exact"]
+    }
+  ],
+  "correctness": "Not guaranteed. The computed determinant differs from the true one by rounding errors roughly proportional to the size of the products. When the true value is smaller than that, the sign is unreliable [@shewchuk-predicates-page].",
+  "history": "Kettner, Mehlhorn, Pion, Schirra and Yap collected these failures in 'Classroom examples of robustness problems in geometric computations' and showed how they make a convex hull program fail [@kettner-classroom|1].",
+  "learnMore": [
+    { "source": "kettner-classroom", "locator": "sections 3 and 4" }
+  ]
+}

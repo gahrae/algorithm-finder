@@ -1,0 +1,35 @@
+{
+  "id": "exact",
+  "problem": "set-packing",
+  "name": "Exact search (branch and bound)",
+  "primarySource": "wiki-set-packing",
+  "draftedBy": "ai",
+  "summary": "Decide for each set in turn whether to take it (if it fits) or leave it out, and stop exploring any branch that cannot beat the best packing found so far.",
+  "intuition": [
+    "Every packing is one path through this include-or-exclude tree, so the search finds the largest.",
+    "The bound is simple: the sets already taken plus every set not yet decided. If even that is no better than the best packing found, the branch is dropped."
+  ],
+  "complexity": {
+    "time": "O(2ᵐ · k) in the worst case",
+    "space": "O(m + n) for the search path",
+    "reasoning": "There are two choices per set, so up to 2ᵐ leaves, each check costing up to k element look-ups. Set packing is NP-complete, so no polynomial-time exact method is expected [@wiki-set-packing]. This page refuses more than 30 sets."
+  },
+  "guarantee": "Exact: always finds a largest packing.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "The instance is small, or you need the true optimum to judge a heuristic. For larger instances, give the integer linear program on Wikipedia to a solver [@wiki-set-packing|Integer linear program formulation].",
+  "worksWell": [
+    { "text": "Finds the 3-set packing that the fewest-conflicts rule misses, in 39 search nodes.", "preset": "conflict-trap", "compare": ["fewest-conflicts"] }
+  ],
+  "fallsShort": [
+    { "text": "The search grows fast: 11,872 nodes for 24 random triples, against 48 element checks for smallest-first.", "preset": "random-24", "compare": ["smallest-first"] },
+    { "text": "This page stops at 30 sets, so with 36 it refuses.", "preset": "too-many", "compare": ["fewest-conflicts"] },
+    { "text": "When every set has two elements the problem is graph matching, which has polynomial-time algorithms [@wiki-set-packing|Special cases]. Plain search does not notice and still explores 63 nodes for 8 pairs.", "preset": "matching" }
+  ],
+  "correctness": "Each set is either in or out of a packing, and the search tries taking a set whenever it fits and always tries leaving it out, so every packing is reachable. A branch is cut only when the sets taken plus all undecided sets cannot exceed the best packing found, so no larger packing is lost.",
+  "history": "Set packing was one of Karp's 21 NP-complete problems, shown by a reduction from clique [@wiki-set-packing|Other related problems]. Branch and bound is the general method for such search problems.",
+  "learnMore": [
+    { "source": "wiki-set-packing", "locator": "Integer linear program formulation" },
+    { "source": "erickson-book", "locator": "chapter 2, backtracking" }
+  ]
+}

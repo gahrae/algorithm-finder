@@ -1,0 +1,37 @@
+{
+  "erickson-nphard": {
+    "title": "Chapter 12: NP-Hardness",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/12-nphard.pdf",
+    "free": true,
+    "kind": "book-chapter"
+  },
+  "skiena-repo-clique": {
+    "title": "Clique",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Clique.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-clique-problem": { "title": "Clique problem", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Clique_problem", "free": true, "kind": "encyclopedia" },
+  "wiki-bron-kerbosch": { "title": "Bron–Kerbosch algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Bron%E2%80%93Kerbosch_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-independent-set": { "title": "Independent set (graph theory)", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Independent_set_(graph_theory)", "free": true, "kind": "encyclopedia" },
+  "networkx-find-cliques": {
+    "title": "find_cliques",
+    "authors": "NetworkX developers",
+    "in": "NetworkX documentation",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.clique.find_cliques.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "cliquer": {
+    "title": "Cliquer: routines for clique searching",
+    "authors": "Sampo Niskanen and Patric Östergård",
+    "url": "https://users.aalto.fi/~pat/cliquer.html",
+    "free": true,
+    "kind": "software"
+  }
+}

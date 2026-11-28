@@ -1,0 +1,35 @@
+{
+  "id": "dfs",
+  "problem": "topological-sort",
+  "name": "Depth-first search (reverse finishing order)",
+  "primarySource": "erickson-dfs",
+  "draftedBy": "ai",
+  "summary": "Run depth-first search from every vertex. A vertex is finished once everything it points to is finished. List the vertices from the last one finished to the first, and every edge points forwards.",
+  "intuition": [
+    "When the search finishes with a vertex, everything reachable from it is already finished. So in a DAG, every edge u → v has v finishing before u, and reversing the finishing order puts u before v [@erickson-dfs|Topological Sort].",
+    "If the search meets an edge to a vertex that is still on its current path, that edge closes a cycle, and no order exists [@erickson-dfs|Detecting Cycles]."
+  ],
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V)",
+    "reasoning": "A depth-first search visits each vertex and each edge once, and writing vertices into the answer in reverse finishing order adds O(V) [@erickson-dfs|Topological Sort]. The search path can be as long as the longest chain of the graph."
+  },
+  "guarantee": "Exact. When there is a cycle it stops and returns one.",
+  "exact": true,
+  "ease": "Easy (with recursion)",
+  "chooseWhen": "You want the actual cycle when there is one, or you already have a depth-first search to reuse.",
+  "worksWell": [
+    { "text": "Names the loop: after 4 edge looks it meets D → B while B is still on its path, so the cycle is B, C, D. Kahn's method only reports 5 stuck vertices.", "preset": "cycle", "compare": ["kahn"] },
+    { "text": "On the course plan it finds a valid order in one pass over the 10 edges, the same work as Kahn's method.", "preset": "courses", "compare": ["kahn"] }
+  ],
+  "fallsShort": [
+    { "text": "Its search path grows as long as the longest chain: 16 vertices deep on this chain, where Kahn's queue never holds more than 1. A recursive version needs a stack frame for each of them.", "preset": "chain", "compare": ["kahn"] }
+  ],
+  "correctness": "Erickson shows that if a vertex u finishes before v for some edge u → v, the graph has a path from v back to u, so it has a cycle. In a DAG this never happens, so every edge u → v has u finishing after v, and the reverse finishing order is a topological order [@erickson-dfs|Topological Sort]. An edge to a vertex that is still active means that vertex can reach the current one and the current one can reach it: a cycle [@erickson-dfs|Detecting Cycles].",
+  "history": "This method is the one in Cormen, Leiserson, Rivest and Stein's textbook, and seems to have been first described in print by Robert Tarjan in 1976 [@wiki-topological-sorting|Depth-first search].",
+  "learnMore": [
+    { "source": "erickson-dfs", "locator": "Detecting Cycles; Topological Sort" },
+    { "source": "algs4-digraph" },
+    { "source": "cp-topological-sort" }
+  ]
+}

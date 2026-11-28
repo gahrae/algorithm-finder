@@ -1,0 +1,84 @@
+{
+  "id": "set-packing",
+  "name": "Set packing",
+  "short": "Set packing",
+  "family": "sets-strings",
+  "catalogueId": "Set_Packing",
+  "summary": "Choose as many sets as possible from a collection so that no two of them share an element.",
+  "statement": {
+    "input": "A collection of m sets S₁, …, Sₘ of elements.",
+    "output": "A largest group of sets that are pairwise disjoint (no element is in two chosen sets)."
+  },
+  "primarySource": "skiena-repo-set-packing",
+  "draftedBy": "ai",
+  "aka": ["maximum set packing", "disjoint sets selection", "hypergraph matching", "k-set packing (when sets have at most k elements)"],
+  "phrasings": [
+    "schedule as many meetings as possible at the same time without double-booking anyone",
+    "pick the most bundles that share no item",
+    "assign crews to planes so no person is on two crews",
+    "choose the most non-overlapping groups",
+    "winner determination in a combinatorial auction"
+  ],
+  "cues": [
+    "The chosen sets must **not overlap**, and elements may be left out. If every element must be used exactly once, that is exact cover; if overlaps are fine and everything must be covered, that is set cover [@wiki-set-packing|Other related problems].",
+    "You want to **maximise the number of sets** chosen.",
+    "If every set has exactly two elements, the sets are the edges of a graph and the problem is matching, which is solvable in polynomial time [@wiki-set-packing|Special cases]."
+  ],
+  "intro": [
+    "Skiena describes packing problems as partitioning under strong constraints: no element may be covered by more than one set. Assigning airline crews to planes is one example, since a person cannot be on two planes [@skiena-repo-set-packing].",
+    "Set packing is NP-complete, and in general it is as hard to approximate as maximum clique, so no polynomial-time method can promise any constant factor [@wiki-set-packing|Complexity]. When sets are small (at most k elements), simple greedy methods are within a factor k [@wiki-independent-set|In d-claw-free graphs]. Small instances can be solved exactly by search."
+  ],
+  "recommendations": [
+    { "when": "A quick packing when set sizes vary", "use": "smallest-first", "why": "Small sets use up few elements. Any maximal packing is within a factor k of the best when sets have at most k elements [@wiki-independent-set|In d-claw-free graphs]." },
+    { "when": "Sets of similar size", "use": "fewest-conflicts", "why": "Takes the set that rules out the fewest others; within (Δ + 2)/3 of the best, where Δ is the most conflicts any set has [@wiki-independent-set|In bounded degree graphs]." },
+    { "when": "A small instance and you need the optimum", "use": "exact", "why": "Include-or-exclude search with a simple bound; exact but exponential." },
+    { "when": "Every set has two elements", "use": null, "why": "It is graph matching: use a maximum matching algorithm, which runs in polynomial time [@wiki-set-packing|Special cases]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "size", "text": "How many sets are there?", "options": [
+        { "value": "small", "label": "Up to about 30" },
+        { "value": "large", "label": "More than that" }
+      ] },
+      { "id": "need", "text": "Do you need the largest packing, or a good one?", "options": [
+        { "value": "best", "label": "The largest" },
+        { "value": "good", "label": "A good one is fine" }
+      ] },
+      { "id": "sizes", "text": "Do the sets differ a lot in size?", "options": [
+        { "value": "vary", "label": "Yes" },
+        { "value": "same", "label": "No, about the same" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "size": "small", "need": "best" }, "use": "exact", "reason": "For a few dozen sets the search finishes quickly and gives the true optimum." },
+      { "if": { "sizes": "same" }, "use": "fewest-conflicts", "reason": "When size does not tell sets apart, counting conflicts does; the rule is within (Δ + 2)/3 of the best [@wiki-independent-set|In bounded degree graphs]." },
+      { "if": { "sizes": "vary" }, "use": "smallest-first", "reason": "Small sets block fewer others, and the result is within a factor k of the best for sets of at most k elements [@wiki-independent-set|In d-claw-free graphs]." },
+      { "if": {}, "use": "fewest-conflicts", "reason": "A good general greedy rule. For large instances where the optimum matters, use an integer programming solver [@wiki-set-packing|Integer linear program formulation]." }
+    ]
+  },
+  "related": [
+    { "type": "confused-with", "target": "Set_Cover", "note": "Cover picks as few sets as possible that together contain everything, overlaps allowed; packing picks as many as possible with no overlaps [@wiki-set-packing|Other related problems]." },
+    { "type": "related", "target": "Independent_Set", "note": "A packing is an independent set in the graph whose vertices are the sets and whose edges join sets that share an element [@wiki-set-packing|Equivalent problems]." },
+    { "type": "special-case", "target": "Matching", "note": "When every set has two elements, set packing is graph matching [@wiki-set-packing|Special cases]." },
+    { "type": "related", "target": "Bin_Packing", "note": "Listed as related by Skiena's repository [@skiena-repo-set-packing]." }
+  ],
+  "libraries": [
+    { "name": "javascript-lp-solver", "lang": "JavaScript", "source": "js-lp-solver", "note": "A linear and mixed-integer programming solver with no dependencies. Write set packing as the 0/1 program on Wikipedia: maximise the number of sets, with one 'at most 1' constraint per element [@wiki-set-packing|Integer linear program formulation]." },
+    { "name": "Google OR-Tools", "lang": "Python, C++, Java, C#", "source": "ortools-mip", "note": "Mixed-integer solvers (SCIP, CP-SAT) for larger instances, using the same 0/1 formulation." }
+  ],
+  "workedExample": {
+    "title": "Two greedy rules, two different traps",
+    "steps": [
+      "**Situation.** You want to choose as many disjoint sets as possible and are deciding which greedy rule to use.",
+      "**Smallest first.** [#small-blocks|Load the small blocker|smallest-first,fewest-conflicts]. A = {1, 4} is the smallest set, so smallest-first takes it. Now B = {1, 2, 3} and C = {4, 5, 6} both clash with it: 1 set. The fewest-conflicts rule sees that A clashes with two sets and B and C with one each, so it takes B and C: 2 sets.",
+      "**Fewest conflicts.** [#conflict-trap|Load the conflict trap|fewest-conflicts,exact]. Here the set with the fewest conflicts leads to a packing of 2, while the best is 3. Smallest-first happens to find 3.",
+      "**Why.** Both rules are maximal (nothing more fits at the end), which is enough for a factor k when sets have at most k elements [@wiki-independent-set|In d-claw-free graphs]. Neither is exact, and in general the problem cannot be approximated within any constant factor [@wiki-set-packing|Complexity].",
+      "**For the optimum.** Exact search settles small cases. For bigger ones, write the 0/1 program and use a solver [@wiki-set-packing|Integer linear program formulation]."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-set-packing" },
+    { "source": "wiki-independent-set", "locator": "Approximation algorithms" },
+    { "source": "skiena-adm", "locator": "catalogue entry on set packing" }
+  ]
+}

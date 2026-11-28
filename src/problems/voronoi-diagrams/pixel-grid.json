@@ -1,0 +1,39 @@
+{
+  "id": "pixel-grid",
+  "problem": "voronoi-diagrams",
+  "name": "Nearest site for every pixel (brute force)",
+  "primarySource": "wiki-voronoi-diagram",
+  "draftedBy": "ai",
+  "summary": "Cover the area with small squares and give each square to the site nearest its centre. The cells appear as patches of squares, and their boundaries are where neighbouring squares belong to different sites.",
+  "intuition": [
+    "It applies the definition directly: a cell is the set of places for which its site is the nearest [@wiki-voronoi-diagram|Simplest case].",
+    "It gives a picture, not polygons, and is only as sharp as the squares. Grid methods like this are common on graphics hardware, where every pixel can be handled in parallel [@wiki-voronoi-diagram|Algorithms]."
+  ],
+  "complexity": {
+    "time": "O(squares × n)",
+    "space": "O(squares)",
+    "reasoning": "Every square measures its distance to every site. Here that is 2,400 squares of side 10, times the number of sites."
+  },
+  "guarantee": "Approximate: each square is right at its centre, but squares that straddle a cell boundary are wholly given to one site.",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "You need a picture or a lookup table rather than exact polygons, or a distance other than straight-line distance.",
+  "worksWell": [
+    {
+      "text": "Few sites: 2,400 squares × 12 sites = 28,800 distance computations, with no geometry beyond measuring distance.",
+      "preset": "random-12"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Many small cells: with 100 sites it makes 240,000 distance computations, and about 8.5% of the area (checked on a 1-unit lattice) ends up with the wrong site because squares straddle boundaries. Cutting by bisectors gives exact cells.",
+      "preset": "random-100",
+      "compare": ["half-plane"]
+    }
+  ],
+  "correctness": "Each square's centre is given to a nearest site, so the answer is right at every centre. Between centres it can be wrong by up to the size of a square.",
+  "history": "Grid approximations of Voronoi diagrams are standard for pixel rendering; the jump flooding algorithm of 2006 computes them on GPUs [@wiki-voronoi-diagram|Algorithms].",
+  "learnMore": [
+    { "source": "wiki-voronoi-diagram", "locator": "Algorithms" }
+  ]
+}

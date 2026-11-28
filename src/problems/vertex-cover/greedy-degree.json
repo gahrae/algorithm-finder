@@ -1,0 +1,35 @@
+{
+  "id": "greedy-degree",
+  "problem": "vertex-cover",
+  "name": "Greedy (largest degree first)",
+  "primarySource": "erickson-approx",
+  "draftedBy": "ai",
+  "summary": "Repeatedly take the vertex that covers the most uncovered edges, delete it and its edges, and stop when no edge is left.",
+  "intuition": [
+    "Erickson calls it the natural and efficient greedy heuristic for vertex cover [@erickson-approx|Greedy Vertex Cover].",
+    "It looks smarter than the matching method, and on ordinary graphs it usually does better. But it has no constant-factor guarantee: a carefully built graph makes it pay about a log n factor."
+  ],
+  "complexity": {
+    "time": "O(n²) here; O((n + m) log n) with a priority queue",
+    "space": "O(n + m)",
+    "reasoning": "At most n rounds, each scanning the vertices for the largest remaining degree. Keeping degrees in a heap or buckets makes each round cheaper."
+  },
+  "guarantee": "At most O(log n) times the optimum, and some graphs really do force a factor of that order [@erickson-approx|Greedy Vertex Cover].",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "You want a small cover quickly and a guaranteed factor is not required. Often a good starting point for an exact search.",
+  "worksWell": [
+    { "text": "Often optimal on ordinary graphs: it finds the minimum on the star, K(3,3), the Petersen graph, the grid and the 30-vertex network, where it takes 16 vertices against 26 for the matching method.", "preset": "network", "compare": ["matching", "branch-and-bound"] }
+  ],
+  "fallsShort": [
+    { "text": "The trap graph: each round, one of the top vertices has the largest degree, so it takes all 8 of them when the 6 bottom vertices would do. Erickson notes that a recursive version of this construction makes the ratio grow like log n [@erickson-approx|Greedy Vertex Cover].", "preset": "greedy-trap", "compare": ["branch-and-bound"] },
+    { "text": "Even some trees: on the spider it takes the hub first and ends with 5 vertices; the four middle vertices of the legs are enough.", "preset": "spider", "compare": ["leaf-rule"] },
+    { "text": "On the 50-vertex network it takes 30 vertices; the optimum is 29.", "preset": "network-50", "compare": ["branch-and-bound"] }
+  ],
+  "correctness": "It only stops when no edge is left, and each deleted edge had an end in the cover, so the result is a cover. The O(log n) bound comes from showing that the first OPT rounds always remove at least half of the remaining edges [@erickson-approx|Greedy Vertex Cover].",
+  "history": "The same greedy rule for the more general set cover problem achieves a ratio of H(s), a harmonic number; Wikipedia credits the analysis to papers by Chvátal, Johnson and Lovász [@wiki-set-cover|Greedy algorithm].",
+  "learnMore": [
+    { "source": "erickson-approx", "locator": "Greedy Vertex Cover" },
+    { "source": "wiki-set-cover", "locator": "Greedy algorithm" }
+  ]
+}

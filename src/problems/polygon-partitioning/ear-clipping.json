@@ -1,0 +1,59 @@
+{
+  "id": "ear-clipping",
+  "problem": "polygon-partitioning",
+  "name": "Ear clipping (triangulation)",
+  "primarySource": "wiki-two-ears-theorem",
+  "draftedBy": "ai",
+  "summary": "Find an ear: three corners in a row whose triangle lies inside the polygon. Cut it off and repeat until one triangle is left.",
+  "intuition": [
+    "An ear is a triangle made by three consecutive corners u, v, w where the shortcut from u to w stays inside the polygon. Every simple polygon with more than three corners has at least two ears, so there is always one to cut off [@wiki-two-ears-theorem|Statement].",
+    "Cutting off an ear removes one corner and leaves a smaller simple polygon, so repeating it ends with a triangulation [@wiki-two-ears-theorem|Relation to triangulations].",
+    "Testing an ear is cheap: the middle corner must be convex, and the triangle must not contain any reflex corner. Corners that turn the right way can never poke into it, so only the reflex ones are checked [@wiki-two-ears-theorem|Relation to triangulations]."
+  ],
+  "complexity": {
+    "time": "O(n²) with ear bookkeeping; this version O(n²·r) in the worst case",
+    "space": "O(n)",
+    "reasoning": "Keeping lists of convex and reflex corners gives O(n²) time [@wiki-polygon-triangulation|Ear clipping method], and a queue of ears gives O(n(r + 1)) where r is the number of reflex corners [@wiki-two-ears-theorem|Relation to triangulations]. The version here rescans the corners after each cut and tests each candidate against the reflex corners, which is simpler and fine for the small inputs on this page."
+  },
+  "guarantee": "Always a valid triangulation of a simple polygon: n − 2 triangles [@wiki-polygon-triangulation]. It does not try to make the triangles well shaped, and plain ear clipping only works on polygons without holes [@wiki-polygon-triangulation|Ear clipping method].",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "You need triangles from a simple polygon and want the simplest method that is always right.",
+  "worksWell": [
+    {
+      "text": "Convex shapes: with no reflex corners there is nothing to test, so the octagon becomes 6 triangles with 0 point tests.",
+      "preset": "convex"
+    },
+    {
+      "text": "Any simple polygon: the 24-corner spiky blob gives 22 triangles, n − 2 as always, with 110 point tests.",
+      "preset": "spiky"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "If what you need is convex pieces, triangles are far more than necessary: 10 triangles for the comb, where 4 convex pieces are enough.",
+      "preset": "comb",
+      "compare": [
+        "exact-convex"
+      ]
+    },
+    {
+      "text": "It is easy but slower than other methods: O(n²), where splitting into monotone pieces gives O(n log n) and Chazelle's very complex algorithm gives linear time [@wiki-polygon-triangulation].",
+      "preset": "spiky"
+    }
+  ],
+  "correctness": "By the two ears theorem every simple polygon with more than three corners has an ear [@wiki-two-ears-theorem|Statement]. Cutting an ear off leaves a simple polygon with one corner fewer, so the loop always finds an ear and stops after n − 3 cuts, leaving the last triangle. An ear's triangle contains no other corner of the polygon, and only a reflex corner could be inside it, which is why testing the reflex corners is enough [@wiki-two-ears-theorem|Relation to triangulations].",
+  "history": "The two ears theorem is often attributed to Gary Meisters, who published it in 1975 under the title 'Polygons have ears', but Max Dehn proved it earlier [@wiki-two-ears-theorem] [@wiki-polygon-triangulation|Ear clipping method].",
+  "learnMore": [
+    {
+      "source": "wiki-two-ears-theorem"
+    },
+    {
+      "source": "wiki-polygon-triangulation",
+      "locator": "Ear clipping method"
+    },
+    {
+      "source": "earcut"
+    }
+  ]
+}

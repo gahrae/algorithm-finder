@@ -1,0 +1,55 @@
+{
+  "skiena-repo-longest-common-substring": {
+    "title": "Longest Common Substring/Subsequence",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Longest_Common_Substring.html",
+    "free": true,
+    "kind": "web"
+  },
+  "algs4-suffix-arrays": {
+    "title": "6.3 Suffix Arrays",
+    "authors": "Robert Sedgewick and Kevin Wayne",
+    "in": "Algorithms, 4th edition, booksite",
+    "url": "https://algs4.cs.princeton.edu/63suffix/",
+    "free": true,
+    "kind": "web"
+  },
+  "cp-suffix-array": {
+    "title": "Suffix Array",
+    "authors": "cp-algorithms",
+    "url": "https://cp-algorithms.com/string/suffix-array.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-longest-common-substring": {
+    "title": "Longest common substring",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Longest_common_substring",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-longest-common-subsequence": {
+    "title": "Longest common subsequence",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Longest_common_subsequence",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-lcp-array": {
+    "title": "LCP array",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/LCP_array",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "erickson-dynprog": {
+    "title": "Dynamic Programming",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms, chapter 3 (free textbook)",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf",
+    "free": true,
+    "kind": "book"
+  }
+}

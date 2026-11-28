@@ -1,0 +1,35 @@
+{
+  "id": "incremental",
+  "problem": "line-arrangements",
+  "name": "Incremental (one line at a time)",
+  "primarySource": "wiki-arrangement-of-lines",
+  "draftedBy": "ai",
+  "summary": "Add the lines one at a time. A new line that meets the earlier ones at k distinct points passes through k + 1 faces and splits each in two, so the counts can be updated line by line.",
+  "intuition": [
+    "Picture cutting a pancake. A new straight cut is itself cut into pieces by the earlier cuts, and each piece splits one region in two [@wiki-lazy-caterers-sequence|Proof].",
+    "The faces a new line passes through form its zone. The zone theorem says the total size of those faces is only linear in n, which is what lets the full incremental construction run in O(n²) time [@wiki-arrangement-of-lines|Complexity of arrangements]."
+  ],
+  "complexity": {
+    "time": "O(n² log n) as written here; O(n²) for the full construction",
+    "space": "O(n²) for the vertices",
+    "reasoning": "This version finds the new line's crossings by testing each earlier line and sorts them along the line, so line i costs O(i log i). The textbook version walks the zone of the new line through a doubly connected edge list instead, which costs O(n) per line by the zone theorem and O(n²) in total [@wiki-arrangement-of-lines|Algorithms]."
+  },
+  "guarantee": "Exact counts, using exact fractions for the crossing points when the input coordinates are integers.",
+  "exact": true,
+  "ease": "Easy (counting); hard (the full edge-list version)",
+  "chooseWhen": "Lines arrive over time, or you want to see how each line changes the arrangement.",
+  "worksWell": [
+    { "text": "On three lines in general position the faces grow 1, 2, 4, 7: each line adds one more face than the number of lines it crosses [@wiki-lazy-caterers-sequence|Proof].", "preset": "three-lines" },
+    { "text": "After every line the counts are already correct, so it can stop or carry on at any time. On 30 lines it makes the same 435 pair tests as the all-pairs method.", "preset": "random-30", "compare": ["brute-force"] }
+  ],
+  "fallsShort": [
+    { "text": "A line through an existing vertex adds fewer faces than a line in general position: in the star of five lines, each line through the centre after the first meets the earlier ones at a single point and adds only 2 faces.", "preset": "star" },
+    { "text": "Counting is not building. To get the regions you need the edge-list version, or the slower face splitting shown here.", "preset": "random-12", "compare": ["face-splitting"] }
+  ],
+  "correctness": "Suppose the new line meets the earlier lines at k distinct points. They cut it into k + 1 pieces. Each piece lies inside one face of the current arrangement and splits it in two, so F grows by k + 1. Each piece is a new edge, and each crossing point that was not already a vertex also cuts one old edge in two. Points that were already vertices add no new vertex.",
+  "history": "The face-counting argument is the classic proof for the lazy caterer's sequence, the largest number of pieces from n cuts [@wiki-lazy-caterers-sequence|Proof]. The incremental construction with the zone theorem is the standard way to build arrangements [@wiki-arrangement-of-lines|Algorithms].",
+  "learnMore": [
+    { "source": "wiki-arrangement-of-lines", "locator": "Algorithms" },
+    { "source": "wiki-lazy-caterers-sequence" }
+  ]
+}

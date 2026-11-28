@@ -1,0 +1,48 @@
+{
+  "skiena-repo-convex-hull": {
+    "title": "Convex Hull",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Convex_Hull.html",
+    "free": true,
+    "kind": "web"
+  },
+  "erickson-hull": {
+    "title": "Lecture 14: Convex Hulls",
+    "authors": "Jeff Erickson",
+    "year": 2004,
+    "in": "Computational geometry lecture notes, University of Illinois",
+    "url": "https://jeffe.cs.illinois.edu/teaching/compgeom/notes/14-convexhull.pdf",
+    "free": true,
+    "kind": "lecture-notes",
+    "note": "Jarvis's march, divide and conquer, Graham's scan and Chan's algorithm."
+  },
+  "wiki-convex-hull-algorithms": { "title": "Convex hull algorithms", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Convex_hull_algorithms", "free": true, "kind": "encyclopedia" },
+  "wiki-gift-wrapping": { "title": "Gift wrapping algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Gift_wrapping_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-graham-scan": { "title": "Graham scan", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Graham_scan", "free": true, "kind": "encyclopedia" },
+  "wiki-quickhull": { "title": "Quickhull", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Quickhull", "free": true, "kind": "encyclopedia" },
+  "cp-convex-hull": {
+    "title": "Convex Hull construction",
+    "authors": "cp-algorithms",
+    "url": "https://cp-algorithms.com/geometry/convex-hull.html",
+    "free": true,
+    "kind": "web",
+    "note": "Graham scan and monotone chain, with code that handles collinear points."
+  },
+  "d3-polygon": {
+    "title": "d3-polygon",
+    "authors": "Mike Bostock and Observable",
+    "url": "https://d3js.org/d3-polygon",
+    "free": true,
+    "kind": "docs"
+  },
+  "deberg-cgaa": {
+    "title": "Computational Geometry: Algorithms and Applications, 3rd edition",
+    "authors": "Mark de Berg, Otfried Cheong, Marc van Kreveld and Mark Overmars",
+    "year": 2008,
+    "in": "Springer",
+    "free": false,
+    "kind": "book",
+    "note": "Not free. Cited for further reading; nothing on this site is copied from it."
+  }
+}

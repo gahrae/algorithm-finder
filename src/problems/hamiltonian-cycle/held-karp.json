@@ -1,0 +1,36 @@
+{
+  "id": "held-karp",
+  "problem": "hamiltonian-cycle",
+  "name": "Dynamic programming over subsets",
+  "primarySource": "wiki-hamiltonian-path-problem",
+  "draftedBy": "ai",
+  "summary": "For every set S of vertices containing the start, and every v in S, record whether some path from the start visits exactly S and ends at v. Build these answers from smaller sets to larger ones. A cycle exists if a path through all vertices ends next to the start.",
+  "intuition": [
+    "A path through S ending at v exists exactly when v has a neighbour w such that a path through S without v ends at w. So each answer is read off answers for sets one smaller [@wiki-hamiltonian-path-problem|Dynamic programming].",
+    "It doesn't care about the order inside S, only which vertices are used and where the path ends. That collapses the n! orderings into n·2ⁿ table entries.",
+    "The same idea, with lengths instead of yes or no, is the Held–Karp algorithm for the traveling salesman problem [@wiki-held-karp]."
+  ],
+  "complexity": {
+    "time": "O(n²·2ⁿ)",
+    "space": "O(n·2ⁿ) bits",
+    "reasoning": "There are 2ⁿ⁻¹ sets containing the start and up to n end vertices each, and each entry checks up to n neighbours [@wiki-hamiltonian-path-problem|Dynamic programming]."
+  },
+  "guarantee": "Exact: finds a cycle if one exists, and otherwise proves there is none. Limited here to 16 vertices.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Up to about 20 vertices, especially when the answer may be no: its running time hardly depends on the shape of the graph.",
+  "worksWell": [
+    { "text": "Proving that no cycle exists: 4,616 table checks on the graph with one dangling vertex, where backtracking needs 15,656 extensions.", "preset": "pendant", "compare": ["backtracking"] },
+    { "text": "The Petersen graph: it confirms in 6,688 checks that there is no Hamiltonian cycle [@wiki-petersen-graph|Hamiltonian paths and cycles].", "preset": "petersen", "compare": ["backtracking"] }
+  ],
+  "fallsShort": [
+    { "text": "The table doubles with every vertex. On the 4 × 4 grid it makes 752,237 checks, where backtracking finds a cycle after 68 extensions.", "preset": "grid", "compare": ["backtracking"] },
+    { "text": "Hamilton's dodecahedron has 20 vertices, more than this page allows: the table would have 20 · 2²⁰, about 21 million, entries.", "preset": "dodecahedron", "compare": ["backtracking"] }
+  ],
+  "correctness": "By induction on the size of S: a path that visits exactly S and ends at v must arrive at v from a neighbour w, and the part before v visits exactly S without v and ends at w. A cycle is a path through all vertices whose end is joined back to the start [@wiki-hamiltonian-path-problem|Dynamic programming].",
+  "history": "Wikipedia credits this dynamic program to Bellman, Held and Karp [@wiki-hamiltonian-path-problem|Dynamic programming]. Björklund later gave a randomised method running in O(1.657ⁿ) time [@wiki-hamiltonian-path-problem|Monte Carlo].",
+  "learnMore": [
+    { "source": "wiki-hamiltonian-path-problem", "locator": "Dynamic programming" },
+    { "source": "wiki-held-karp" }
+  ]
+}

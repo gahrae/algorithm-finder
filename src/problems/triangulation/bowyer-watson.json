@@ -1,0 +1,45 @@
+{
+  "id": "bowyer-watson",
+  "problem": "triangulation",
+  "name": "Bowyer–Watson (Delaunay)",
+  "primarySource": "wiki-bowyer-watson",
+  "draftedBy": "ai",
+  "summary": "Start with one huge triangle around everything. Add the points one at a time: remove every triangle whose circumcircle contains the new point, and fill the hole by joining the point to its edges. Finally remove the triangles that touch the huge triangle's corners.",
+  "intuition": [
+    "After each insertion, the triangles whose circumcircles contain the new point are deleted, leaving a star-shaped hole that is re-triangulated from the new point [@wiki-bowyer-watson|Description].",
+    "Every triangle that survives has an empty circumcircle, so the triangulation stays Delaunay after every step."
+  ],
+  "complexity": {
+    "time": "O(n²) as written; O(n log n) with point location",
+    "space": "O(n)",
+    "reasoning": "This version checks every triangle for each new point, which is O(n²). Using the triangle connectivity to find the bad triangles brings it to O(n log n) [@wiki-bowyer-watson|Pseudocode]."
+  },
+  "guarantee": "Exact Delaunay triangulation, given an exact in-circle test (BigInt here) and a super triangle far enough away.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "You want Delaunay directly, add points one at a time, or need the Voronoi diagram too.",
+  "worksWell": [
+    {
+      "text": "Well-shaped triangles: smallest angle 22.9° on the nudged grid, against 0.3° for the sweep. Delaunay triangulations maximise the smallest angle [@wiki-delaunay-triangulation].",
+      "preset": "jittered-grid",
+      "compare": ["sweep"]
+    },
+    {
+      "text": "On a regular grid it gives right-angled triangles, smallest angle 45°. The four corners of each square lie on one circle, so the Delaunay triangulation is not unique here: either diagonal of each square is allowed. It is unique only when no four points share a circle [@wiki-delaunay-triangulation|d-dimensional Delaunay].",
+      "preset": "grid"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "This simple version tests every triangle for every new point: 22,201 in-circle tests for 150 points, against 1,884 for flipping the sweep triangulation.",
+      "preset": "random-150",
+      "compare": ["flip"]
+    }
+  ],
+  "correctness": "Assume the triangulation is Delaunay before inserting p. The triangles whose circumcircles contain p form a star-shaped region around p, so joining p to its boundary is a valid triangulation, and the new triangles' circumcircles are empty. Removing the super triangle's corners at the end leaves the Delaunay triangulation of the real points, provided the super triangle is far enough away [@wiki-bowyer-watson|Description].",
+  "history": "Adrian Bowyer and David Watson devised it independently and published in the same issue of The Computer Journal [@wiki-bowyer-watson|History].",
+  "learnMore": [
+    { "source": "wiki-bowyer-watson" },
+    { "source": "deberg-cgaa", "locator": "chapter 9, Delaunay triangulations" }
+  ]
+}

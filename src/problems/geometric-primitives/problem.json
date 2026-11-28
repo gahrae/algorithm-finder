@@ -1,0 +1,90 @@
+{
+  "id": "geometric-primitives",
+  "name": "Robust geometric primitives",
+  "short": "Robust primitives",
+  "family": "geometry",
+  "catalogueId": "Robust_Geometric_Primitives",
+  "inputKind": "points",
+  "summary": "Answer the basic yes-or-no questions of geometry, such as which side of a line a point is on, correctly even when the points are nearly lined up.",
+  "statement": {
+    "input": "Three points p, q and r, with coordinates that may be any floating-point numbers. On this page point 0 is p and points 1 and 2 are q and r.",
+    "output": "Whether p is to the left of the directed line from q to r, to the right, or exactly on it (the orientation test). Every answer must agree with exact arithmetic."
+  },
+  "primarySource": "skiena-repo-robust-primitives",
+  "draftedBy": "ai",
+  "aka": ["orientation test", "orient2d", "CCW test", "left turn test", "geometric predicates", "exact geometric computation", "floating-point robustness"],
+  "phrasings": [
+    "which side of a line is a point on",
+    "is this a left turn or a right turn",
+    "are three points collinear",
+    "my convex hull code crashes on nearly collinear points",
+    "floating point error in geometry code",
+    "cross product sign is wrong"
+  ],
+  "cues": [
+    "Your geometry code works on random data but hangs, crashes or produces nonsense on inputs with points nearly in a line or on a circle.",
+    "The algorithm branches on the **sign** of a small formula, such as a cross product or determinant.",
+    "Coordinates are floating-point numbers, perhaps computed from other data, rather than small whole numbers.",
+    "Adding an epsilon made one bug go away and another appear."
+  ],
+  "intro": [
+    "Skiena warns that implementing basic geometric primitives is a task fraught with peril, even for something as simple as intersecting two lines: parallel lines, identical lines, horizontal lines and nearly parallel lines all need care [@skiena-repo-robust-primitives].",
+    "The most used primitive is the orientation test: the sign of a small determinant tells which side of a line a point is on. Shewchuk calls it an important predicate used in many, perhaps most, geometric algorithms [@shewchuk-robust|1]. Computed in floating point, it can return the wrong sign when the point is very close to the line, and those wrong answers can make algorithms hang, crash or produce incorrect output [@shewchuk-robust|1]. The table under each drawing shows the answers for p nudged by the smallest possible amounts: a picture of how far you can trust each method."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "Use robust-predicates: orient2d, incircle and their 3D versions, ported from Shewchuk's code [@robust-predicates]." },
+    { "when": "Writing your own predicate", "use": "filtered", "why": "Correct every time, and nearly as fast as plain floating point on ordinary inputs [@shewchuk-robust|4.3]." },
+    { "when": "Speed does not matter, correctness does", "use": "exact", "why": "Simplest correct method with BigInt, but exact arithmetic can slow a program by a factor of ten or more [@shewchuk-robust|1]." },
+    { "when": "Small integer coordinates only", "use": "float-naive", "why": "With small whole numbers every intermediate value is an exact integer, so the plain formula cannot round." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "coords", "text": "What are your coordinates?", "options": [
+        { "value": "ints", "label": "Small whole numbers (say below a million)" },
+        { "value": "floats", "label": "Floating-point numbers" }
+      ] },
+      { "id": "js", "text": "Are you working in JavaScript?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No" }
+      ] },
+      { "id": "speed", "text": "How much does speed matter?", "options": [
+        { "value": "high", "label": "A lot: millions of tests" },
+        { "value": "low", "label": "Not much" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "coords": "ints" }, "use": "float-naive", "reason": "Products of small whole numbers are exact in double precision, so the plain formula is already exact." },
+      { "if": { "js": "yes" }, "use": null, "reason": "Use the robust-predicates library: Shewchuk's adaptive tests, fast and always correct [@robust-predicates]." },
+      { "if": { "speed": "low" }, "use": "exact", "reason": "Always correct and the easiest correct method to write [@shewchuk-robust|1]." },
+      { "if": {}, "use": "filtered", "reason": "Floating point when the answer is certain, exact arithmetic otherwise [@shewchuk-robust|4.3]." }
+    ]
+  },
+  "related": [
+    { "type": "used-inside", "target": "Convex_Hull", "note": "Hull algorithms are built on the orientation test, and Kettner and colleagues show a floating-point hull program failing because of it [@kettner-classroom|4]." },
+    { "type": "used-inside", "target": "Intersection_Detection", "note": "Listed as related by Skiena's repository [@skiena-repo-robust-primitives]." },
+    { "type": "used-inside", "target": "Triangulation", "note": "Delaunay triangulation relies on the incircle test, which has the same floating-point problem [@shewchuk-robust|1]." },
+    { "type": "related", "target": "Determinants_and_Permanents", "note": "The orientation test is the sign of a determinant. Listed as related by Skiena's repository [@skiena-repo-robust-primitives]." },
+    { "type": "related", "target": "Arbitrary-Precision_Arithmetic", "note": "Exact predicates need arithmetic beyond double precision [@shewchuk-robust|1]." },
+    { "type": "related", "target": "Maintaining_Line_Arrangements", "note": "Listed as related by Skiena's repository [@skiena-repo-robust-primitives]." }
+  ],
+  "libraries": [
+    { "name": "robust-predicates", "lang": "JavaScript", "source": "robust-predicates", "note": "orient2d, orient3d, incircle and insphere, a port of Shewchuk's code; note that it assumes the y axis points down [@robust-predicates]." },
+    { "name": "Shewchuk's predicates.c", "lang": "C", "source": "shewchuk-predicates-page", "note": "The original adaptive predicates, in the public domain [@shewchuk-predicates-page]." }
+  ],
+  "workedExample": {
+    "title": "When the cross product lies",
+    "steps": [
+      "**Situation.** A convex hull or triangulation program works on random points but occasionally produces a broken result on real data with points nearly in a line.",
+      "**Recognise.** The program decides everything from the sign of one determinant, the orientation test. If that sign is wrong, the program's picture of the geometry is inconsistent [@shewchuk-robust|4.1].",
+      "**See it.** [#sign-flip|Load a nearly collinear example|float-naive,exact]. Plain floating point says p is right of the line; exact arithmetic says left. In the sign map below the drawing, 226 of the 256 nearest positions to p get a wrong answer from the plain formula.",
+      "**The usual patch.** [#kettner-a|Try a tolerance|epsilon,exact]. Calling everything within ε 'on the line' just turns more answers into wrong zeros: 240 of 256 here [@kettner-classroom|6].",
+      "**The fix.** [#clear|Compare filtered and exact|filtered,exact]. A floating-point filter answers easy cases with no exact arithmetic and falls back to exact arithmetic only near the line, so it is always right and usually fast [@shewchuk-robust|4.3]."
+    ]
+  },
+  "learnMore": [
+    { "source": "kettner-classroom" },
+    { "source": "shewchuk-robust" },
+    { "source": "shewchuk-predicates-page" },
+    { "source": "skiena-adm", "locator": "catalogue entry on robust geometric primitives" }
+  ]
+}

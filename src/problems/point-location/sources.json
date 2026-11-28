@@ -1,0 +1,66 @@
+{
+  "skiena-repo-point-location": {
+    "title": "Point Location",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Point_Location.html",
+    "free": true,
+    "kind": "web"
+  },
+  "erickson-polygons": {
+    "title": "Simple Polygons",
+    "authors": "Jeff Erickson",
+    "year": 2020,
+    "in": "One-Dimensional Computational Topology notes, University of Illinois",
+    "url": "https://jeffe.cs.illinois.edu/teaching/compgeom/notes/01-simple-polygons.pdf",
+    "free": true,
+    "kind": "lecture-notes",
+    "note": "Section 1.3 gives the ray-parity point-in-polygon test."
+  },
+  "erickson-winding": {
+    "title": "Winding Numbers",
+    "authors": "Jeff Erickson",
+    "year": 2020,
+    "in": "One-Dimensional Computational Topology notes, University of Illinois",
+    "url": "https://jeffe.cs.illinois.edu/teaching/compgeom/notes/02-winding-number.pdf",
+    "free": true,
+    "kind": "lecture-notes"
+  },
+  "wiki-point-in-polygon": {
+    "title": "Point in polygon",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Point_in_polygon",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-point-location": {
+    "title": "Point location",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Point_location",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "cp-point-in-convex-polygon": {
+    "title": "Check if point belongs to the convex polygon in O(log N)",
+    "authors": "cp-algorithms",
+    "url": "https://cp-algorithms.com/geometry/point-in-convex-polygon.html",
+    "free": true,
+    "kind": "web"
+  },
+  "d3-polygon": {
+    "title": "d3-polygon",
+    "authors": "Mike Bostock and Observable",
+    "url": "https://d3js.org/d3-polygon",
+    "free": true,
+    "kind": "docs"
+  },
+  "deberg-cgaa": {
+    "title": "Computational Geometry: Algorithms and Applications, 3rd edition",
+    "authors": "Mark de Berg, Otfried Cheong, Marc van Kreveld and Mark Overmars",
+    "year": 2008,
+    "in": "Springer",
+    "free": false,
+    "kind": "book",
+    "note": "Not free. Cited for further reading; nothing on this site is copied from it."
+  }
+}

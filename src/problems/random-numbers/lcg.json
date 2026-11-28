@@ -1,0 +1,35 @@
+{
+  "id": "lcg",
+  "problem": "random-numbers",
+  "name": "Linear congruential generator",
+  "primarySource": "wiki-lcg",
+  "draftedBy": "ai",
+  "summary": "Multiply the state by a constant, add another constant, and keep the remainder mod 2³². This version uses the constants a = 1664525, c = 1013904223 listed in Numerical Recipes.",
+  "intuition": [
+    "x ← (a·x + c) mod m is about the simplest recurrence that wanders all over the range. With m a power of 2, the right a and c make it visit every one of the m states before repeating: c must be odd and a − 1 a multiple of 4 (the Hull–Dobell theorem) [@wiki-lcg|Period length].",
+    "The high bits are well mixed, but the low bits are not. With m a power of 2, the lowest bit simply alternates between odd and even [@wiki-lcg|Advantages and disadvantages]."
+  ],
+  "complexity": {
+    "time": "O(1) per number",
+    "space": "O(1): one 32-bit number",
+    "reasoning": "One multiplication and one addition, with the mod 2³² done for free by 32-bit wrap-around."
+  },
+  "guarantee": "Full period of 2³² for these constants [@wiki-lcg|Period length]. Not suitable for cryptography [@wiki-lcg|Advantages and disadvantages].",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "You need something tiny and fast, and only use the high bits (for example, scaling to [0, 1) as here).",
+  "worksWell": [
+    { "text": "Scaled to a die, it looks fair: chi-squared 3.04 on 1,200 rolls and 7.81 on 5,000, both under the 11.07 cut-off.", "preset": "dice-5000" },
+    { "text": "No short cycles: where middle-square loops after 4 numbers from seed 540, it gives 200 distinct outputs.", "preset": "short-cycle", "compare": ["middle-square"] }
+  ],
+  "fallsShort": [
+    { "text": "The raw outputs switch between odd and even every single time (100% switches, against about 50% for Xorshift32 and Mulberry32), exactly the low-bit flaw Wikipedia describes [@wiki-lcg|Advantages and disadvantages]. Code that uses x mod 2 or x mod 6 on the raw value inherits this.", "preset": "dice-1200", "compare": ["xorshift", "mulberry32"] },
+    { "text": "A 32-bit state is small. Wikipedia advises a period longer than the square of the number of outputs you need, which means 2⁶⁴ for all but the least demanding uses [@wiki-lcg|Advantages and disadvantages]." }
+  ],
+  "correctness": "With c odd and a − 1 divisible by 4, the Hull–Dobell conditions hold for m = 2³², so the sequence visits every 32-bit value once per period [@wiki-lcg|Period length]. Each output is x / 2³², so it lies in [0, 1).",
+  "history": "The Lehmer generator (c = 0) was published in 1951 and the linear congruential generator in 1958 by Thomson and Rotenberg [@wiki-lcg|History]. Badly chosen constants caused real trouble: RANDU, widely used in the early 1970s, cast doubt on many results that relied on it [@wiki-lcg|Period length].",
+  "learnMore": [
+    { "source": "wiki-lcg" },
+    { "source": "skiena-adm", "locator": "catalogue entry on random number generation" }
+  ]
+}

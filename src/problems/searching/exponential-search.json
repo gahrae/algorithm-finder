@@ -1,0 +1,34 @@
+{
+  "id": "exponential-search",
+  "problem": "searching",
+  "name": "Exponential search",
+  "primarySource": "wiki-exponential-search",
+  "draftedBy": "ai",
+  "summary": "On a sorted list, probe positions 1, 2, 4, 8 and so on until an item is at least the target, then binary search the gap between the last two probes.",
+  "intuition": [
+    "The doubling phase finds a range that must contain the target, and that range is small when the target is near the front [@wiki-exponential-search].",
+    "It never needs to know where the list ends, so it also works on unbounded lists, such as a stream you can index into [@wiki-binary-search|Exponential search]."
+  ],
+  "complexity": {
+    "time": "O(log i), where i is the target's position",
+    "space": "O(1)",
+    "reasoning": "About ⌊log₂ i⌋ + 1 doubling steps find the range, and the binary search over it takes at most ⌊log₂ i⌋ more iterations [@wiki-binary-search|Exponential search]."
+  },
+  "guarantee": "Exact on a sorted list. Faster than binary search only when the target is near the front.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "The target is usually near the start, or the list's length is unknown or unbounded.",
+  "worksWell": [
+    { "text": "The target at position 2 of 64 is found in 4 probes, where binary search needs 6. Wikipedia notes it can beat binary search when the element is near the beginning [@wiki-exponential-search].", "preset": "near-start", "compare": ["binary-search"] }
+  ],
+  "fallsShort": [
+    { "text": "When the target is far from the front, the doubling phase is wasted work: 9 probes to reach position 22 of 32, against 5 for binary search. It is an improvement only near the beginning [@wiki-binary-search|Exponential search].", "preset": "sorted-32", "compare": ["binary-search"] },
+    { "text": "A missing target in the middle of the range costs 9 probes, against binary search's 5.", "preset": "missing", "compare": ["binary-search"] }
+  ],
+  "correctness": "The doubling stops at the first probed position bound with a[bound] ≥ target (or at the end). The previous probe, bound/2, held a value below the target, so the target can only be in a[bound/2 .. bound], and binary search on that range is correct.",
+  "history": "Created by Jon Bentley and Andrew Chi-Chih Yao in 1976, for searching sorted, unbounded lists. It is also called doubling or galloping search [@wiki-exponential-search].",
+  "learnMore": [
+    { "source": "wiki-exponential-search" },
+    { "source": "wiki-binary-search", "locator": "Exponential search" }
+  ]
+}

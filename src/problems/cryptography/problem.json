@@ -1,0 +1,91 @@
+{
+  "id": "cryptography",
+  "name": "Cryptography",
+  "short": "Cryptography",
+  "family": "sets-strings",
+  "catalogueId": "Cryptography",
+  "draftedBy": "ai",
+  "summary": "Turn a message into ciphertext with a key so that only someone with the right key can turn it back. This page shows classical ciphers, how they are broken, and the arithmetic inside RSA. It is for learning only.",
+  "statement": {
+    "input": "A plaintext message T (or a ciphertext E) and a key k.",
+    "output": "The ciphertext E made from T with k, or the plaintext T recovered from E with k."
+  },
+  "primarySource": "skiena-repo-cryptography",
+  "aka": ["encryption", "decryption", "cipher", "secret code", "public-key cryptography", "codebreaking", "cryptanalysis"],
+  "phrasings": [
+    "encrypt a message",
+    "decode a secret message",
+    "how does RSA work",
+    "crack a Caesar cipher",
+    "keep data private in the browser"
+  ],
+  "cues": [
+    "**For real data, stop here and use a vetted library.** The Web Crypto API is built into browsers, and MDN warns that its primitives are easy to misuse; security design is a job for specialists [@mdn-web-crypto-api].",
+    "You need to recover the exact message later with a key. If you only need to check that data hasn't changed, or to store passwords, you want a hash, not encryption.",
+    "Skiena's advice is to decide how much security you need: who are you trying to stop from reading your data [@skiena-repo-cryptography]?"
+  ],
+  "intro": [
+    "Cryptography makes messages hard to read for anyone without the key. Skiena notes that it is at least two thousand years old, but its mathematical foundations are much more recent [@skiena-repo-cryptography].",
+    "The first four methods on this page are classical and broken. The Caesar cipher has only 25 useful shifts, so it falls to trying them all or to letter counts [@wiki-caesar-cipher|Breaking the cipher]. The Vigenère cipher resisted attack for three centuries, until Kasiski published a general method in 1863 [@wiki-vigenere-cipher|Kasiski examination]. Running the attacks shows why: languages have uneven letter frequencies, and simple ciphers don't hide them.",
+    "The last method shows RSA's arithmetic with tiny primes, using JavaScript's BigInt. It is not secure either: real RSA uses huge primes and randomized padding [@wiki-rsa-cryptosystem|Padding schemes], and MDN warns that BigInt operations are not constant-time, so they can leak secrets through timing [@mdn-bigint|Cryptography]."
+  ],
+  "recommendations": [
+    { "when": "Anything real: passwords, personal data, messages", "use": null, "why": "Use the Web Crypto API (crypto.subtle), built into browsers, or a well-reviewed library. Even then, key management and system design are hard to get right [@mdn-web-crypto-api]." },
+    { "when": "Learning how a substitution cipher works", "use": "caesar", "why": "Each letter moves the same number of places along the alphabet [@wiki-caesar-cipher]." },
+    { "when": "Seeing why letter frequencies matter", "use": "caesar-break", "why": "The letter counts of English have a distinctive shape, and a Caesar shift only rotates it [@wiki-caesar-cipher|Breaking the cipher]." },
+    { "when": "Seeing how a repeating key is broken", "use": "vigenere-break", "why": "Once the key length is known, the ciphertext splits into that many Caesar ciphers [@wiki-vigenere-cipher|Cryptanalysis]." },
+    { "when": "Understanding public-key arithmetic", "use": "rsa", "why": "Encryption and decryption are each one modular power, computed quickly by square-and-multiply [@wiki-rsa-cryptosystem|Example]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "real", "text": "Will this protect real data?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No, I'm learning" }
+      ] },
+      { "id": "goal", "text": "What do you want to understand?", "options": [
+        { "value": "cipher", "label": "How a cipher works" },
+        { "value": "break", "label": "How ciphers get broken" },
+        { "value": "public", "label": "Public-key encryption" }
+      ] },
+      { "id": "key", "text": "Which kind of key?", "options": [
+        { "value": "shift", "label": "One shift for every letter" },
+        { "value": "word", "label": "A keyword" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "real": "yes" }, "use": null, "reason": "None of these methods is safe. Use the Web Crypto API or a reviewed library such as libsodium, and have the design checked by someone who knows the field [@mdn-web-crypto-api]." },
+      { "if": { "goal": "public" }, "use": "rsa", "reason": "RSA with small primes shows the key pair and the modular powers; real keys are vastly larger [@wiki-rsa-cryptosystem|Example]." },
+      { "if": { "goal": "break", "key": "word" }, "use": "vigenere-break", "reason": "Guess the key length from the index of coincidence, then break each column as a Caesar cipher [@wiki-vigenere-cipher|Friedman test]." },
+      { "if": { "goal": "break" }, "use": "caesar-break", "reason": "Try every shift and keep the one whose letters look most like English [@wiki-caesar-cipher|Breaking the cipher]." },
+      { "if": { "key": "word" }, "use": "vigenere", "reason": "A Caesar shift that changes with each letter of a repeated keyword [@wiki-caesar-cipher|History and usage]." },
+      { "if": {}, "use": "caesar", "reason": "The simplest cipher: shift every letter by the same amount [@wiki-caesar-cipher]." }
+    ]
+  },
+  "related": [
+    { "type": "uses", "target": "Factoring_and_Primality_Testing", "note": "RSA needs large primes, and its security rests on factoring being hard; with small primes, n is trivial to factor [@wiki-rsa-cryptosystem|Example]." },
+    { "type": "uses", "target": "Arbitrary-Precision_Arithmetic", "note": "RSA computes with numbers far larger than a machine word; listed as related by Skiena's repository [@skiena-repo-cryptography]." },
+    { "type": "related", "target": "Text_Compression", "note": "Also transforms text into another form; listed as related by Skiena's repository [@skiena-repo-cryptography]." }
+  ],
+  "libraries": [
+    { "name": "Web Crypto API (crypto.subtle)", "lang": "JavaScript (built in)", "source": "mdn-web-crypto-api", "note": "Encryption, signatures, key generation and secure random numbers in the browser. MDN warns the primitives are low-level and easy to misuse [@mdn-web-crypto-api]." },
+    { "name": "libsodium.js", "lang": "JavaScript", "source": "libsodium-js", "note": "The sodium library compiled to WebAssembly and JavaScript, for browsers and Node.js [@libsodium-js]." }
+  ],
+  "workedExample": {
+    "title": "How a keyword cipher falls",
+    "steps": [
+      "**Situation.** A long message is encrypted with the Vigenère cipher and the keyword LEMON. The attacker has only the ciphertext.",
+      "**Run.** [#paragraph|Load a paragraph|vigenere,vigenere-break]. The attack recovers the keyword LEMON and the whole text, without being told either.",
+      "**Why.** It first tries key lengths from 1 to 12. For the right length, each column of letters was shifted by one key letter, so it keeps English's uneven letter counts, and its index of coincidence is near English's 0.067 rather than random text's 0.038 [@wiki-vigenere-cipher|Friedman test]. Then each column is broken as a Caesar cipher by comparing its letter counts with English [@wiki-vigenere-cipher|Frequency analysis].",
+      "**Short messages are harder.** [#attack-at-dawn|Load ATTACK AT DAWN|vigenere,vigenere-break]. With only 12 letters, the columns are too short and the attack guesses HEBKW. The same message under a Caesar shift is still broken, because a Caesar cipher has only one shift to find: [#attack-at-dawn|compare|caesar,caesar-break].",
+      "**And modern encryption is different in kind.** Real systems use ciphers designed to leave no such patterns, with keys far too large to search. In JavaScript, that means the Web Crypto API [@mdn-web-crypto-api]."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-vigenere-cipher", "locator": "Cryptanalysis" },
+    { "source": "wiki-rsa-cryptosystem" },
+    { "source": "cp-binary-exp" },
+    { "source": "mdn-web-crypto-api" },
+    { "source": "skiena-adm", "locator": "catalogue entry on cryptography" },
+    { "source": "clrs", "locator": "section 31.7, the RSA public-key cryptosystem" }
+  ]
+}

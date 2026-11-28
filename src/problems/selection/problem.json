@@ -1,0 +1,79 @@
+{
+  "id": "selection",
+  "name": "Median and Selection",
+  "short": "Selection",
+  "family": "combinatorial",
+  "catalogueId": "Median_and_Selection",
+  "summary": "Find the k-th smallest item of an unsorted list, such as the median, without necessarily sorting it.",
+  "statement": {
+    "input": "A list of n numbers (not sorted) and a rank k from 1 to n.",
+    "output": "The value that would be at position k if the list were sorted. For the median of an odd-length list, k = (n + 1)/2."
+  },
+  "primarySource": "skiena-repo-selection",
+  "draftedBy": "ai",
+  "aka": ["k-th smallest", "order statistic", "median finding", "k-th largest", "nth_element", "quickselect", "percentile"],
+  "phrasings": [
+    "find the median of these numbers",
+    "what is the 90th percentile response time",
+    "find the k-th largest score",
+    "pick the middle value without sorting",
+    "find the top 10 without sorting everything"
+  ],
+  "cues": [
+    "You want **one** position of the sorted order (the median, a percentile, the k-th best), not the whole order.",
+    "The data is unsorted, and you may only need the answer once.",
+    "If you need many different ranks from the same data, sorting once may be simpler."
+  ],
+  "intro": [
+    "Median finding is a special case of selection, which asks for the k-th item in sorted order [@skiena-repo-selection]. The median is useful in statistics because, unlike the mean, one extreme value barely moves it [@skiena-repo-selection].",
+    "Sorting first and reading position k is simple and takes O(n log n) time [@wiki-selection-algorithm|Sorting and heapselect]. Quickselect and the median of medians method do it in linear time, the first on average and the second in the worst case [@wiki-selection-algorithm]. We count comparisons between items."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "d3-array's quickselect rearranges an array in place so that array[k] is the (k + 1)-th smallest and everything before it is smaller [@d3-quickselect]. Sorting a copy and reading position k − 1 is also fine for small data." },
+    { "when": "General purpose", "use": "quickselect", "why": "Linear time on average, and a random pivot makes the quadratic worst case very unlikely [@wiki-quickselect|Time complexity]." },
+    { "when": "You need a worst-case guarantee", "use": "median-of-medians", "why": "Linear time even in the worst case, though usually slower than a random pivot in practice [@wiki-median-of-medians]." },
+    { "when": "You need several ranks, or the sorted list anyway", "use": "sort-then-pick", "why": "One O(n log n) sort answers every rank afterwards, and for moderate sizes sorting can be faster than non-random selection because of its smaller constant factors [@wiki-selection-algorithm|Sorting and heapselect]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "many", "text": "Will you need more than one rank from the same data?", "help": "For example the 25th, 50th and 75th percentiles.", "options": [
+        { "value": "many", "label": "Yes, several" },
+        { "value": "one", "label": "No, just one" }
+      ] },
+      { "id": "adversary", "text": "Must the running time be guaranteed, even on input chosen to be bad?", "options": [
+        { "value": "guarantee", "label": "Yes, worst case matters" },
+        { "value": "average", "label": "No, typical speed is fine" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "many": "many" }, "use": "sort-then-pick", "reason": "Sort once in O(n log n), and every rank is then a single array read [@wiki-selection-algorithm|Sorting and heapselect]." },
+      { "if": { "adversary": "guarantee" }, "use": "median-of-medians", "reason": "The median of medians pivot discards at least 30% of the items at each step, which guarantees linear time [@wiki-median-of-medians]." },
+      { "if": {}, "use": "quickselect", "reason": "Expected linear time with a random pivot, and fast in practice [@wiki-quickselect]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Sorting", "note": "Sorting answers every rank at once; selection finds one rank faster [@wiki-selection-algorithm|Sorting and heapselect]." },
+    { "type": "related", "target": "Priority_Queues", "note": "Listed as related by Skiena's repository [@skiena-repo-selection]. Python's heapq.nsmallest, for example, keeps a binary heap of k items to find the k smallest [@wiki-selection-algorithm|Language support]." },
+    { "type": "related", "target": "Searching", "note": "Searching asks where a given value is; selection asks which value has a given rank." }
+  ],
+  "libraries": [
+    { "name": "d3.quickselect", "lang": "JavaScript", "source": "d3-quickselect", "note": "Part of d3-array. Rearranges array[lo..hi] in place so that array[k] is the (k − lo + 1)-th smallest and array.slice(lo, k) holds the k smallest [@d3-quickselect]. Note that k is zero-based here." }
+  ],
+  "workedExample": {
+    "title": "A pivot rule that looks harmless",
+    "steps": [
+      "**Situation.** You need the smallest reading from a log that happens to be stored in time order, and the readings rise over time, so the list is already sorted.",
+      "**Run.** [#sorted-smallest|Load 32 sorted numbers, k = 1|quickselect-last,quickselect]. Quickselect that always uses the last item as its pivot makes 496 comparisons, which is n(n − 1)/2 for n = 32.",
+      "**Why.** On sorted input the last item is the largest, so each partition removes only the pivot. Erickson shows the recurrence then becomes T(n) = T(n − 1) + O(n), which is O(n²) [@erickson-recursion|Linear-Time Selection].",
+      "**Fix 1.** A random pivot: 99 comparisons on the same list. Large deviations from linear time are very unlikely for random pivots [@wiki-quickselect|Time complexity].",
+      "**Fix 2.** [#sorted-smallest|Compare with median of medians|median-of-medians,quickselect-last]. Its pivot is always bigger than at least 3n/10 items and smaller than at least 3n/10 [@erickson-recursion|Linear-Time Selection], so no input can make it quadratic. Here it uses 132 comparisons."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-recursion", "locator": "section on linear-time selection" },
+    { "source": "wiki-selection-algorithm" },
+    { "source": "algs4-applications", "locator": "Selection" },
+    { "source": "skiena-adm", "locator": "catalogue entry on median and selection" },
+    { "source": "clrs", "locator": "chapter 9, Medians and Order Statistics" }
+  ]
+}

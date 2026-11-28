@@ -5,122 +5,47 @@ const HEADER = `// SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Gareth Stretton. See LICENSE.
 `;
 
-export const codeTemplates = {
-  tsp: `${HEADER}import { distanceMatrix, tourLength } from './geometry.js';
-import { createTrace } from '../trace.js';
+/** Starting code when a problem has no template.js of its own. */
+export function genericTemplate(pm) {
+  return `${HEADER}import { createTrace } from '../../lib/trace.js';
 
 export const meta = {
   id: 'my-algorithm',
   name: 'My algorithm',
-  exact: false, // true if it always finds the optimal tour
-  maxN: 1000, // refuse inputs larger than this
 };
 
 export const pseudocode = [
-  'tour ← [city 0]',
-  'while some city is not in the tour:',
-  '    add the next city (describe your rule here)',
-  'return tour',
+  'first step',
+  'repeat until done:',
+  '    the main step',
+  'return the answer',
 ];
 
-export function solve(points) {
-  const n = points.length;
-  if (n > meta.maxN) return { error: \`Limited to \${meta.maxN} points.\` };
-  const d = distanceMatrix(points);
+// The input is the same object every algorithm on this page receives
+// (input kind: ${pm.kind}). Copy an existing algorithm to see its shape.
+export function solve(input) {
   const trace = createTrace(1500);
-  if (n === 0) return { tour: [], length: 0, trace: trace.finish({ line: 4, note: 'No points.' }), stats: {} };
-
-  const tour = [0];
-  trace.push({ line: 1, path: [...tour], note: 'Start at city 0.' });
-  for (let v = 1; v < n; v++) {
-    // Replace this with your algorithm's rule.
-    tour.push(v);
-    trace.push({ line: 3, path: [...tour], highlight: [v], note: \`Add city \${v}.\` });
-  }
-
-  const length = tourLength(tour, d);
+  trace.push({ line: 1, note: 'Start.' });
+  // ... your algorithm, pushing a trace step at each interesting moment ...
   return {
-    tour,
-    length,
-    trace: trace.finish({ line: 4, tour, vars: { length: length.toFixed(1) }, note: \`Done. Length \${length.toFixed(1)}.\` }),
-    stats: {},
+    summary: { Answer: '?' }, // columns in the results table
+    trace: trace.finish({ line: 4, note: 'Done.' }),
   };
 }
-`,
-  'shortest-path': `${HEADER}import { adjacency, pathTo } from './graph.js';
-import { createTrace } from '../trace.js';
+`;
+}
 
-export const meta = {
-  id: 'my-algorithm',
-  name: 'My algorithm',
-  weights: 'non-negative only', // shown on the page
-};
-
-export const pseudocode = [
-  'dist[s] ← 0; every other dist ← ∞',
-  'repeat until nothing changes:',
-  '    for each edge u → v with weight w:',
-  '        if dist[u] + w < dist[v]: dist[v] ← dist[u] + w; prev[v] ← u',
-  'return dist, prev',
-];
-
-export function solve(graph, s, t) {
-  const n = graph.nodes.length;
-  const adj = adjacency(graph);
-  const dist = new Array(n).fill(Infinity);
-  const prev = new Array(n).fill(-1);
-  const prevEdge = new Array(n).fill(-1); // edge ids, so the view can draw the tree
-  const trace = createTrace(1500);
-  let relaxations = 0;
-
-  dist[s] = 0;
-  trace.push({ line: 1, dist: [...dist], note: 'Start.' });
-  for (let changed = true, round = 0; changed && round < n; round++) {
-    changed = false;
-    for (let u = 0; u < n; u++) {
-      for (const a of adj[u]) {
-        relaxations++;
-        if (dist[u] + a.w < dist[a.v]) {
-          dist[a.v] = dist[u] + a.w;
-          prev[a.v] = u;
-          prevEdge[a.v] = a.id;
-          changed = true;
-          trace.push({ line: 4, current: u, edge: a.id, dist: [...dist], prev: [...prevEdge], note: \`\${a.v} improves to \${dist[a.v]}.\` });
-        }
-      }
-    }
-  }
-
-  const path = pathTo(prev, s, t);
+/** Notes shown beside the code editor when a problem has none of its own. */
+export function genericNotes(pm) {
   return {
-    dist,
-    prev,
-    path,
-    distance: dist[t],
-    trace: trace.finish({ line: 5, dist: [...dist], prev: [...prevEdge], path, note: \`Distance \${dist[t]}.\` }),
-    stats: { relaxations },
+    signature: pm.kind === 'graph' ? 'solve(graph, s, t)' : 'solve(input)',
+    returns: ['summary: { column: value } shown in the results table', 'trace: from createTrace(), ended with trace.finish(...)', 'or { error: "message" } to refuse an input', 'plus whatever the problem checks (see its other algorithms)'],
+    step: ['line: pseudocode line (1-based) being run', 'note: one sentence shown under the drawing', 'vars: { name: value }', `drawing fields for the "${pm.kind}" kind: see src/playground/kinds/${pm.kind}.js`, 'table, list, output: see src/viz/extras.js'],
+    helpers: ['../../lib/trace.js: createTrace', '../../lib/heap.js: MinHeap', '../../lib/rng.js: mulberry32 (seeded random numbers)', 'files in this problem\'s folder'],
   };
 }
-`,
-};
 
-/** What solve() must return and what a trace step may contain, per problem. */
-export const codeNotes = {
-  tsp: {
-    signature: 'solve(points) where points is [{ x, y }, ...]',
-    returns: ['tour: array of point indices, each exactly once', 'length: total length of the closed tour', 'trace: from createTrace(), ended with trace.finish(...)', 'stats: any numbers worth showing', 'or { error: "message" } to refuse an input'],
-    step: ['line: pseudocode line (1-based) being run', 'note: one sentence shown under the picture', 'vars: { name: value } shown under the note', 'tour: closed tour to draw', 'path: open path to draw', 'ghost: faint tour (e.g. best so far)', 'edges: [[i, j], ...] tree edges', 'candidate: [i, j] dashed edge being considered', 'candidates / removed: lists of [i, j]', 'highlight: [i, ...] points to highlight'],
-    helpers: ['./geometry.js: dist, distanceMatrix, tourLength, isValidTour, primMST', '../trace.js: createTrace', 'Other TSP algorithms, e.g. import { solve as nearestNeighbour } from \'./nearest-neighbour.js\''],
-  },
-  'shortest-path': {
-    signature: 'solve(graph, s, t) where graph is { nodes: [{ x, y, label }], edges: [{ u, v, w }], directed }',
-    returns: ['dist: distance to every vertex (Infinity if unreachable)', 'prev: previous vertex on the best path (-1 if none)', 'path: vertex list from s to t ([] if unreachable)', 'distance: dist[t]', 'trace: from createTrace(), ended with trace.finish(...)', 'stats: { settled, relaxations } are shown in the results table', 'optional: warning, negativeCycle, hops, or { error: "message" }'],
-    step: ['line: pseudocode line (1-based) being run', 'note: one sentence shown under the picture', 'vars: { name: value }', 'dist: copy of the distance array', 'prev: copy of the predecessor EDGE ids (draws the tree)', 'current: vertex being processed', 'edge: edge id being relaxed', 'settled / frontier: vertex lists', 'path: final path', 'cycle: vertices on a negative cycle', 'order: vertices in processing order'],
-    helpers: ['./graph.js: arcs, adjacency (arcs carry id, u, v, w), hasNegativeEdge, straightLine, pathTo, pathWeight', '../../lib/heap.js: MinHeap (push(key, value), pop(), size)', '../trace.js: createTrace'],
-  },
-};
-
-export function blankContent(problem) {
+export function blankContent(problem, { weights = false } = {}) {
   return {
     id: 'my-algorithm',
     problem,
@@ -133,7 +58,7 @@ export function blankContent(problem) {
     exact: false,
     ease: '',
     chooseWhen: '',
-    ...(problem === 'shortest-path' ? { weights: '' } : {}),
+    ...(weights ? { weights: '' } : {}),
     worksWell: [],
     fallsShort: [],
     correctness: '',

@@ -1,0 +1,62 @@
+{
+  "id": "welsh-powell",
+  "problem": "vertex-coloring",
+  "name": "Largest degree first (Welsh–Powell)",
+  "primarySource": "wiki-graph-coloring",
+  "draftedBy": "ai",
+  "summary": "Sort the vertices by degree, most neighbours first, then colour them greedily in that order.",
+  "intuition": [
+    "Vertices with many neighbours are the hardest to fit in late, when many colours around them are already taken. Colouring them first, while there is still choice, tends to save colours.",
+    "With this order the greedy method uses at most max over i of min(d(xᵢ) + 1, i) colours, where xᵢ is the i-th vertex in the order. That is never more than Δ + 1, and can be less. This ordering is sometimes called the Welsh–Powell algorithm [@wiki-graph-coloring|Greedy coloring]."
+  ],
+  "complexity": {
+    "time": "O(V log V + E)",
+    "space": "O(V)",
+    "reasoning": "Sorting the vertices by degree costs O(V log V); the greedy pass after it is linear [@wiki-greedy-coloring|Algorithm]."
+  },
+  "guarantee": "Always a proper colouring, with at most Δ + 1 colours. No guarantee of the minimum.",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "A cheap improvement over plain greedy when degrees vary a lot.",
+  "worksWell": [
+    {
+      "text": "On the 45-mast graph, where some masts have many more neighbours than others, sorting by degree saves 2 colours: 7 instead of 9.",
+      "preset": "masts-45",
+      "compare": [
+        "greedy"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "In the crown graph every vertex has degree 3, so the sort changes nothing and the bad input order stays: 4 colours where 2 are enough.",
+      "preset": "crown",
+      "compare": [
+        "greedy",
+        "dsatur"
+      ]
+    },
+    {
+      "text": "A smarter-looking order is not always better: on this 7-vertex graph it uses 4 colours, while the plain input order uses 3.",
+      "preset": "dsatur-trap",
+      "compare": [
+        "greedy"
+      ]
+    }
+  ],
+  "correctness": "It is greedy colouring with a particular order, so it gives a proper colouring for the same reason: each vertex avoids its coloured neighbours' colours. When vertex xᵢ is coloured, at most min(d(xᵢ), i − 1) of its neighbours are already coloured, which gives the bound above.",
+  "history": "Named after D. J. A. Welsh and M. B. Powell, who published it in 1967 [@wiki-graph-coloring|Greedy coloring]. A later refinement, smallest-last (degeneracy) ordering, improves on largest-first [@wiki-greedy-coloring|Degeneracy].",
+  "learnMore": [
+    {
+      "source": "wiki-graph-coloring",
+      "locator": "Greedy coloring"
+    },
+    {
+      "source": "wiki-greedy-coloring",
+      "locator": "Choice of ordering"
+    },
+    {
+      "source": "networkx-greedy-color"
+    }
+  ]
+}

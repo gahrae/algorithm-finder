@@ -1,0 +1,68 @@
+{
+  "id": "augmenting-path",
+  "problem": "matching",
+  "name": "Augmenting paths (Kuhn)",
+  "primarySource": "erickson-maxflowapps",
+  "draftedBy": "ai",
+  "summary": "For each vertex on the left, search for a path to a free vertex on the right that alternates between unused and used edges. Flipping the path adds one pair.",
+  "intuition": [
+    "A free left vertex u wants a right vertex v. If v is taken, ask v's partner to move to another of its options, and so on. That chain is an augmenting path, and swapping its edges grows the matching by one [@erickson-maxflowapps|Bipartite Matching].",
+    "This is the Ford–Fulkerson maximum-flow method seen directly on the bipartite graph: add a source joined to every left vertex and a sink joined to every right vertex, all capacities 1 [@erickson-maxflowapps|Bipartite Matching]."
+  ],
+  "complexity": {
+    "time": "O(VE)",
+    "space": "O(V + E)",
+    "reasoning": "Finding one alternating path takes O(E), and there are at most V of them [@erickson-maxflowapps|Bipartite Matching]. cp-algorithms describes it as n depth- or breadth-first traversals, O(nm) in total [@cp-kuhn|Running time]."
+  },
+  "guarantee": "Maximum, for bipartite graphs. Refuses graphs with an odd cycle.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "The graph is bipartite and not huge.",
+  "worksWell": [
+    {
+      "text": "It repairs bad early choices: on the workers and jobs it finds all 5 pairs, where greedy stops at 4. When D arrives it shifts A, B and C to other jobs along one alternating path.",
+      "preset": "jobs",
+      "compare": [
+        "greedy"
+      ]
+    },
+    {
+      "text": "Small inputs: on the workers and jobs it examines 11 edges, against 27 for Hopcroft–Karp. Published experiments also tend to find simple search strategies faster than Hopcroft–Karp in practice [@wiki-hopcroft-karp|Comparison with other bipartite matching algorithms].",
+      "preset": "jobs",
+      "compare": [
+        "hopcroft-karp"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It needs a bipartite graph. With an odd cycle there is no left and right side, and it refuses.",
+      "preset": "odd-cycle",
+      "compare": [
+        "blossom"
+      ]
+    },
+    {
+      "text": "One search per vertex adds up: on the 4 x 4 grid it runs 8 searches and examines 61 edges, while Hopcroft–Karp finishes in one phase with 40.",
+      "preset": "grid",
+      "compare": [
+        "hopcroft-karp"
+      ]
+    }
+  ],
+  "correctness": "Each successful search flips an augmenting path, which keeps it a matching and adds one edge. cp-algorithms shows that one pass over the left vertices is enough: a vertex whose search fails cannot be matched later, and once every left vertex has been tried the matching is maximum [@cp-kuhn|Kuhn's algorithm]. Underneath is Berge's lemma: a matching is maximum exactly when no augmenting path exists [@cp-kuhn|Berge's lemma].",
+  "history": "Claude Berge proved in 1957 that a matching is maximum exactly when it has no alternating (augmenting) path; Julius Petersen (1891) and Dénes Kőnig (1931) had observed it earlier [@cp-kuhn|Berge's lemma]. Erickson notes the idea was already implicit in algorithms by Harold Kuhn, Kőnig and Carl Jacobi [@erickson-maxflowapps|Bipartite Matching].",
+  "learnMore": [
+    {
+      "source": "erickson-maxflowapps",
+      "locator": "Bipartite Matching"
+    },
+    {
+      "source": "cp-kuhn"
+    },
+    {
+      "source": "wiki-max-cardinality-matching",
+      "locator": "Flow-based algorithm"
+    }
+  ]
+}

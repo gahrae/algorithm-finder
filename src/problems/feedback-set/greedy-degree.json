@@ -1,0 +1,47 @@
+{
+  "id": "greedy-degree",
+  "problem": "feedback-set",
+  "name": "Feedback vertices: greedy, highest degree first",
+  "primarySource": "wiki-feedback-vertex-set",
+  "draftedBy": "ai",
+  "summary": "Trim away vertices with at most one edge, since they lie on no cycle. Then remove the vertex with the most remaining edges, and repeat until nothing is left.",
+  "intuition": [
+    "A vertex with many edges probably lies on many cycles, so removing it should break a lot at once.",
+    "Trimming first matters: a vertex with one edge can never be on a cycle, and removing it may expose more such vertices. What survives the trimming is the part of the graph where cycles live."
+  ],
+  "complexity": {
+    "time": "O(V · E)",
+    "space": "O(V + E)",
+    "reasoning": "Each round trims and counts degrees in O(V + E), and removes one vertex."
+  },
+  "guarantee": "Always a valid feedback vertex set. No guarantee on its size: a simple heuristic.",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "A quick answer on a graph too big for exact search.",
+  "worksWell": [
+    {
+      "text": "Where cycles share a busy vertex it picks well: on the tree with four triangles it removes the 2 vertices that each sit on two triangles, the minimum.",
+      "preset": "branches",
+      "compare": [
+        "exact-vertices"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "High degree is only a hint. On this 16-vertex network it removes 7 vertices; the minimum is 5.",
+      "preset": "network-16",
+      "compare": [
+        "exact-vertices"
+      ]
+    }
+  ],
+  "correctness": "The loop only stops when trimming leaves nothing, which happens exactly when the remaining graph has no cycle. So the removed vertices break every cycle. Nothing guarantees there is no smaller set.",
+  "history": "Picking high-degree vertices is a natural first heuristic. Better guarantees exist: the best known approximation for undirected graphs is within a factor of two [@wiki-feedback-vertex-set|Approximation].",
+  "learnMore": [
+    {
+      "source": "wiki-feedback-vertex-set",
+      "locator": "Approximation"
+    }
+  ]
+}

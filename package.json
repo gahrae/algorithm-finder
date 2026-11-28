@@ -9,7 +9,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "review": "node scripts/review.mjs",
-    "add-algorithm": "node scripts/add-algorithm.mjs"
+    "add-algorithm": "node scripts/add-algorithm.mjs",
+    "new-problem": "node scripts/new-problem.mjs"
   },
   "author": "Gareth Stretton",
   "license": "MIT",

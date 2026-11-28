@@ -1,0 +1,32 @@
+{
+  "id": "sorted-array",
+  "problem": "priority-queues",
+  "name": "Sorted array",
+  "primarySource": "algs4-pq",
+  "draftedBy": "ai",
+  "summary": "Keep the keys sorted, with the smallest at the end. Insert like one step of insertion sort; pop just takes the last key.",
+  "intuition": [
+    "Each insert moves larger keys over to make room, as insertion sort does, so the array stays in order and the key to pop is always at the end [@algs4-pq|Array representation (ordered)].",
+    "All the work is done up front, when keys arrive."
+  ],
+  "complexity": {
+    "time": "O(n) insert, O(1) pop",
+    "space": "O(n)",
+    "reasoning": "An insert may have to shift every key; pop touches one slot. Either insert or pop is linear in the worst case for the simple array implementations [@algs4-pq|Elementary implementations]."
+  },
+  "guarantee": "Exact. Insert is linear in the worst case.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Few keys, or keys that tend to arrive in decreasing order of priority.",
+  "worksWell": [
+    { "text": "Keys that arrive in decreasing order go straight on the end: 19 comparisons for 20 inserts and 5 pops, against 86 for the heap.", "preset": "decreasing", "compare": ["binary-heap"] },
+    { "text": "Small mixed queues: 69 comparisons for 24 inserts and 12 pops, a little fewer than the heap's 86.", "preset": "mixed", "compare": ["binary-heap"] }
+  ],
+  "fallsShort": [
+    { "text": "Keys that arrive in increasing order each go to the front, so every key shifts: 190 comparisons and 210 moves, against 51 comparisons for the heap.", "preset": "increasing", "compare": ["binary-heap"] },
+    { "text": "Paying for order on every insert is wasted if few pops follow: 232 comparisons for 30 inserts and 2 pops, against 57 for the unsorted array.", "preset": "mostly-inserts", "compare": ["unsorted-array"] }
+  ],
+  "correctness": "Each insert places the new key after every larger key and before every smaller one, so the array stays in decreasing order and its last key is the smallest.",
+  "history": "Sedgewick and Wayne list it with the unsorted array as the two immediate array implementations [@algs4-pq|Elementary implementations].",
+  "learnMore": [{ "source": "algs4-pq", "locator": "Elementary implementations" }]
+}

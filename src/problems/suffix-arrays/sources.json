@@ -1,0 +1,8 @@
+{
+  "skiena-repo-suffix": { "title": "Suffix Trees and Arrays", "authors": "Steven Skiena", "in": "The Stony Brook Algorithm Repository", "url": "https://algorist.com/problems/Suffix_Trees_and_Arrays.html", "free": true, "kind": "web" },
+  "algs4-suffix": { "title": "6.3 Suffix Arrays", "authors": "Robert Sedgewick and Kevin Wayne", "in": "Algorithms, 4th edition (book website)", "url": "https://algs4.cs.princeton.edu/63suffix/", "free": true, "kind": "web" },
+  "cp-suffix-array": { "title": "Suffix Array", "authors": "cp-algorithms", "url": "https://cp-algorithms.com/string/suffix-array.html", "free": true, "kind": "web" },
+  "wiki-suffix-array": { "title": "Suffix array", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Suffix_array", "free": true, "kind": "encyclopedia" },
+  "wiki-suffix-tree": { "title": "Suffix tree", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Suffix_tree", "free": true, "kind": "encyclopedia" },
+  "mnemonist-suffix-array": { "title": "Mnemonist: Suffix Array", "authors": "Guillaume Plique", "url": "https://yomguithereal.github.io/mnemonist/suffix-array", "free": true, "kind": "docs" }
+}

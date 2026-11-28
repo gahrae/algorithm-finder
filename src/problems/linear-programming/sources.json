@@ -1,0 +1,30 @@
+{
+  "skiena-repo-lp": {
+    "title": "Linear Programming",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Linear_Programming.html",
+    "free": true,
+    "kind": "web"
+  },
+  "erickson-lp": {
+    "title": "Lecture notes H: Linear Programming",
+    "authors": "Jeff Erickson",
+    "in": "Algorithms lecture notes, University of Illinois",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/notes/H-lp.pdf",
+    "free": true,
+    "kind": "lecture-notes"
+  },
+  "erickson-simplex": {
+    "title": "Lecture notes I: Linear Programming Algorithms",
+    "authors": "Jeff Erickson",
+    "in": "Algorithms lecture notes, University of Illinois",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/notes/I-simplex.pdf",
+    "free": true,
+    "kind": "lecture-notes"
+  },
+  "wiki-linear-programming": { "title": "Linear programming", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Linear_programming", "free": true, "kind": "encyclopedia" },
+  "wiki-simplex": { "title": "Simplex algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Simplex_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-bland": { "title": "Bland's rule", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Bland%27s_rule", "free": true, "kind": "encyclopedia" },
+  "js-lp-solver": { "title": "jsLPSolver (javascript-lp-solver)", "authors": "Justin Wolcott and contributors", "url": "https://github.com/JWally/jsLPSolver", "free": true, "kind": "software" }
+}

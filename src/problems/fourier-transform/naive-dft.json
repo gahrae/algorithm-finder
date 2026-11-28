@@ -1,0 +1,35 @@
+{
+  "id": "naive-dft",
+  "problem": "fourier-transform",
+  "name": "Direct DFT (the definition)",
+  "primarySource": "wiki-dft",
+  "draftedBy": "ai",
+  "summary": "For each frequency k, multiply every sample by the matching power of a root of unity and add up the results.",
+  "intuition": [
+    "X[k] measures how well the samples line up with a wave that repeats k times over the window. Multiplying by e^(−2πi·jk/n) and summing is like a correlation with that wave: waves of other frequencies cancel out over the full window [@wiki-dft|Orthogonality].",
+    "In matrix terms, the DFT is one matrix-vector product: an n × n matrix of roots of unity times the vector of samples [@erickson-fft|A.7]."
+  ],
+  "complexity": {
+    "time": "O(n²)",
+    "space": "O(n)",
+    "reasoning": "n sums of n terms: n² complex multiplications, which is what applying the definition costs [@wiki-fft]. Here 256 for 16 samples, 4,096 for 64 and 16,384 for 128."
+  },
+  "guarantee": "Exact up to floating-point rounding. Works for every n.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Tiny inputs, or when you need only a few of the X[k].",
+  "worksWell": [
+    { "text": "Any length: 13 samples, a prime, takes 169 multiplications. The mixed-radix FFT cannot split a prime and does 156, almost the same.", "preset": "prime-13", "compare": ["fft-mixed-radix"] },
+    { "text": "Small inputs: on 8 samples the gap to the FFT is 64 against 12 multiplications, which hardly matters in practice.", "preset": "impulse-8", "compare": ["fft-radix2"] }
+  ],
+  "fallsShort": [
+    { "text": "Quadratic growth: 16,384 complex multiplications for 128 samples, against 448 for the radix-2 FFT. The difference can be enormous for long sequences [@wiki-fft].", "preset": "noisy-128", "compare": ["fft-radix2"] },
+    { "text": "64 samples of a square wave: 4,096 multiplications against 192.", "preset": "square-64", "compare": ["fft-radix2"] }
+  ],
+  "correctness": "It evaluates the defining sum for each k directly.",
+  "history": "Erickson notes that the first explicit description of the discrete \"Fourier\" transform was published by Clairaut in 1754, more than half a century before Fourier's work [@erickson-fft|A.5].",
+  "learnMore": [
+    { "source": "wiki-dft" },
+    { "source": "erickson-fft", "locator": "A.5" }
+  ]
+}

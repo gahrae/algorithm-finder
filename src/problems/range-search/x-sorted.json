@@ -1,0 +1,40 @@
+{
+  "id": "x-sorted",
+  "problem": "range-search",
+  "name": "Sort by x, binary search",
+  "primarySource": "algs4-geometric-search",
+  "draftedBy": "ai",
+  "summary": "Sort the points by x once. For a query, binary search to the rectangle's left side, then walk right through the vertical slab until the right side, checking each point's y.",
+  "intuition": [
+    "In one dimension this is the whole answer: sort, binary search, and report the run of matches in O(log n + k) [@algs4-geometric-search|1-D range searching].",
+    "In two dimensions it only filters on x. Every point in the slab between the left and right sides is checked, however few are inside in y."
+  ],
+  "complexity": {
+    "time": "O(log n + points in the x-slab) per query",
+    "space": "O(n)",
+    "reasoning": "Binary search finds the start of the slab; each point in the slab is checked once. Sorting is O(n log n), paid once. The one-dimensional method does not generalise to higher dimensions because points in the plane have no single meaningful order [@algs4-geometric-search|1-D range searching]."
+  },
+  "guarantee": "Exact.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Boxes that are narrow in x, or you only ever filter on one coordinate.",
+  "worksWell": [
+    {
+      "text": "A tall, thin box: it checks exactly the 11 points in the slab, and all 11 are inside. The 2-d tree checks 39.",
+      "preset": "tall-thin",
+      "compare": ["kd-tree"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "A wide, flat box spans every x, so the slab is the whole data set: 300 points checked to report 16, against 74 for the 2-d tree.",
+      "preset": "wide-flat",
+      "compare": ["kd-tree"]
+    }
+  ],
+  "correctness": "A point is inside the rectangle only if its x is between the left and right sides. The sorted order puts exactly those points in one run, which the scan visits in full, checking y for each.",
+  "history": "Sedgewick and Wayne present sorting with binary search as the answer to one-dimensional range search and note that it does not generalise to two dimensions, which motivates grids and k-d trees [@algs4-geometric-search|1-D range searching].",
+  "learnMore": [
+    { "source": "algs4-geometric-search", "locator": "1-D range searching" }
+  ]
+}

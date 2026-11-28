@@ -1,0 +1,37 @@
+{
+  "skiena-repo-graph-partition": {
+    "title": "Graph Partition",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Graph_Partition.html",
+    "free": true,
+    "kind": "web"
+  },
+  "erickson-maxflow": {
+    "title": "Chapter 10: Maximum Flows & Minimum Cuts",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/10-maxflow.pdf",
+    "free": true,
+    "kind": "book-chapter"
+  },
+  "wiki-graph-partition": { "title": "Graph partition", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Graph_partition", "free": true, "kind": "encyclopedia" },
+  "wiki-kernighan-lin": { "title": "Kernighan–Lin algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Kernighan%E2%80%93Lin_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-algebraic-connectivity": { "title": "Algebraic connectivity", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Algebraic_connectivity", "free": true, "kind": "encyclopedia" },
+  "networkx-kernighan-lin": {
+    "title": "kernighan_lin_bisection",
+    "authors": "NetworkX developers",
+    "in": "NetworkX documentation",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.community.bipartitions.kernighan_lin_bisection.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "metis": {
+    "title": "METIS: Serial Graph Partitioning and Fill-reducing Matrix Ordering",
+    "authors": "George Karypis and the Karypis Lab",
+    "url": "https://github.com/KarypisLab/METIS",
+    "free": true,
+    "kind": "software"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "visibility-graph",
+  "problem": "motion-planning",
+  "name": "Visibility graph + Dijkstra",
+  "primarySource": "lavalle-planning-ch6",
+  "draftedBy": "ai",
+  "summary": "Join every pair of corners (plus the start and the goal) that can see each other with a straight edge, then run Dijkstra on that graph. The result is the true shortest path.",
+  "intuition": [
+    "Pull a string tight from the start to the goal around the obstacles. It runs straight in open space and only bends where it wraps around a corner. So the shortest path is made of straight pieces between corners, and the only question is which corners to use [@wiki-visibility-graph|Applications].",
+    "That turns a continuous problem into a graph problem: the nodes are the start, the goal and the obstacle corners, an edge joins two nodes when the straight segment between them stays out of every obstacle, and its weight is its length. Dijkstra's algorithm on this graph gives the shortest path [@lavalle-planning-ch6|6.2.4]."
+  ],
+  "complexity": {
+    "time": "O(n³) as built here",
+    "space": "O(n²)",
+    "reasoning": "With n corners there are O(n²) pairs, and each pair is checked against every obstacle edge in O(n), so the simple build is O(n³). A radial sweep around each vertex brings this down to O(n² log n) [@lavalle-planning-ch6|6.2.4]. Dijkstra then runs on at most O(n²) edges."
+  },
+  "guarantee": "Exact: the shortest path for a point robot among polygons, and a correct \"no path\" when none exists. The path is allowed to touch corners and run along edges.",
+  "exact": true,
+  "ease": "Moderate (the collision test needs care at corners)",
+  "chooseWhen": "A point (or small) robot in the plane, polygon obstacles, and you want the shortest path or a certain answer.",
+  "worksWell": [
+    { "text": "It finds the true shortest path: 578.1 on two boxes, against 659.4 for the grid and 632.6 for the roadmap.", "preset": "two-boxes", "compare": ["grid-astar", "prm"] },
+    { "text": "Gaps of any width are fine. Here it goes straight through the 12 px gap (length 440), where the grid with 20 px cells finds no path at all.", "preset": "narrow-gap", "compare": ["grid-astar"] },
+    { "text": "It is complete: it either finds a path or correctly reports that none exists [@lavalle-planning-ch6|6.1]. Here the goal is walled in and it says so.", "preset": "enclosed-goal" }
+  ],
+  "fallsShort": [
+    { "text": "The work grows fast with the number of corners. 34 nodes (32 corners plus start and goal) mean 561 pair tests, against 45 for the 10 nodes of the two-box map, and each test scans every obstacle edge [@lavalle-planning-ch6|6.2.4].", "preset": "scattered" },
+    { "text": "The shortest path grazes corners, which a real robot with any width cannot do. Grow each obstacle by the robot's size first (a Minkowski sum), then plan for a point [@wiki-visibility-graph|Applications] [@wiki-motion-planning|Geometric algorithms] [@lavalle-planning-ch6|6.2.4].", "preset": "two-boxes" },
+    { "text": "It only works in the plane. Among polyhedra in three dimensions the shortest path problem is NP-hard in general [@wiki-euclidean-shortest-path|Higher dimensions]." }
+  ],
+  "correctness": "A shortest path among polygons is a chain of straight segments that only turns at obstacle corners [@wiki-visibility-graph|Applications]. Each of those segments is an edge of the visibility graph, so the shortest path is a path in the graph, and Dijkstra's algorithm finds the shortest path in a graph with non-negative weights [@wiki-dijkstra]. If start and goal are in different parts of the graph, no straight-line chain connects them, so no path exists.",
+  "history": "Wikipedia notes that Lozano-Pérez and Wesley (1979) attribute the method to work by Nils Nilsson in 1969 on motion planning for Shakey the robot [@wiki-visibility-graph|Applications]. LaValle calls it perhaps the first example of a motion planning algorithm [@lavalle-planning-ch6|6.2.4].",
+  "learnMore": [
+    { "source": "lavalle-planning-ch6", "locator": "6.2.4, shortest-path roadmaps" },
+    { "source": "wiki-visibility-graph" },
+    { "source": "wiki-euclidean-shortest-path" }
+  ]
+}

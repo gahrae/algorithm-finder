@@ -1,0 +1,90 @@
+{
+  "id": "voronoi-diagrams",
+  "name": "Voronoi diagrams",
+  "short": "Voronoi",
+  "family": "geometry",
+  "catalogueId": "Voronoi_Diagrams",
+  "inputKind": "points",
+  "summary": "Split the plane into one region per site, so that every place belongs to the site nearest to it.",
+  "statement": {
+    "input": "A set of sites (points) in the plane. Here every point is a site, and the diagram is clipped to the 600 × 400 drawing area.",
+    "output": "For each site, its cell: the region of places at least as close to that site as to any other. In the plane each cell is a convex polygon."
+  },
+  "primarySource": "skiena-repo-voronoi",
+  "draftedBy": "ai",
+  "aka": ["Voronoi diagram", "Voronoi tessellation", "Dirichlet tessellation", "Thiessen polygons", "nearest-site regions", "catchment areas"],
+  "phrasings": [
+    "which shop is closest for each part of town",
+    "divide a map into service areas around each station",
+    "catchment area for each school",
+    "regions of influence around points",
+    "where to put a new store as far as possible from the others",
+    "cell pattern like a giraffe or dried mud"
+  ],
+  "cues": [
+    "You have **sites** and want to know, for every place, **which site is nearest**.",
+    "The answer is a map of regions, not a single point. For one query place, nearest neighbour search is enough.",
+    "Each region should be a convex polygon with straight edges, halfway between neighbouring sites.",
+    "You may also need the Delaunay triangulation: it is the same structure seen the other way round."
+  ],
+  "intro": [
+    "Skiena describes Voronoi diagrams as regions of influence: if the sites are restaurants, each cell is the area for which that restaurant is the closest. He lists uses in nearest neighbour search, facility location, finding the largest empty circle among points, and path planning that keeps as far as possible from obstacles [@skiena-repo-voronoi].",
+    "Each cell is the intersection of half-planes bounded by perpendicular bisectors, so it is a convex polygon [@wiki-voronoi-diagram|Simplest case]. The diagram is the dual of the Delaunay triangulation, and Fortune's sweep builds it directly in O(n log n) time [@wiki-voronoi-diagram|Algorithms]."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "Use d3-delaunay: build a Delaunay triangulation, then call voronoi(bounds) for cells clipped to a rectangle. It also handles 0, 1 or 2 points and collinear points [@d3-delaunay-voronoi]." },
+    { "when": "Many sites, exact cells", "use": "delaunay-dual", "why": "Each cell is cut only by its Delaunay neighbours, about six on average [@wiki-voronoi-diagram|Properties]." },
+    { "when": "A few dozen sites, simplest exact code", "use": "half-plane", "why": "Straight from the definition: intersect the n − 1 bisector half-planes [@wiki-voronoi-diagram|Simplest case]." },
+    { "when": "A picture or lookup grid is enough", "use": "pixel-grid", "why": "Give each pixel to its nearest site; grid methods like this run well on graphics hardware [@wiki-voronoi-diagram|Algorithms]." },
+    { "when": "Very many sites, your own implementation", "use": null, "why": "Fortune's sweep line algorithm takes O(n log n) time and O(n) space [@wiki-fortune]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "output", "text": "What do you need?", "options": [
+        { "value": "polygons", "label": "Exact cell polygons" },
+        { "value": "picture", "label": "A picture or a lookup grid" }
+      ] },
+      { "id": "n", "text": "How many sites?", "options": [
+        { "value": "few", "label": "A few dozen" },
+        { "value": "many", "label": "Hundreds or more" }
+      ] },
+      { "id": "js", "text": "Are you working in JavaScript?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "output": "picture" }, "use": "pixel-grid", "reason": "Simplest, and exact at every pixel centre [@wiki-voronoi-diagram|Algorithms]." },
+      { "if": { "js": "yes" }, "use": null, "reason": "d3-delaunay computes clipped Voronoi cells from a Delaunay triangulation [@d3-delaunay-voronoi]." },
+      { "if": { "n": "few" }, "use": "half-plane", "reason": "Exact, and the least code [@wiki-voronoi-diagram|Simplest case]." },
+      { "if": {}, "use": "delaunay-dual", "reason": "Triangulate once, then cut each cell only by its neighbours [@wiki-voronoi-diagram|Properties]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Triangulation", "note": "The Delaunay triangulation is the dual of the Voronoi diagram [@wiki-voronoi-diagram|Properties]." },
+    { "type": "related", "target": "Nearest_Neighbor_Search", "note": "Finding a query's nearest site is finding which Voronoi cell contains it [@skiena-repo-voronoi]." },
+    { "type": "related", "target": "Point_Location", "note": "Listed as related by Skiena's repository [@skiena-repo-voronoi]." },
+    { "type": "related", "target": "Convex_Hull", "note": "Two sites are adjacent on the convex hull exactly when their cells share an infinitely long side [@wiki-voronoi-diagram|Properties]." },
+    { "type": "related", "target": "Medial-Axis_Transform", "note": "Listed as related by Skiena's repository [@skiena-repo-voronoi]." }
+  ],
+  "libraries": [
+    { "name": "d3-delaunay", "lang": "JavaScript", "source": "d3-delaunay", "note": "Delaunay triangulation and Voronoi cells clipped to a rectangle, built on Delaunator [@d3-delaunay]." }
+  ],
+  "workedExample": {
+    "title": "Catchment areas for stations",
+    "steps": [
+      "**Situation.** A city has a dozen fire stations and wants a map showing which station is closest to every street.",
+      "**Recognise.** Sites, and for every place the nearest site: a Voronoi diagram. Skiena's own example is restaurants and the area each one serves best [@skiena-repo-voronoi].",
+      "**Exact cells.** [#random-12|Load 12 stations|half-plane,delaunay-dual]. Cutting each cell by every bisector takes 132 cuts; using only Delaunay neighbours takes 54.",
+      "**Scale up.** [#random-100|Try 100 stations|pixel-grid,delaunay-dual]. Colouring pixels needs 240,000 distance computations and gets about 8.5% of the area wrong at this resolution. The Delaunay route needs 570 cuts for exact cells.",
+      "**Use it.** The best place for a new station, as far as possible from all existing ones, is always at a Voronoi vertex [@skiena-repo-voronoi]."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-voronoi-diagram" },
+    { "source": "wiki-fortune" },
+    { "source": "d3-delaunay-voronoi" },
+    { "source": "skiena-adm", "locator": "catalogue entry on Voronoi diagrams" },
+    { "source": "deberg-cgaa", "locator": "chapter 7, Voronoi diagrams" }
+  ]
+}

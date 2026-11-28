@@ -1,0 +1,51 @@
+{
+  "id": "graham-scan",
+  "problem": "convex-hull",
+  "name": "Graham scan",
+  "primarySource": "erickson-hull",
+  "draftedBy": "ai",
+  "summary": "Sort the points by angle around the leftmost point, then walk through them in that order with a stack, popping any point that would make the boundary turn the wrong way.",
+  "intuition": [
+    "After sorting, joining the points in order gives a simple polygon. The scan then removes every corner that bends inward, leaving the convex hull [@erickson-hull|14.5].",
+    "Sorting by angle needs no trigonometry. The orientation test (the sign of a cross product) tells which of two points comes first around the pivot [@wiki-graham-scan|Algorithm]."
+  ],
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)",
+    "reasoning": "The sort takes O(n log n). The scan is linear: each point is pushed once and popped at most once, so the forward rule runs n − 2 times and the pop rule n − h times [@erickson-hull|14.5]."
+  },
+  "guarantee": "Exact. Ties in angle are broken by distance from the pivot, which keeps collinear points from confusing the scan [@wiki-graham-scan|Algorithm].",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "You want a guaranteed O(n log n) and the classic textbook method.",
+  "worksWell": [
+    {
+      "text": "Many corners: on 40 points around a circle it needs 191 orientation tests, against 1,520 for gift wrapping.",
+      "preset": "circle-40",
+      "compare": ["gift-wrapping"]
+    },
+    {
+      "text": "Its cost depends on n, not on the shape: O(n log n) whatever the number of corners [@wiki-graham-scan].",
+      "preset": "random-200"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It sorts every point, even ones deep inside the hull. With 120 points and 4 corners it makes 914 tests (680 of them while sorting), against 472 for gift wrapping.",
+      "preset": "few-corners",
+      "compare": ["gift-wrapping"]
+    },
+    {
+      "text": "Its angle sort uses orientation tests as comparisons, so it makes more tests than the monotone chain, which sorts by plain coordinates: 1,661 against 781 on 200 random points.",
+      "preset": "random-200",
+      "compare": ["monotone-chain"]
+    }
+  ],
+  "correctness": "The stack always holds a convex chain of the points seen so far, ending at the latest one. A popped point lies inside the triangle formed by the pivot, its neighbour on the stack and the new point, so it cannot be a corner. When the walk ends the chain closes back at the pivot and contains exactly the corners.",
+  "history": "Published by Ronald Graham in 1972 [@wiki-graham-scan]. Erickson calls the scanning phase the 'three-penny algorithm' [@erickson-hull|14.5].",
+  "learnMore": [
+    { "source": "erickson-hull", "locator": "14.5" },
+    { "source": "cp-convex-hull" },
+    { "source": "wiki-graham-scan" }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "boruvka",
+  "problem": "minimum-spanning-tree",
+  "name": "Borůvka's algorithm",
+  "primarySource": "erickson-mst",
+  "draftedBy": "ai",
+  "summary": "In rounds: every tree finds its own lightest edge to another tree, and all of those edges are added at once.",
+  "intuition": [
+    "Erickson's one-line summary is \"add all the safe edges and recurse\": each piece of the forest picks the lightest edge leaving it, and all are added together [@erickson-mst|Borůvka's Algorithm].",
+    "Every round at least halves the number of trees, because each tree merges with at least one other [@erickson-mst|Borůvka's Algorithm]."
+  ],
+  "complexity": {
+    "time": "O(E log V)",
+    "space": "O(V + E)",
+    "reasoning": "One round scans every edge once, O(E). The number of trees at least halves each round, so there are at most about log₂ V rounds [@erickson-mst|Borůvka's Algorithm]."
+  },
+  "guarantee": "Exact, given distinct weights or a consistent tie-break (here: the lower edge number wins).",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "You want to split the work across threads or machines, or you are building one of the faster modern algorithms on top of it.",
+  "weights": "Any, including negative",
+  "worksWell": [
+    {
+      "text": "It often needs fewer rounds than its worst case [@erickson-mst|Borůvka's Algorithm]. Here 10 sites need only 2 rounds, against a worst case of 4 (log₂ 10, rounded up).",
+      "preset": "complete"
+    },
+    {
+      "text": "Within a round every tree chooses its edge independently, so the work can be split across threads [@erickson-mst|Borůvka's Algorithm]. The cable network finishes in 2 rounds.",
+      "preset": "town"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "When trees only merge in pairs it needs every round: 3 rounds for 8 vertices on this chain, scanning all 7 edges each time (21 edge looks, against 7 for Kruskal).",
+      "preset": "chain",
+      "compare": ["kruskal"]
+    },
+    {
+      "text": "Like the textbook proofs, it relies on distinct weights; with equal weights it needs a consistent tie-breaking rule [@erickson-mst|Distinct Edge Weights]. NetworkX's version requires every weight to be distinct [@networkx-mst]. Here every edge weighs 1 and the lower edge number wins.",
+      "preset": "ties"
+    }
+  ],
+  "correctness": "Each tree's lightest outgoing edge is safe: the minimum spanning tree contains the lightest edge leaving any set of vertices [@erickson-mst|The Only Minimum Spanning Tree Algorithm]. So every edge added in a round belongs to the minimum spanning tree, provided ties are broken the same way everywhere.",
+  "history": "Otakar Borůvka published it in 1926 as a way to build an efficient electricity network for Moravia. It was rediscovered by Choquet in 1938, by Florek, Łukasiewicz, Perkal, Steinhaus and Zubrzycki in 1951, and by Sollin in 1965, so it is also called Sollin's algorithm [@wiki-boruvka]. Erickson argues it is the one to implement in practice, and that the faster modern algorithms all build on it [@erickson-mst|Borůvka's Algorithm].",
+  "learnMore": [
+    { "source": "erickson-mst", "locator": "Borůvka's Algorithm" },
+    { "source": "wiki-boruvka" }
+  ]
+}

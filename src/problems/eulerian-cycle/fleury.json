@@ -1,0 +1,45 @@
+{
+  "id": "fleury",
+  "problem": "eulerian-cycle",
+  "name": "Fleury's algorithm",
+  "primarySource": "wiki-eulerian-path",
+  "draftedBy": "ai",
+  "summary": "Walk and delete edges as you go, never crossing a bridge (an edge whose removal would cut off the rest) unless it is the only edge left.",
+  "intuition": [
+    "Start at an odd vertex if there is one, otherwise anywhere. At each step take an edge whose deletion would not disconnect the remaining graph, and only cross a bridge when there is no other choice [@wiki-eulerian-path|Fleury's algorithm].",
+    "Because it never strands any edges on the far side of a bridge, it never has to come back and splice: the single walk it makes is the answer."
+  ],
+  "complexity": {
+    "time": "O(E²)",
+    "space": "O(V + E)",
+    "reasoning": "The walk itself is linear, but each step needs a bridge test. Re-running a linear-time bridge test after every removed edge gives O(E²) [@wiki-eulerian-path|Fleury's algorithm]. This page tests one candidate edge at a time with a search over the unused edges."
+  },
+  "guarantee": "Exact: finds an Eulerian cycle or trail whenever the degree test says one exists.",
+  "exact": true,
+  "ease": "Easy by hand, slow by computer",
+  "chooseWhen": "You are tracing a small figure by hand, or teaching why bridges matter. For code, use Hierholzer.",
+  "weights": "Ignored",
+  "worksWell": [
+    {
+      "text": "Small puzzles by hand: start at one of the two odd corners of the house and avoid bridges, and you draw it in one stroke ending at the other odd corner [@wiki-eulerian-path|Fleury's algorithm].",
+      "preset": "envelope"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Every step tests for bridges. On seven vertices all joined to each other it makes 206 edge looks for 21 edges, against 42 for Hierholzer [@wiki-eulerian-path|Fleury's algorithm].",
+      "preset": "complete-7",
+      "compare": ["hierholzer"]
+    },
+    {
+      "text": "Even on a small graph the bridge tests add up: 41 edge looks for 12 edges, against 24 for Hierholzer.",
+      "preset": "loops",
+      "compare": ["hierholzer"]
+    }
+  ],
+  "correctness": "Deleting a non-bridge keeps the remaining edges connected, so the walk can always continue; a bridge is crossed only when it is the last edge at the current vertex, and then nothing is left behind. At the end no edges remain, so the walk used every edge exactly once [@wiki-eulerian-path|Fleury's algorithm].",
+  "history": "Published by Fleury in 1883. Wikipedia calls it elegant but inefficient [@wiki-eulerian-path|Fleury's algorithm].",
+  "learnMore": [
+    { "source": "wiki-eulerian-path", "locator": "Fleury's algorithm" }
+  ]
+}

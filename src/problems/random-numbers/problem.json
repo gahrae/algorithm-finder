@@ -1,0 +1,86 @@
+{
+  "id": "random-numbers",
+  "name": "Random number generation",
+  "short": "Random numbers",
+  "family": "numerical",
+  "catalogueId": "Random_Number_Generation",
+  "summary": "Produce a stream of numbers that behave as if they were random, usually repeatable from a seed.",
+  "statement": {
+    "input": "A seed (a whole number) and how many numbers you want.",
+    "output": "That many numbers between 0 and 1. The same seed always gives the same stream."
+  },
+  "primarySource": "skiena-repo-rng",
+  "draftedBy": "ai",
+  "aka": ["PRNG", "pseudorandom number generator", "seeded random", "random seed", "RNG", "dice roller"],
+  "phrasings": [
+    "random numbers I can reproduce from a seed",
+    "seeded Math.random in JavaScript",
+    "roll dice in a game",
+    "random numbers for a simulation",
+    "generate a secure random token"
+  ],
+  "cues": [
+    "You need the **same** \"random\" sequence again later, for tests, replays or shared links: that calls for a seeded generator, since Math.random cannot be seeded [@mdn-math-random].",
+    "Anything security-related (passwords, tokens, keys) needs a cryptographically secure generator, not any of the methods here [@mdn-get-random-values].",
+    "Simulations that use millions of numbers need a long period and good statistical quality, not just speed [@wiki-lcg|Advantages and disadvantages]."
+  ],
+  "intro": [
+    "Skiena points out that simulations, randomized algorithms and cryptographic keys all run on streams of random numbers, and that a bad generator can quietly ruin results; one password scheme was broken because its generator's period was small enough to search [@skiena-repo-rng].",
+    "A pseudorandom generator is a deterministic algorithm: its whole sequence is fixed by the seed [@wiki-prng]. That makes it repeatable, and it also means quality is a matter of evidence. This page runs two simple checks (a die-roll chi-squared test and the odd/even pattern of the raw outputs). Passing them is necessary but far from enough: serious test suites run hundreds of tests."
+  ],
+  "recommendations": [
+    { "when": "Anything security-related", "use": null, "why": "Use crypto.getRandomValues(), which is suitable for cryptographic purposes; Math.random() is not [@mdn-get-random-values] [@mdn-math-random]." },
+    { "when": "Everyday randomness in JavaScript", "use": null, "why": "Math.random() is fine when you do not need a seed [@mdn-math-random]." },
+    { "when": "A small seeded generator in JavaScript", "use": "mulberry32", "why": "Fast, one line of state, and rated well for its size by bryc's comparison [@bryc-prngs|Table of PRNGs]. For longer periods, seedrandom offers several larger generators [@seedrandom]." },
+    { "when": "Learning how generators fail", "use": "middle-square", "why": "Short cycles and collapse to zero show up within a few dozen numbers [@wiki-middle-square|The method]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "secure", "text": "Could anyone gain by predicting the numbers (passwords, tokens, keys, gambling)?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No" }
+      ] },
+      { "id": "seed", "text": "Do you need to replay the same sequence from a seed?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No" }
+      ] },
+      { "id": "volume", "text": "How many numbers will you use?", "options": [
+        { "value": "few", "label": "Thousands to millions (games, demos, tests)" },
+        { "value": "many", "label": "Billions (serious simulation)" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "secure": "yes" }, "use": null, "reason": "Use crypto.getRandomValues(): it is designed to be suitable for cryptographic use, unlike Math.random() and every generator on this page [@mdn-get-random-values]." },
+      { "if": { "volume": "many" }, "use": null, "reason": "A 32-bit state is too small for billions of numbers: aim for a period of at least 2⁶⁴ [@wiki-lcg|Advantages and disadvantages]. Use a well-tested larger generator, for example from seedrandom [@seedrandom]." },
+      { "if": { "seed": "no" }, "use": null, "reason": "Math.random() is enough when you don't need to replay the sequence [@mdn-math-random]." },
+      { "if": {}, "use": "mulberry32", "reason": "A seeded, fast, 32-bit-state generator that does well on simple checks; fine for games, demos and repeatable test data [@bryc-prngs|Mulberry32]." }
+    ]
+  },
+  "related": [
+    { "type": "used-inside", "target": "Constrained_and_Unconstrained_Optimization", "note": "Simulated annealing and other randomized search methods run on random numbers [@skiena-repo-rng]." },
+    { "type": "used-inside", "target": "Generating_Permutations", "note": "Random permutations, subsets and partitions are built from a stream of random numbers [@skiena-repo-rng]." },
+    { "type": "related", "target": "Cryptography", "note": "Keys and passwords need a cryptographically secure generator [@mdn-get-random-values]." }
+  ],
+  "libraries": [
+    { "name": "crypto.getRandomValues", "lang": "JavaScript (built in)", "source": "mdn-get-random-values", "note": "Cryptographically strong values; a secure generator seeded with enough entropy [@mdn-get-random-values]." },
+    { "name": "Math.random", "lang": "JavaScript (built in)", "source": "mdn-math-random", "note": "Not seedable and not secure, but fine for casual use [@mdn-math-random]." },
+    { "name": "seedrandom", "lang": "JavaScript", "source": "seedrandom", "note": "Seeded random number generators for JavaScript; listed by Skiena's repository [@skiena-repo-rng]." }
+  ],
+  "workedExample": {
+    "title": "A generator can pass one test and fail another",
+    "steps": [
+      "**Situation.** You need repeatable dice rolls for a game, and write the classic one-liner x ← (a·x + c) mod 2³².",
+      "**Run.** [#dice-1200|Roll 1,200 dice|lcg,xorshift]. Scaled to [0, 1) and turned into die faces, the linear congruential generator looks fair: a chi-squared value of 3.04, well under the 11.07 at which a fair die would be rejected [@wiki-chi-squared].",
+      "**But look at the raw numbers.** They switch between odd and even 100% of the time, against 48.7% for Xorshift32. With a power-of-2 modulus the lowest bit just alternates [@wiki-lcg|Advantages and disadvantages]. If the game had used x mod 2 for a coin flip, the coin would alternate heads and tails.",
+      "**Worse generators fail everything.** [#short-cycle|Try seed 540|middle-square,lcg]. Middle-square repeats 0540, 2916, 5030, 3009 forever, so 200 rolls contain only 4 distinct numbers [@wiki-middle-square|The method].",
+      "**Takeaway.** Use the high bits (scale to [0, 1) and multiply), or a generator with a scrambled output such as Mulberry32. And remember that passing a couple of checks is a low bar."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-prng" },
+    { "source": "wiki-lcg" },
+    { "source": "marsaglia-xorshift" },
+    { "source": "bryc-prngs" },
+    { "source": "skiena-adm", "locator": "catalogue entry on random number generation" }
+  ]
+}

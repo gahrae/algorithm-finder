@@ -1,0 +1,46 @@
+{
+  "id": "winding-number",
+  "problem": "point-location",
+  "name": "Winding number (signed crossings)",
+  "primarySource": "erickson-winding",
+  "draftedBy": "ai",
+  "summary": "Use the same ray as ray casting, but count each crossing as +1 or −1 depending on which way the edge runs. The total is how many times the polygon winds around the point; nonzero means inside.",
+  "intuition": [
+    "The winding number is how many times the boundary goes around the point, counterclockwise counting as positive. For a simple polygon it is 0 outside and +1 or −1 inside [@erickson-winding|2.3].",
+    "It can be defined as a sum of angles, but that needs inverse trigonometry. Counting signed crossings of a ray gives the same number with only orientation tests [@erickson-winding|2.3]."
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)",
+    "reasoning": "One pass over the edges, the same work as ray casting plus keeping a signed count [@wiki-point-in-polygon|Winding number algorithm]."
+  },
+  "guarantee": "Exact for integer coordinates. Uses the nonzero rule, so it also gives a sensible answer for polygons that cross themselves.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "The polygon might cross itself, or you want the same fill rule as SVG's default nonzero.",
+  "worksWell": [
+    {
+      "text": "Self-crossing outlines: at the centre of the one-stroke star the winding number is −2 (the star is drawn clockwise), so the point is inside, where ray casting says outside [@wiki-point-in-polygon|Implementations].",
+      "preset": "pentagram",
+      "compare": ["ray-casting"]
+    },
+    {
+      "text": "Same cost as ray casting on simple polygons: 48 orientation tests on the 32-corner comb, and the same answer.",
+      "preset": "comb",
+      "compare": ["ray-casting"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Still one test per edge for each query: 66 tests on the 64-corner convex polygon, against 9 for binary search once the polygon is known to be convex.",
+      "preset": "convex-64",
+      "compare": ["convex-binary-search"]
+    }
+  ],
+  "correctness": "Each time the polygon crosses the ray it either winds once more around the point or unwinds once, depending on direction. Erickson defines the winding number as a sum of signed angles and states that the signed ray-crossing count equals it [@erickson-winding|2.3]. A point is inside under the nonzero rule exactly when that count is not zero.",
+  "history": "Dan Sunday published a widely used version in 2001, building on Juan Pineda's 1988 edge-crossing test [@wiki-point-in-polygon|Winding number algorithm].",
+  "learnMore": [
+    { "source": "erickson-winding", "locator": "2.3" },
+    { "source": "wiki-point-in-polygon", "locator": "Winding number algorithm" }
+  ]
+}

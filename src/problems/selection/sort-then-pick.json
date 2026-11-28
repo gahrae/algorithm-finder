@@ -1,0 +1,58 @@
+{
+  "id": "sort-then-pick",
+  "problem": "selection",
+  "name": "Sort, then pick",
+  "primarySource": "wiki-selection-algorithm",
+  "draftedBy": "ai",
+  "summary": "Sort the whole list (here with merge sort), then read the item at position k − 1.",
+  "intuition": [
+    "The baseline: once the list is sorted, every rank is one array read away [@wiki-selection-algorithm|Sorting and heapselect].",
+    "It does more work than needed for a single rank, because it puts every item in its place, not just one."
+  ],
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n) for merge sort's buffer",
+    "reasoning": "The sort dominates: Θ(n log n) for a comparison sort [@wiki-selection-algorithm|Sorting and heapselect]. Reading position k − 1 afterwards is constant time."
+  },
+  "guarantee": "Exact. Merge sort's n log n bound holds whatever the input.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "You need several ranks from the same data, you need the sorted list anyway, or n is small.",
+  "worksWell": [
+    {
+      "text": "Its cost does not depend on k or on luck: 302 comparisons for the smallest of these 64 random numbers, exactly the same as for their median.",
+      "preset": "smallest-64"
+    },
+    {
+      "text": "For moderate sizes, sorting can beat non-random selection because of smaller constant factors [@wiki-selection-algorithm|Sorting and heapselect]. Here merge sort uses 302 comparisons for the median of 64 numbers, and median of medians uses 373.",
+      "preset": "median-64",
+      "compare": [
+        "median-of-medians"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "For one rank it does more than needed: 302 comparisons for the median of 64 random numbers, where quickselect uses 178.",
+      "preset": "median-64",
+      "compare": [
+        "quickselect"
+      ]
+    },
+    {
+      "text": "Finding just the smallest of 64 still costs a full sort, 302 comparisons; quickselect needs 89 and a simple scan would need 63.",
+      "preset": "smallest-64",
+      "compare": [
+        "quickselect"
+      ]
+    }
+  ],
+  "correctness": "A correct sort puts every item at its rank, so a[k − 1] is the k-th smallest by definition.",
+  "history": "Wikipedia notes that the simplicity of this approach makes it attractive when a well-tuned sorting routine is available and a selection routine is not [@wiki-selection-algorithm|Sorting and heapselect].",
+  "learnMore": [
+    {
+      "source": "wiki-selection-algorithm",
+      "locator": "Sorting and heapselect"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "greedy-ratio",
+  "problem": "knapsack",
+  "name": "Greedy by value per weight",
+  "primarySource": "wiki-knapsack",
+  "draftedBy": "ai",
+  "summary": "Sort the items by value per unit of weight and take each one that still fits. At the end, if a single item on its own is worth more, take that instead.",
+  "intuition": [
+    "If you could cut items into pieces, this would be the whole answer: fill up with the best value per kilo first, then the next best, and so on [@skiena-repo-knapsack]. Dantzig published this greedy solution for the divisible version in 1957 [@wiki-continuous-knapsack|Algorithm].",
+    "With whole items only, the last item that doesn't fit leaves a gap, and the gap can cost a lot. The final check against the best single item stops the worst case, where one tiny high-ratio item blocks one big valuable one."
+  ],
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)",
+    "reasoning": "Sorting the n items by ratio dominates; the pass that packs them and the search for the best single item are each O(n)."
+  },
+  "guarantee": "Approximate. Wikipedia shows that the better of the greedy prefix and the first item that did not fit is worth at least half the optimum [@wiki-knapsack|Greedy approximation algorithm]. This version keeps packing after the first miss and compares with the best single item, so it is never worse than that pair, and the same half-of-optimum guarantee holds.",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "You need a fast, good answer and can accept being a little below the best, or items are small compared with the capacity.",
+  "worksWell": [
+    { "text": "Ordinary inputs: on the hiking example and on 16 random items it finds the optimum (24 and 163) after checking each item once.", "preset": "random-16", "compare": ["dynamic-programming"] },
+    { "text": "24 items: it gets 175 where the optimum is 176, less than 1% short, without any table.", "preset": "many-items", "compare": ["dynamic-programming"] },
+    { "text": "The single-item check matters: a small item with a better ratio would otherwise use up room the big item needs. Here the check switches the answer from 2 to 10, the optimum.", "preset": "one-big-item" }
+  ],
+  "fallsShort": [
+    { "text": "Three items, capacity 10: it takes item A (ratio 1.5) and then nothing else fits, for a value of 9. B and C together fill the knapsack exactly and are worth 14, so greedy is 36% below the optimum.", "preset": "greedy-trap", "compare": ["dynamic-programming"] }
+  ],
+  "correctness": "Every item is added only if it fits in the room left, so the answer never exceeds the capacity. For the quality bound: sorted by ratio, the items taken before the first miss plus that missed item are worth at least the optimum of the divisible version, which is at least the true optimum. So one of the two parts is worth at least half of it, and the answer returned is worth at least as much as either part [@wiki-knapsack|Greedy approximation algorithm].",
+  "history": "George Dantzig proposed the ratio-ordered greedy method in 1957 [@wiki-knapsack|Greedy approximation algorithm]. For the version where items can be split, it is exact [@wiki-continuous-knapsack|Algorithm].",
+  "learnMore": [
+    { "source": "wiki-knapsack", "locator": "Greedy approximation algorithm" },
+    { "source": "wiki-continuous-knapsack" },
+    { "source": "skiena-repo-knapsack" }
+  ]
+}

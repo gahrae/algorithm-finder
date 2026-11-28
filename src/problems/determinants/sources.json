@@ -1,0 +1,16 @@
+{
+  "skiena-repo-determinants": {
+    "title": "Determinants and Permanents",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Determinants_and_Permanents.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-determinant": { "title": "Determinant", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Determinant", "free": true, "kind": "encyclopedia" },
+  "wiki-laplace-expansion": { "title": "Laplace expansion", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Laplace_expansion", "free": true, "kind": "encyclopedia" },
+  "wiki-gaussian-elimination": { "title": "Gaussian elimination", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Gaussian_elimination", "free": true, "kind": "encyclopedia" },
+  "wiki-permanent": { "title": "Permanent (mathematics)", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Permanent_(mathematics)", "free": true, "kind": "encyclopedia" },
+  "wiki-computing-permanent": { "title": "Computing the permanent", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Computing_the_permanent", "free": true, "kind": "encyclopedia" },
+  "mathjs-det": { "title": "Function det", "authors": "math.js documentation", "url": "https://mathjs.org/docs/reference/functions/det.html", "free": true, "kind": "docs" }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "rsa",
+  "problem": "cryptography",
+  "name": "RSA with small numbers (square-and-multiply)",
+  "primarySource": "wiki-rsa-cryptosystem",
+  "draftedBy": "ai",
+  "summary": "Pick two primes p and q, publish n = pq and an exponent e, and keep the inverse d secret. Encrypt a number m as mᵉ mod n; decrypt c as cᵈ mod n. This page does it with tiny primes, one character at a time.",
+  "intuition": [
+    "Anyone can encrypt with the public pair (n, e), but working out d needs the factors of n. With p = 61 and q = 53, n = 3233 and the private exponent is d = 413 [@wiki-rsa-cryptosystem|Example]. Such a small n is trivial to factor, which is why real primes are huge [@wiki-rsa-cryptosystem|Example].",
+    "Raising to a power like 413 does not need 412 multiplications. Square-and-multiply goes through the bits of the exponent, squaring each time and multiplying in when the bit is 1, so it needs O(log e) multiplications [@cp-binary-exp|Algorithm].",
+    "JavaScript's BigInt keeps the numbers exact. MDN warns that BigInt operations are not constant-time, so they can leak secrets through timing; this code is for learning only [@mdn-bigint|Cryptography]."
+  ],
+  "complexity": {
+    "time": "O(log e) multiplications per character",
+    "space": "O(1) numbers",
+    "reasoning": "Square-and-multiply makes at most two multiplications per bit of the exponent [@wiki-modular-exponentiation|Right-to-left binary method]. Each multiplication is of numbers below n."
+  },
+  "guarantee": "Decrypts exactly. Not secure as written: tiny keys, no padding, and character-by-character encryption.",
+  "exact": true,
+  "ease": "Moderate (the number theory)",
+  "chooseWhen": "Learning how public-key encryption and modular powers work. For real use, the Web Crypto API offers RSA-OAEP [@mdn-web-crypto-api], which is RSA with a padding scheme [@wiki-rsa-cryptosystem|Padding schemes].",
+  "worksWell": [
+    {
+      "text": "Wikipedia's example: with n = 3233, e = 17 and d = 413, the letter A (65) encrypts to 2790 and decrypts back to 65 [@wiki-rsa-cryptosystem|Example]. Encrypting and decrypting take 20 multiplications in all, against 428 for multiplying one step at a time.",
+      "preset": "rsa-example"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Without padding, RSA is deterministic: the same letter always gives the same number (e in \"see\" becomes 1313 both times), so letter frequencies leak just as with a substitution cipher. Real RSA adds randomized padding for this reason [@wiki-rsa-cryptosystem|Attacks against plain RSA].",
+      "preset": "repeated-letters"
+    }
+  ],
+  "correctness": "Because e·d ≡ 1 modulo λ(n), raising mᵉ to the power d gives m back modulo n for every m below n [@wiki-rsa-cryptosystem|Operation]. Square-and-multiply computes the same power as repeated multiplication, since mᵉ is the product of m^(2ⁱ) over the 1-bits of e [@cp-binary-exp|Algorithm].",
+  "history": "Ron Rivest, Adi Shamir and Leonard Adleman described it publicly in 1977, after a year of attempts at MIT; a detailed description appeared in Martin Gardner's Scientific American column in August 1977 [@wiki-rsa-cryptosystem].",
+  "learnMore": [
+    {
+      "source": "wiki-rsa-cryptosystem"
+    },
+    {
+      "source": "cp-binary-exp"
+    },
+    {
+      "source": "wiki-modular-exponentiation"
+    },
+    {
+      "source": "clrs",
+      "locator": "section 31.7"
+    }
+  ]
+}

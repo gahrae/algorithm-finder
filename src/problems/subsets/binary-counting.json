@@ -1,0 +1,34 @@
+{
+  "id": "binary-counting",
+  "problem": "subsets",
+  "name": "Binary counting",
+  "primarySource": "wiki-power-set",
+  "draftedBy": "ai",
+  "summary": "Count m from 0 to 2ⁿ − 1. The subset for m holds item j + 1 exactly when bit j of m is 1.",
+  "intuition": [
+    "A subset of n items is the same thing as a string of n bits, one per item, so the subsets correspond one to one with the numbers 0 to 2ⁿ − 1 [@wiki-power-set|Representing subsets as functions].",
+    "That makes ranking and unranking trivial: subset number m is just the bits of m, and the number of a subset is the value of its bit string."
+  ],
+  "complexity": {
+    "time": "O(2ⁿ) subsets, O(n) to read the bits of each",
+    "space": "O(n)",
+    "reasoning": "There are 2ⁿ numbers to count through. Adding 1 changes about 2 bits on average, so the total number of item changes is 2ⁿ⁺¹ − n − 2 (2,036 for n = 10)."
+  },
+  "guarantee": "Lists every subset exactly once.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "The default when you just need to visit every subset, or when you need to go straight to subset number m.",
+  "worksWell": [
+    { "text": "Easy to start anywhere: subset m comes straight from the bits of m, without listing the earlier ones. For n = 3 the order is { }, {1}, {2}, {1, 2}, {3}, {1, 3}, {2, 3}, {1, 2, 3}, the same order js-combinatorics' PowerSet uses for 'abc' [@js-combinatorics].", "preset": "n-3" }
+  ],
+  "fallsShort": [
+    { "text": "Some steps change many items at once. For n = 4, going from m = 7 to m = 8 (0111 to 1000 in binary) removes three items and adds one. In total it makes 26 changes for 16 subsets, against 15 in Gray code order.", "preset": "n-4", "compare": ["gray-code"] },
+    { "text": "For n = 10: 2,036 changes, about two per subset, where Gray code order needs 1,023.", "preset": "n-10", "compare": ["gray-code"] }
+  ],
+  "correctness": "The map from a number m to the set of positions of its 1 bits is a one-to-one correspondence between 0 … 2ⁿ − 1 and the subsets of an n-item set [@wiki-power-set|Representing subsets as functions]. Counting through every number therefore visits every subset once.",
+  "history": "The correspondence between subsets and binary numbers is where the notation 2^S for the power set of S comes from [@wiki-power-set].",
+  "learnMore": [
+    { "source": "wiki-power-set", "locator": "Representing subsets as functions" },
+    { "source": "skiena-repo-subsets" }
+  ]
+}

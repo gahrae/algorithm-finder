@@ -1,0 +1,34 @@
+{
+  "id": "subset-dp",
+  "problem": "shortest-common-superstring",
+  "name": "Dynamic programming over subsets (exact)",
+  "primarySource": "wiki-held-karp",
+  "draftedBy": "ai",
+  "summary": "For every set of strings and every possible last string, record the largest total overlap of an order of exactly that set ending with it. Build larger sets from smaller ones, the way Held–Karp does for the travelling salesman problem.",
+  "intuition": [
+    "Choosing the order of the strings is like choosing a route that visits every string once, where moving from a to b saves ov(a, b) characters. The best way to order a set ending in j depends only on which strings are in the set and on j, not on their order inside it, so answers for smaller sets can be reused.",
+    "This is the Held–Karp idea: about 2ⁿ subsets instead of n! orders [@wiki-held-karp]."
+  ],
+  "complexity": {
+    "time": "O(2ⁿ n²) after O(n² m²) for the overlaps",
+    "space": "O(2ⁿ n)",
+    "reasoning": "There are 2ⁿ · n table entries and each looks at up to n predecessors, the same counts as Held–Karp [@wiki-held-karp|Algorithmic complexity]. This page refuses more than 14 strings."
+  },
+  "guarantee": "Exact: always finds a shortest superstring.",
+  "exact": true,
+  "ease": "Moderate (bitmask bookkeeping)",
+  "chooseWhen": "Up to about 15 to 20 strings when you need the true optimum.",
+  "worksWell": [
+    { "text": "Ten words: 5,120 table entries, where trying every order would mean 3,628,800.", "preset": "words", "compare": ["permutations"] },
+    { "text": "Finds the length-12 answer to the greedy trap.", "preset": "greedy-bad", "compare": ["greedy-merge"] }
+  ],
+  "fallsShort": [
+    { "text": "On a tiny input it is no better than trying every order: for abc, cde, fab it fills 12 table entries to compare 6 orders.", "preset": "wikipedia", "compare": ["permutations"] }
+  ],
+  "correctness": "An optimal order of a set S that ends with j consists of an optimal order of S without j, ending with some i, followed by j. The recurrence tries every such i, so by induction on the size of S every entry is the largest possible total overlap. Superstring length is the total length of the strings minus the total overlap, so the largest overlap gives the shortest superstring.",
+  "history": "The subset technique was proposed in 1962, independently by Bellman and by Held and Karp, for the travelling salesman problem [@wiki-held-karp].",
+  "learnMore": [
+    { "source": "wiki-held-karp" },
+    { "source": "erickson-dynprog", "locator": "chapter 3" }
+  ]
+}

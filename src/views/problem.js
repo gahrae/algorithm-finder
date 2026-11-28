@@ -2,16 +2,15 @@
 // so readers learn where things are once.
 import { h } from '../lib/dom.js';
 import { Citations, para, renderInline, sourceLine } from '../lib/markup.js';
-import { problems, loadAlgorithmContent, familyOf, resolveTarget, sources } from '../content/index.js';
-import { loadAlgorithms } from '../algorithms/registry.js';
+import { problems, familyOf, resolveTarget, sources } from '../content/index.js';
+import { loadProblemContent, loadAlgorithmContent } from '../content/problem-content.js';
+import { loadProblemModule } from '../lib/problems.js';
+import { adapterFor } from '../playground/kinds/index.js';
 import { createPlayground } from '../playground/playground.js';
-import { tspAdapter } from '../playground/tsp-adapter.js';
-import { graphAdapter } from '../playground/graph-adapter.js';
-import { loadSources, loadSource } from '../lib/review.js';
+import { loadStatuses } from '../lib/review.js';
+import { loadSources, loadSource } from '../lib/source-text.js';
 import { withLicence, helperFiles } from '../lib/licence.js';
 import { reviewBadge, referenceList, section } from './components.js';
-
-const adapters = { points: tspAdapter, graph: graphAdapter };
 
 // Authoring links show on the local dev server only. The /author/ page itself
 // works anywhere, but saving into the project needs the dev server.
@@ -30,11 +29,12 @@ const LINK_TYPES = {
 
 /** Loads the problem's algorithms, write-ups and code, then builds the page. */
 export async function problemView(problemId, focusAlgo) {
-  const problem = problems[problemId];
-  if (!problem) return null;
-  const [modules, content] = await Promise.all([loadAlgorithms(problemId), loadAlgorithmContent(problemId)]);
-  if (!modules) return null;
-  const code = await loadSources(modules.map((m) => `src/algorithms/${problemId}/${m.meta.id}.js`));
+  if (!problems[problemId]) return null;
+  const [pm, problem, content] = await Promise.all([loadProblemModule(problemId), loadProblemContent(problemId), loadAlgorithmContent(problemId), loadStatuses()]);
+  if (!pm || !problem) return null;
+  const modules = pm.algorithms;
+  const adapter = await adapterFor(pm);
+  const code = await loadSources(modules.map((m) => `src/problems/${problemId}/${m.meta.id}.js`));
   const cites = new Citations();
   const family = familyOf(problem);
   const nameOf = (id) => content[id]?.name ?? id;
@@ -42,8 +42,8 @@ export async function problemView(problemId, focusAlgo) {
   const playground = createPlayground({
     problem,
     algorithms: modules,
-    adapter: adapters[problem.inputKind],
-    initialAlgo: focusAlgo ? [focusAlgo, ...adapters[problem.inputKind].defaultAlgorithms.filter((a) => a !== focusAlgo)].slice(0, 2).join(',') : undefined,
+    adapter,
+    initialAlgo: focusAlgo ? [focusAlgo, ...adapter.defaultAlgorithms.filter((a) => a !== focusAlgo)].slice(0, 2).join(',') : undefined,
   });
 
   const toPlayground = () => document.getElementById('playground')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -165,7 +165,7 @@ export async function problemView(problemId, focusAlgo) {
     h(
       'ul.related',
       problem.related.map((r) => {
-        const t = resolveTarget(r.target);
+        const t = resolveTarget(r.target, { problem: problemId, content });
         const link = t.href ? h('a', { href: t.href, target: t.external ? '_blank' : null, rel: t.external ? 'noopener' : null }, t.name) : h('span', t.name);
         return h(
           'li',
@@ -319,7 +319,7 @@ function guidedSelection(problem, cites, nameOf, onUse) {
     out.replaceChildren(
       h(
         'div.rec-card',
-        h('p.rec-title', rule.use ? ['Use ', h('strong', nameOf(rule.use))] : h('strong', 'Use a dedicated solver')),
+        h('p.rec-title', rule.use ? ['Use ', h('strong', nameOf(rule.use))] : h('strong', rule.heading ?? 'Look beyond this page')),
         h('p', { html: renderInline(rule.reason, cites) }),
         rule.use ? h('button.btn.btn-primary', { type: 'button', onclick: () => onUse(rule.use) }, `Run ${nameOf(rule.use)} in the playground`) : null,
       ),
@@ -344,7 +344,7 @@ function showMeTitle(c, content) {
 function algorithmSection(problemId, module, a, cites, playground, toPlayground, content, open, sourceFiles) {
   if (!a) return null;
   const id = a.id;
-  const codePath = `src/algorithms/${problemId}/${id}.js`;
+  const codePath = `src/problems/${problemId}/${id}.js`;
   const code = sourceFiles[codePath] ?? '';
   const claim = (c) => h('li', h('span', { html: renderInline(c.text, cites) }), c.preset ? h('button.preset-link', { type: 'button', 'data-preset': c.preset, 'data-compare': c.compare?.join(','), title: showMeTitle(c, content) }, 'Show me') : null);
   cites.cite(a.primarySource);

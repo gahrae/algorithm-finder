@@ -1,0 +1,36 @@
+{
+  "id": "spectral",
+  "problem": "graph-partition",
+  "name": "Spectral bisection (Fiedler vector)",
+  "primarySource": "wiki-graph-partition",
+  "draftedBy": "ai",
+  "summary": "Compute the eigenvector of the graph Laplacian for its second-smallest eigenvalue (the Fiedler vector). It gives each vertex a number, and joined vertices tend to get similar numbers. Put the vertices with the smaller half of the numbers on one side.",
+  "intuition": [
+    "The Laplacian is the degree matrix minus the adjacency matrix. The Fiedler vector of a graph splits it into two communities by the sign of each vertex's entry [@wiki-graph-partition|Fiedler eigenvalue and eigenvector] [@wiki-algebraic-connectivity|Fiedler vector].",
+    "Splitting by sign need not give equal halves, so this page splits at the median value instead: the lower half of the vertices on one side, the upper half on the other.",
+    "It is a global method: it looks at the whole graph at once and does not depend on a starting split, unlike Kernighan–Lin [@wiki-graph-partition|Graph partition methods]."
+  ],
+  "complexity": {
+    "time": "O(t · (n + m)) for t iterations of the power method",
+    "space": "O(n + m)",
+    "reasoning": "Each iteration multiplies by cI − L, which touches every edge twice, and removes the all-ones direction. The number of iterations grows when the second and third eigenvalues are close; on network B it needs 3,941. Production codes use faster eigensolvers such as LOBPCG [@wiki-graph-partition|Software tools]."
+  },
+  "guarantee": "None for minimum bisection. The second eigenvalue gives a lower bound for a related measure, the ratio cut [@wiki-graph-partition|Fiedler eigenvalue and eigenvector].",
+  "exact": false,
+  "ease": "Moderate (needs an eigenvector)",
+  "chooseWhen": "You want a split that reflects the overall shape of the graph, or a good starting split for a local method like Kernighan–Lin.",
+  "worksWell": [
+    { "text": "It sees the global shape: on the 40-vertex network it finds a split that cuts only 3 edges, against 7 for Kernighan–Lin.", "preset": "network-40", "compare": ["kernighan-lin"] },
+    { "text": "On network A it finds the best split, 6 cut edges, where Kernighan–Lin is stuck at 10.", "preset": "kl-stuck", "compare": ["kernighan-lin", "brute-force"] },
+    { "text": "Long thin graphs: on the ladder it cuts the two rails in the middle, the best possible.", "preset": "ladder", "compare": ["brute-force"] }
+  ],
+  "fallsShort": [
+    { "text": "Splitting at the median of one vector is a rough rule: on network B it cuts 8 edges where 4 is possible. Here the second and third eigenvalues are close (about 0.288 and 0.347), and the exact Fiedler vector gives the same split.", "preset": "spectral-miss", "compare": ["brute-force", "kernighan-lin"] }
+  ],
+  "correctness": "The split always has ⌊n/2⌋ vertices on one side and the rest on the other, so it is balanced. How good it is depends on how well one eigenvector captures the graph's structure; there is no guarantee for the bisection cut itself.",
+  "history": "The vector is named after Miroslav Fiedler, whose 1973 work on algebraic connectivity started this line of research [@wiki-algebraic-connectivity|Fiedler vector]. Spectral methods are also the basis of spectral clustering [@wiki-graph-partition|Methods shared by both].",
+  "learnMore": [
+    { "source": "wiki-graph-partition", "locator": "Spectral partitioning and spectral bisection" },
+    { "source": "wiki-algebraic-connectivity", "locator": "Fiedler vector" }
+  ]
+}

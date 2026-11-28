@@ -1,0 +1,34 @@
+{
+  "id": "level-slots",
+  "problem": "tree-drawing",
+  "name": "Next free slot on each level",
+  "primarySource": "mill-trees",
+  "draftedBy": "ai",
+  "summary": "Keep a counter for each level. Walk the tree parent-first, left to right, and give each vertex the next free column on its level.",
+  "intuition": [
+    "Wetherell and Shannon showed how to get the minimum-width drawing that keeps levels on lines and avoids crossings: keep the next available slot on each row, traverse the tree and give each node that slot [@mill-trees].",
+    "Nothing ties a parent to its children's columns, so the result is narrow but often ugly: parents drift to the left of their children [@mill-trees]."
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)",
+    "reasoning": "One traversal, constant work per vertex."
+  },
+  "guarantee": "No crossings, levels on lines, minimum width for those rules [@mill-trees]. Parents are not centred.",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "Width matters more than looks, or as a first draft.",
+  "worksWell": [
+    { "text": "Company chart: 5 columns wide, one fewer than the tidy drawing.", "preset": "org-chart", "compare": ["tidy"] },
+    { "text": "Lopsided tree: 2 columns, against 3 for the tidy drawing.", "preset": "lopsided", "compare": ["tidy"] }
+  ],
+  "fallsShort": [
+    { "text": "Company chart: 6 managers sit off to one side of their teams; the tidy drawing centres all of them.", "preset": "org-chart", "compare": ["tidy"] },
+    { "text": "Even a perfectly balanced binary tree comes out skewed: 7 of its 7 parents are off-centre.", "preset": "binary", "compare": ["tidy"] }
+  ],
+  "correctness": "Vertices on one level are placed left to right in the order a parent-first traversal meets them, which is the left-to-right order of their parents. So two edges between the same pair of levels never swap ends, and no edges cross.",
+  "history": "Charles Wetherell and Alfred Shannon published it in 1979, eight years after Knuth introduced the tree layout problem [@mill-trees].",
+  "learnMore": [
+    { "source": "mill-trees" }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "quickselect-last",
+  "problem": "selection",
+  "name": "Quickselect (last item as pivot)",
+  "primarySource": "erickson-recursion",
+  "draftedBy": "ai",
+  "summary": "Quickselect with the simplest pivot rule: always partition around the last item of the current range.",
+  "intuition": [
+    "Same idea as the random-pivot version: partition, then keep only the side that holds position k − 1 [@erickson-recursion|Linear-Time Selection].",
+    "The pivot rule is fixed, so the input decides how good the pivots are. Sorted input makes every pivot the largest item in its range."
+  ],
+  "complexity": {
+    "time": "O(n²) worst case, O(n) on typical random input",
+    "space": "O(1) extra",
+    "reasoning": "If the pivot is always the smallest or largest item, each round removes only the pivot and T(n) = T(n − 1) + O(n) = O(n²) [@erickson-recursion|Linear-Time Selection]. Wikipedia gives the same example: sorted data with an end item as the pivot [@wiki-quickselect|Time complexity]."
+  },
+  "guarantee": "Exact. Quadratic on sorted or nearly sorted input.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "For teaching why pivot choice matters; in practice use a random pivot.",
+  "worksWell": [
+    { "text": "On random input the last item is as good a pivot as any: 155 comparisons for the smallest of 64 numbers, about half of what sorting costs.", "preset": "smallest-64", "compare": ["sort-then-pick"] }
+  ],
+  "fallsShort": [
+    { "text": "Sorted input, smallest item: 496 comparisons for 32 numbers, which is n(n − 1)/2. Each partition removes only the pivot, the case Erickson shows is O(n²) [@erickson-recursion|Linear-Time Selection].", "preset": "sorted-smallest", "compare": ["quickselect"] },
+    { "text": "Even the median of a sorted list costs 391 comparisons, against 148 for median of medians.", "preset": "sorted-median", "compare": ["median-of-medians"] }
+  ],
+  "correctness": "The same argument as for any quickselect: the pivot ends at its final sorted position and the answer is on the side that holds position k − 1. The pivot rule affects only speed, never correctness [@erickson-recursion|Linear-Time Selection].",
+  "history": "This is Hoare's quickselect with the simple partitioning scheme that keeps the pivot at the end, the one Wikipedia calls the Lomuto partition scheme [@wiki-quickselect|Algorithm].",
+  "learnMore": [
+    { "source": "erickson-recursion", "locator": "Quickselect" },
+    { "source": "wiki-quickselect" }
+  ]
+}

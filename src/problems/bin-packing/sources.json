@@ -1,0 +1,22 @@
+{
+  "skiena-repo-bin-packing": {
+    "title": "Bin Packing",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Bin_Packing.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-bin-packing-problem": { "title": "Bin packing problem", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Bin_packing_problem", "free": true, "kind": "encyclopedia" },
+  "wiki-next-fit-bin-packing": { "title": "Next-fit bin packing", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Next-fit_bin_packing", "free": true, "kind": "encyclopedia" },
+  "wiki-first-fit-bin-packing": { "title": "First-fit bin packing", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/First-fit_bin_packing", "free": true, "kind": "encyclopedia" },
+  "wiki-best-fit-bin-packing": { "title": "Best-fit bin packing", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Best-fit_bin_packing", "free": true, "kind": "encyclopedia" },
+  "wiki-first-fit-decreasing-bin-packing": { "title": "First-fit-decreasing bin packing", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/First-fit-decreasing_bin_packing", "free": true, "kind": "encyclopedia" },
+  "prtpy": {
+    "title": "prtpy: number partitioning and bin packing in Python",
+    "authors": "Erel Segal-Halevi and contributors",
+    "url": "https://github.com/erelsgl/prtpy",
+    "free": true,
+    "kind": "docs"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "horspool",
+  "problem": "string-matching",
+  "name": "Boyer–Moore–Horspool",
+  "primarySource": "wiki-horspool",
+  "summary": "Compare the pattern from its last character backwards. Then jump ahead by an amount decided by the text character under the pattern's last position.",
+  "intuition": [
+    "If the character at the end of the current window doesn't occur in the pattern at all, no match can overlap it, so the pattern can jump its whole length.",
+    "A small table, built once from the pattern, gives the jump for every character. Long patterns and large alphabets give long jumps, so much of the text is never looked at."
+  ],
+  "complexity": {
+    "time": "O(nm) worst, O(n) average",
+    "space": "O(alphabet size)",
+    "reasoning": "On random text the average time is O(n), and long jumps make it sublinear in practice; but when the jumps stay short and most of each window matches, it falls to O(nm) [@wiki-horspool]."
+  },
+  "guarantee": "Exact. No linear worst-case guarantee.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Ordinary text with longer patterns.",
+  "worksWell": [
+    { "text": "A long word in English text: 16 comparisons against 63 for brute force.", "preset": "long-word", "compare": ["naive"] },
+    { "text": "A pattern that isn't there: most windows end in a character the pattern doesn't contain, so it jumps 3 at a time.", "preset": "no-match", "compare": ["naive"] }
+  ],
+  "fallsShort": [
+    { "text": "Its worst case: searching for baaaa in a run of a's matches four characters at every position and can only move one place (180 comparisons, against 36 for brute force) [@wiki-horspool].", "preset": "horspool-worst", "compare": ["naive"] }
+  ],
+  "correctness": "The jump for a character c is the distance from c's last occurrence in the pattern (excluding its final position) to the end. Any shorter jump would place a different pattern character under c, which can't match, so no occurrence is skipped.",
+  "history": "Published by Nigel Horspool in 1980 as a simplified Boyer–Moore algorithm [@wiki-horspool].",
+  "learnMore": [{ "source": "wiki-horspool" }]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "dsatur",
+  "problem": "vertex-coloring",
+  "name": "DSatur (Brélaz)",
+  "primarySource": "wiki-dsatur",
+  "draftedBy": "ai",
+  "summary": "Colour one vertex at a time, always choosing next the uncoloured vertex whose neighbours already use the most different colours. Give it the lowest free colour.",
+  "intuition": [
+    "The number of different colours around a vertex is its degree of saturation. A vertex with high saturation has few choices left, so it is coloured before it runs out [@wiki-dsatur].",
+    "The order is chosen as the colouring grows, not fixed in advance. Ties are broken by the number of uncoloured neighbours [@wiki-dsatur|Pseudocode]."
+  ],
+  "complexity": {
+    "time": "O(V²)",
+    "space": "O(V²)",
+    "reasoning": "Choosing the next vertex takes O(V) by scanning, and this is done V times. With a binary heap of saturation degrees it becomes O((V + E) log V), which is faster on sparse graphs [@wiki-dsatur|Performance]. This page uses the simple scan."
+  },
+  "guarantee": "Always a proper colouring. Exact on bipartite graphs, cycles and wheels [@wiki-dsatur|Performance], but not in general.",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "The best general-purpose quick method here: usually fewer colours than a fixed order, at little extra cost.",
+  "worksWell": [
+    {
+      "text": "The crown graph is bipartite, and DSatur is exact on bipartite graphs [@wiki-dsatur|Performance]: 2 colours, where the input-order greedy uses 4.",
+      "preset": "crown",
+      "compare": [
+        "greedy"
+      ]
+    },
+    {
+      "text": "Wheels are another class where it is always exact [@wiki-dsatur|Performance]: 3 colours.",
+      "preset": "wheel",
+      "compare": [
+        "backtracking"
+      ]
+    },
+    {
+      "text": "On the 45-mast graph it finds 6 colours, which exact search confirms is the minimum.",
+      "preset": "masts-45",
+      "compare": [
+        "backtracking"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It is still a heuristic. This 7-vertex graph needs only 3 colours, and DSatur uses 4. DSatur is known to be optimal on every graph with at most six vertices [@wiki-greedy-coloring|Adaptive orders], so a counterexample cannot be any smaller.",
+      "preset": "dsatur-trap",
+      "compare": [
+        "backtracking"
+      ]
+    }
+  ],
+  "correctness": "Like every greedy colouring, each vertex takes a colour that none of its coloured neighbours has, so the result is proper. The saturation rule only changes the order.",
+  "history": "Put forward by Daniel Brélaz in 1979 [@wiki-dsatur]. In a 2021 comparison by Lewis on random graphs with edge probability 0.5, it gave clearly better colourings than plain greedy, and clearly worse ones than the recursive largest first algorithm [@wiki-dsatur|Performance].",
+  "learnMore": [
+    {
+      "source": "wiki-dsatur"
+    },
+    {
+      "source": "wiki-greedy-coloring",
+      "locator": "Adaptive orders"
+    },
+    {
+      "source": "networkx-greedy-color"
+    }
+  ]
+}

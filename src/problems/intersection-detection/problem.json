@@ -1,0 +1,90 @@
+{
+  "id": "intersection-detection",
+  "name": "Intersection detection",
+  "short": "Segment intersection",
+  "family": "geometry",
+  "catalogueId": "Intersection_Detection",
+  "inputKind": "points",
+  "summary": "Given a set of line segments, find which pairs intersect, or decide whether any pair does.",
+  "statement": {
+    "input": "n line segments in the plane. On this page points 0 and 1 make segment s0, points 2 and 3 make s1, and so on.",
+    "output": "Every pair of segments that intersect (segments that only touch count), or just yes or no with one intersecting pair as proof."
+  },
+  "primarySource": "skiena-repo-intersection-detection",
+  "draftedBy": "ai",
+  "aka": ["segment intersection", "line segment intersection", "crossing detection", "collision detection", "self-intersection check", "Bentley–Ottmann", "Shamos–Hoey"],
+  "phrasings": [
+    "do any of these lines cross",
+    "find all crossing wires in a circuit layout",
+    "check whether a polygon intersects itself",
+    "count edge crossings in a graph drawing",
+    "detect when two moving objects collide",
+    "which roads cross each other on a map"
+  ],
+  "cues": [
+    "The objects are **segments** (or polygon edges), and the question is which of them meet.",
+    "Decide whether you need **every** intersecting pair or only whether **any** exists. The second is much cheaper to answer.",
+    "Touching at an endpoint, overlapping along a line and zero-length segments are where implementations go wrong; decide how they should count.",
+    "If almost every pair crosses, any method that lists them all has to do about n² work."
+  ],
+  "intro": [
+    "Skiena calls intersection detection a fundamental geometric primitive, with uses from keeping a virtual person from walking through a virtual wall to checking a chip layout for crossing metal strips that would short it out [@skiena-repo-intersection-detection].",
+    "Testing every pair costs n(n − 1)/2 exact tests [@cp-intersecting-segments]. Shamos and Hoey showed in 1976 that deciding whether any two segments intersect takes only O(n log n), with a sweep line [@shamos-hoey-1976|Abstract], and Bentley and Ottmann extended the sweep to list all k intersections in O((n + k) log n) [@wiki-bentley-ottmann]. In practice simple filters like sweep and prune are also hard to beat, as the presets show."
+  ],
+  "recommendations": [
+    { "when": "Only need to know if anything crosses", "use": "shamos-hoey", "why": "O(n log n), testing only neighbouring segments [@shamos-hoey-1976|Abstract]." },
+    { "when": "Need every pair, segments short and spread out", "use": "sweep-and-prune", "why": "Only pairs that overlap in x get the exact test [@wiki-sweep-and-prune]." },
+    { "when": "Need every pair, and most pairs cross", "use": "brute-force", "why": "With k close to n², listing them is quadratic anyway, and the simple loop has the least overhead [@isect|Brute force algorithm]." },
+    { "when": "Many segments, few crossings, need them all", "use": null, "why": "Bentley–Ottmann reports all k crossings in O((n + k) log n) [@wiki-bentley-ottmann]. In JavaScript, the isect library implements it alongside brute force and a spatial-index method [@isect]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "need", "text": "What do you need to know?", "options": [
+        { "value": "any", "label": "Whether any two cross" },
+        { "value": "all", "label": "Every crossing pair" }
+      ] },
+      { "id": "density", "text": "How many crossings do you expect?", "options": [
+        { "value": "few", "label": "Few" },
+        { "value": "many", "label": "Most pairs cross" }
+      ] },
+      { "id": "shape", "text": "What are the segments like?", "options": [
+        { "value": "short", "label": "Short compared with the area" },
+        { "value": "long", "label": "Long, spanning much of the area" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "need": "any" }, "use": "shamos-hoey", "reason": "O(n log n) to decide, stopping at the first crossing [@shamos-hoey-1976|Abstract]." },
+      { "if": { "density": "many" }, "use": "brute-force", "reason": "When most pairs cross, the output is about n² pairs anyway [@isect|Brute force algorithm]." },
+      { "if": { "shape": "short" }, "use": "sweep-and-prune", "reason": "Few pairs overlap in x, so few exact tests are needed [@wiki-sweep-and-prune]." },
+      { "if": { "shape": "long" }, "use": null, "reason": "Use Bentley–Ottmann, for example from the isect library: O((n + k) log n) for k crossings, however long the segments [@wiki-bentley-ottmann] [@isect]." },
+      { "if": {}, "use": "sweep-and-prune", "reason": "A simple, good default for listing every crossing [@wiki-sweep-and-prune]." }
+    ]
+  },
+  "related": [
+    { "type": "uses", "target": "Robust_Geometric_Primitives", "note": "The pair test is built from orientation tests, which can give the wrong sign in floating point. Listed as related by Skiena's repository [@skiena-repo-intersection-detection]." },
+    { "type": "related", "target": "Maintaining_Line_Arrangements", "note": "Listed as related by Skiena's repository [@skiena-repo-intersection-detection]." },
+    { "type": "related", "target": "Range_Search", "note": "Spatial indexes that answer box queries also find candidate pairs of segments with overlapping boxes [@isect|\"Bush\" algorithm]." },
+    { "type": "related", "target": "Motion_Planning", "note": "Listed as related by Skiena's repository [@skiena-repo-intersection-detection]." }
+  ],
+  "libraries": [
+    { "name": "isect", "lang": "JavaScript", "source": "isect", "note": "Finds all intersections with Bentley–Ottmann, brute force, or a Flatbush-based method that the author recommends as the default [@isect]." }
+  ],
+  "workedExample": {
+    "title": "Checking a layout for crossing wires",
+    "steps": [
+      "**Situation.** A circuit layout has many straight wires. Two wires that touch would short the chip, so the layout must be checked before it is made [@skiena-repo-intersection-detection].",
+      "**Recognise.** Segments, and the question is whether any two meet: intersection detection, in its yes-or-no form.",
+      "**Long, parallel wires.** [#ladder|Load 20 parallel rungs|sweep-and-prune,shamos-hoey]. Every rung spans the same x-range, so filtering by x does nothing and sweep and prune tests all 190 pairs. The Shamos–Hoey sweep keeps the rungs in vertical order and needs 43 tests to confirm that none touch.",
+      "**A fault.** [#ladder-crossed|Add one diagonal wire|brute-force,shamos-hoey]. The sweep stops at the first crossing it meets, after 32 tests. To list all 9 crossings for the report, use a method that lists them all.",
+      "**Check.** Every method on this page uses exact integer orientation tests. With floating-point coordinates, wires that nearly touch need the care described under robust geometric primitives."
+    ]
+  },
+  "learnMore": [
+    { "source": "shamos-hoey-1976" },
+    { "source": "cp-intersecting-segments" },
+    { "source": "wiki-bentley-ottmann" },
+    { "source": "skiena-adm", "locator": "catalogue entry on intersection detection" },
+    { "source": "deberg-cgaa", "locator": "chapter 2, line segment intersection" },
+    { "source": "clrs", "locator": "section 33.2" }
+  ]
+}

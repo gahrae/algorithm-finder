@@ -1,0 +1,36 @@
+{
+  "id": "gauss-seidel",
+  "problem": "linear-equations",
+  "name": "Gauss–Seidel iteration",
+  "primarySource": "wiki-gauss-seidel",
+  "draftedBy": "ai",
+  "summary": "Start from a guess. Solve equation i for x[i] using the latest values of the other unknowns, for every i, and repeat until nothing changes.",
+  "intuition": [
+    "If the diagonal coefficient dominates its row, equation i mostly decides x[i]. Solving it for x[i] with the other unknowns slightly wrong still gives a better x[i] than before, and the errors shrink with every sweep.",
+    "Each new value is used immediately by the equations after it, so only one vector of unknowns is stored [@wiki-gauss-seidel|Discussion]."
+  ],
+  "complexity": {
+    "time": "O(n²) per sweep",
+    "space": "O(n)",
+    "reasoning": "One sweep visits every coefficient once: n² multiplications and divisions for a dense matrix, or one per non-zero for a sparse one. The number of sweeps depends on the matrix, not on n alone. Here the cap is 200 sweeps and the tolerance is a change of 10⁻¹⁰."
+  },
+  "guarantee": "Converges for strictly diagonally dominant, or symmetric positive-definite, matrices. It may converge otherwise, but there is no guarantee [@wiki-gauss-seidel|Convergence].",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "Large sparse systems with a strong diagonal, where an approximate answer is fine.",
+  "worksWell": [
+    { "text": "The diagonally dominant 4 × 4 example from Wikipedia converges to (1, 2, −1, 1) in 11 sweeps, against 28 for Jacobi [@wiki-gauss-seidel|Examples].", "preset": "diagonally-dominant", "compare": ["jacobi"] },
+    { "text": "An 8 × 8 diagonally dominant system: 14 sweeps. Each sweep is only n² = 64 multiplications, and on a sparse matrix it would be one per non-zero.", "preset": "dominant-8" }
+  ],
+  "fallsShort": [
+    { "text": "The 2 × 2 system with A = [2 3; 5 7] is neither diagonally dominant nor positive definite, and the iterates grow without limit [@wiki-gauss-seidel|Examples]. Elimination solves it in 6 operations.", "preset": "not-dominant", "compare": ["gauss-partial-pivoting"] },
+    { "text": "On a small dense system it is not cheaper: 896 multiplications and divisions over 14 sweeps for 8 equations, against 232 for elimination.", "preset": "dominant-8", "compare": ["gauss-partial-pivoting"] },
+    { "text": "A zero on the diagonal stops it before it starts, since each update divides by A[i][i]. The equations must be reordered first.", "preset": "zero-pivot" }
+  ],
+  "correctness": "If the iterates stop changing, each x[i] satisfies equation i with the other values plugged in, so x solves the system. Whether they stop changing depends on the matrix: for strictly diagonally dominant or symmetric positive-definite matrices they are known to converge from any starting guess [@wiki-gauss-seidel|Convergence].",
+  "history": "Named after Carl Friedrich Gauss and Philipp Ludwig von Seidel. Gauss mentioned it only in a private letter to his student Gerling in 1823; Seidel published it in 1874 [@wiki-gauss-seidel].",
+  "learnMore": [
+    { "source": "wiki-gauss-seidel" },
+    { "source": "wiki-jacobi-method" }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "monotone-chain",
+  "problem": "convex-hull",
+  "name": "Andrew's monotone chain",
+  "primarySource": "cp-convex-hull",
+  "draftedBy": "ai",
+  "summary": "Sort the points left to right. Walk them once to build the bottom half of the hull and once in reverse to build the top half, with the same pop-if-it-turns-wrong stack as Graham scan.",
+  "intuition": [
+    "It is a variant of Graham scan that sorts the points by their coordinates instead of by angle [@wiki-convex-hull-algorithms|Algorithms].",
+    "The leftmost and rightmost points split the hull into a bottom chain and a top chain, and each chain is built separately [@cp-convex-hull|Monotone chain Algorithm]."
+  ],
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)",
+    "reasoning": "The sort dominates. Each chain walk pushes and pops each point at most once, so it is linear, and when the input is already sorted the whole method takes O(n) [@wiki-convex-hull-algorithms|Algorithms]."
+  },
+  "guarantee": "Exact. Popping on a zero turn as well as a clockwise one drops points that lie on a hull edge.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "You need a convex hull in production code. It is short, has no angle comparisons, and handles ties simply.",
+  "worksWell": [
+    {
+      "text": "Sorting by coordinates costs no orientation tests, so on 200 random points it makes 781 tests against 1,661 for Graham scan (plus 1,283 plain number comparisons to sort).",
+      "preset": "random-200",
+      "compare": ["graham-scan"]
+    },
+    {
+      "text": "Ties and collinear points need no special code: the 7 × 5 grid gives its 4 corners.",
+      "preset": "grid"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Like Graham scan it is not output-sensitive: it sorts all 120 points (677 comparisons) and makes 461 tests when only 4 points are corners. Gift wrapping needs 472 tests and no sort.",
+      "preset": "few-corners",
+      "compare": ["gift-wrapping"]
+    }
+  ],
+  "correctness": "Every corner of the hull lies on either the bottom chain or the top chain between the leftmost and rightmost points. Sorted by x, each chain is found by the same argument as Graham scan: a point that makes a non-counterclockwise turn lies on or inside the chain formed by its neighbours, so it cannot be a corner.",
+  "history": "Published by A. M. Andrew in 1979 [@wiki-convex-hull-algorithms|Algorithms]. D3's polygonHull uses it [@d3-polygon].",
+  "learnMore": [
+    { "source": "cp-convex-hull", "locator": "Monotone chain Algorithm" },
+    { "source": "wiki-convex-hull-algorithms", "locator": "Algorithms" }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "matrix-multiplication",
+  "name": "Matrix Multiplication",
+  "short": "Matrix multiplication",
+  "family": "numerical",
+  "catalogueId": "Matrix_Multiplication",
+  "summary": "Multiply two matrices: each entry of the result is a row of the first times a column of the second.",
+  "statement": {
+    "input": "An x × y matrix A and a y × z matrix B.",
+    "output": "The x × z matrix C = A × B, where C[i][j] is the sum over k of A[i][k] × B[k][j]."
+  },
+  "primarySource": "skiena-repo-matrix-multiplication",
+  "draftedBy": "ai",
+  "aka": ["matrix product", "matmul", "GEMM", "multiply matrices", "dot products of rows and columns"],
+  "phrasings": [
+    "multiply two matrices in JavaScript",
+    "combine two transformations into one",
+    "apply a rotation and a scale to many points",
+    "is there a faster way than three nested loops",
+    "Strassen matrix multiplication"
+  ],
+  "cues": [
+    "You need every **row-by-column dot product** of two tables of numbers.",
+    "You are chaining linear transformations (rotate, scale, project) and want one matrix for the whole chain.",
+    "A graph problem is being done with adjacency matrices, such as counting paths or computing transitive closure."
+  ],
+  "intro": [
+    "Skiena points out that matrix multiplication matters beyond linear algebra because many problems are equivalent to it, including transitive closure, solving linear systems and matrix inversion, so a faster multiplication gives faster algorithms for all of them. It also appears directly in graphics and robotics, for scaling, rotation and translation [@skiena-repo-matrix-multiplication].",
+    "The definition gives a triple loop taking Θ(xyz) time [@wiki-matrix-multiplication-algorithm|Iterative algorithm]. Strassen showed in 1969 that this is not optimal: two 2 × 2 block matrices can be multiplied with 7 block products instead of 8, which, applied recursively, gives about O(n^2.807) [@wiki-strassen|Asymptotic complexity]. The faster methods are hard to program and need very large matrices before they beat the simple loop [@skiena-repo-matrix-multiplication]."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "math.js multiply computes the matrix product of two arrays or matrices [@mathjs-multiply]. For heavy numerical work, a tuned BLAS library is the usual choice." },
+    { "when": "Small and medium matrices", "use": "naive", "why": "Fewest total operations at every size on this page, no padding, any shape [@wiki-matrix-multiplication-algorithm|Iterative algorithm]." },
+    { "when": "Very large square matrices", "use": "strassen-hybrid", "why": "Practical Strassen implementations switch to the ordinary method for small blocks; estimates put the crossover at widths from 32 to 128 [@wiki-strassen|Algorithm]." },
+    { "when": "Studying the idea", "use": "strassen", "why": "Recursing all the way down shows the 7-for-8 trade most clearly: 343 multiplications for 8 × 8 instead of 512." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "size", "text": "How big are the matrices?", "options": [
+        { "value": "small", "label": "Up to a few hundred rows" },
+        { "value": "huge", "label": "Thousands of rows, square" }
+      ] },
+      { "id": "exactness", "text": "Do you need the most accurate floating-point result?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "Small extra rounding is fine" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "exactness": "yes" }, "use": "naive", "reason": "Strassen's saving comes with somewhat reduced numerical stability [@wiki-strassen|Asymptotic complexity]." },
+      { "if": { "size": "huge" }, "use": "strassen-hybrid", "reason": "On large matrices, Strassen's split pays off if small blocks are handed to the ordinary method [@wiki-strassen|Implementation considerations]." },
+      { "if": {}, "use": "naive", "reason": "The faster methods need very large matrices to beat the simple loop [@skiena-repo-matrix-multiplication]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Solving_Linear_Equations", "note": "Solving linear systems and inverting matrices are equivalent in difficulty to multiplication [@skiena-repo-matrix-multiplication]." },
+    { "type": "related", "target": "Determinants_and_Permanents", "note": "Another problem whose fastest methods are tied to fast matrix multiplication." },
+    { "type": "related", "target": "Discrete_Fourier_Transform", "note": "The DFT is multiplication by one fixed matrix; the FFT multiplies by it in O(n log n) instead of O(n²)." }
+  ],
+  "libraries": [
+    { "name": "math.js multiply", "lang": "JavaScript", "source": "mathjs-multiply", "note": "Multiplies numbers, arrays and matrices; for two matrices it returns the matrix product [@mathjs-multiply]." }
+  ],
+  "workedExample": {
+    "title": "Fewer multiplications is not the same as faster",
+    "steps": [
+      "**Situation.** Two 8 × 8 matrices. The triple loop needs 8³ = 512 multiplications.",
+      "**Run.** [#eight|Load the 8 × 8 pair|naive,strassen]. Strassen needs only 7³ = 343 multiplications, a third fewer.",
+      "**But.** Each level of Strassen's recursion also adds and subtracts blocks: 18 block additions per split. In total it does 1,674 additions against the loop's 448, so 2,017 operations against 960. Adding blocks is cheap compared with multiplying them only when the blocks are big [@wiki-strassen|Asymptotic complexity].",
+      "**Fix.** Stop recursing at small blocks. [#sixteen|Compare on 16 × 16|naive,strassen-hybrid]: with a 4 × 4 cutoff, Strassen needs 8,656 operations against 7,936 for the loop. By this count the hybrid only pulls ahead at 64 × 64, which fits Wikipedia's estimate of a crossover between 32 and 128 for tuned code [@wiki-strassen|Algorithm].",
+      "**And padding.** [#five|Try a 5 × 5 pair|naive,strassen]: Strassen pads to 8 × 8 and does 343 multiplications where the loop needs 125. Padding can easily wipe out the savings [@wiki-strassen|Implementation considerations]."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-matrix-multiplication-algorithm" },
+    { "source": "wiki-strassen" },
+    { "source": "skiena-adm", "locator": "catalogue entry on matrix multiplication" },
+    { "source": "clrs", "locator": "section on Strassen's algorithm" }
+  ]
+}

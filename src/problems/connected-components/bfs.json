@@ -1,0 +1,35 @@
+{
+  "id": "bfs",
+  "problem": "connected-components",
+  "name": "Breadth-first search",
+  "primarySource": "erickson-graphs",
+  "draftedBy": "ai",
+  "summary": "The same sweep as depth-first search, but the waiting vertices are kept in a queue, so each search spreads out in rings from where it started.",
+  "intuition": [
+    "Swap the stack for a queue and the same loop becomes breadth-first search [@erickson-graphs|Important Variants]. For components the order makes no difference: any search from s marks exactly the vertices s can reach [@erickson-graphs|Whatever-First Search].",
+    "Erickson points out that the very first breadth-first search, by Konrad Zuse, was written to count and label the components of a graph [@erickson-graphs|Disconnected Graphs]."
+  ],
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V + E)",
+    "reasoning": "Adding to and taking from a queue cost O(1) each, so the sweep is O(V + E), the same as with a stack [@erickson-graphs|Important Variants]."
+  },
+  "guarantee": "Exact. On a directed graph it ignores direction and finds weak components.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Any time depth-first search would do, and also when you want each component's vertices in order of distance from where its search started.",
+  "worksWell": [
+    { "text": "Labels the 4 blobs in a small black-and-white picture, with each black pixel joined to its black neighbours. Flood fill in paint programs is the same idea [@erickson-graphs|Graph Reductions: Flood Fill].", "preset": "image" },
+    { "text": "Same groups and the same 24 edge looks as depth-first search: for components, the search order does not matter.", "preset": "clusters", "compare": ["dfs"] }
+  ],
+  "fallsShort": [
+    { "text": "Like depth-first search, it ignores direction: 1 component on the one-way streets, where Tarjan's algorithm finds 4 strong ones.", "preset": "one-way", "compare": ["tarjan"] }
+  ],
+  "correctness": "The argument is the same as for depth-first search: a search from s marks exactly the vertices reachable from s, whatever kind of bag holds the waiting vertices [@erickson-graphs|Whatever-First Search]. Each new search starts at an unmarked vertex, so it finds a new component.",
+  "history": "Konrad Zuse invented breadth-first search and its use for finding connected components in 1945, in his rejected Ph.D. thesis on the Plankalkül language; it was not published until 1972 [@wiki-bfs].",
+  "learnMore": [
+    { "source": "erickson-graphs", "locator": "Important Variants; Graph Reductions: Flood Fill" },
+    { "source": "algs4-graph" },
+    { "source": "wiki-bfs" }
+  ]
+}

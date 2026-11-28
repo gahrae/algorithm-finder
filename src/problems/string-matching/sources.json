@@ -1,0 +1,25 @@
+{
+  "erickson-strings": {
+    "title": "Lecture 7: String Matching",
+    "authors": "Jeff Erickson",
+    "year": 2017,
+    "in": "Algorithms lecture notes, University of Illinois",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/notes/07-strings.pdf",
+    "free": true,
+    "kind": "lecture-notes"
+  },
+  "skiena-repo-string-matching": {
+    "title": "String Matching",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/String_Matching.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-kmp": { "title": "Knuth–Morris–Pratt algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Knuth%E2%80%93Morris%E2%80%93Pratt_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-horspool": { "title": "Boyer–Moore–Horspool algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Boyer%E2%80%93Moore%E2%80%93Horspool_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-rabin-karp": { "title": "Rabin–Karp algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Rabin%E2%80%93Karp_algorithm", "free": true, "kind": "encyclopedia" },
+  "cp-prefix-function": { "title": "Prefix function. Knuth–Morris–Pratt algorithm", "authors": "cp-algorithms", "url": "https://cp-algorithms.com/string/prefix-function.html", "free": true, "kind": "web" },
+  "cp-rabin-karp": { "title": "Rabin-Karp Algorithm for string matching", "authors": "cp-algorithms", "url": "https://cp-algorithms.com/string/rabin-karp.html", "free": true, "kind": "web" },
+  "mdn-indexof": { "title": "String.prototype.indexOf()", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/indexOf", "free": true, "kind": "docs" }
+}

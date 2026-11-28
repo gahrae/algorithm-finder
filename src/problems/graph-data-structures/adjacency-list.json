@@ -1,0 +1,32 @@
+{
+  "id": "adjacency-list",
+  "problem": "graph-data-structures",
+  "name": "Adjacency list",
+  "primarySource": "erickson-graphs",
+  "draftedBy": "ai",
+  "summary": "An array with one list per vertex, holding that vertex's neighbours. An undirected edge appears in both its ends' lists.",
+  "intuition": [
+    "Listing the neighbours of v is just reading v's list, in time proportional to its degree, which is what searches and most other graph algorithms need [@wiki-adjacency-list|Trade-offs].",
+    "Space is one entry per vertex and per edge end, so a sparse graph costs little. To test for one edge you have to scan a list; scanning the shorter of the two ends' lists is enough for an undirected graph [@erickson-graphs|Data Structures]."
+  ],
+  "complexity": {
+    "time": "Listing neighbours O(1 + deg v); edge test O(1 + min(deg u, deg v)); a full traversal O(n + m)",
+    "space": "O(n + m)",
+    "reasoning": "Each edge is stored twice in an undirected graph and once in a directed one, for O(V + E) space [@erickson-graphs|Data Structures]. A breadth-first search reads each list once, so it takes time proportional to V + E [@algs4-graph|Breadth-first search]."
+  },
+  "guarantee": "Exact. Fast traversal and small space; edge tests cost a scan.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "The default for almost every graph, and especially sparse ones such as road maps, grids and social networks.",
+  "worksWell": [
+    { "text": "A sparse grid: 128 cells and 98 reads for the whole search, against 900 and 900 for the matrix.", "preset": "grid", "compare": ["adjacency-matrix"] },
+    { "text": "Reading 6 vertices' lists costs only their 12 entries, while the matrix reads a full row of 12 cells for each (72).", "preset": "two-parts", "compare": ["adjacency-matrix"] }
+  ],
+  "fallsShort": [
+    { "text": "Is A joined to O? A follows 14 accounts, so the test scans 14 entries, where the matrix reads one cell.", "preset": "follows", "compare": ["adjacency-matrix"] },
+    { "text": "On a dense graph it saves no space: 64 cells, the same as the matrix.", "preset": "complete", "compare": ["adjacency-matrix"] }
+  ],
+  "correctness": "Every edge uv puts v in u's list (and u in v's if undirected), and nothing else is added, so each list holds exactly that vertex's neighbours.",
+  "history": "Erickson calls it by far the most common data structure for storing graphs [@erickson-graphs|Data Structures], and Sedgewick and Wayne use it for their graph type [@algs4-graph|Graph representation].",
+  "learnMore": [{ "source": "erickson-graphs", "locator": "Data Structures" }, { "source": "wiki-adjacency-list" }, { "source": "algs4-graph" }]
+}

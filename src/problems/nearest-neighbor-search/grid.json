@@ -1,0 +1,44 @@
+{
+  "id": "grid",
+  "problem": "nearest-neighbor-search",
+  "name": "Uniform grid buckets",
+  "primarySource": "algs4-geometric-search",
+  "draftedBy": "ai",
+  "summary": "Cut the area into equal square cells and drop each point into its cell. To answer a query, look in the query's cell, then the ring of cells around it, and so on, until no unvisited cell could hold anything closer.",
+  "intuition": [
+    "If the points are spread evenly, each cell holds only a few, so the search touches a handful of cells near the query.",
+    "Sedgewick and Wayne's summary of gridding: good for uniform data, can be bad for skewed data [@algs4-geometric-search|2-D orthogonal range searching]."
+  ],
+  "complexity": {
+    "time": "O(1) expected per query for evenly spread points; O(n) worst case",
+    "space": "O(n)",
+    "reasoning": "Building is one bucket insert per point. With about two points per cell, an even spread means the first ring or two of cells usually contain the answer. If most points crowd into a few cells, those cells must be scanned in full."
+  },
+  "guarantee": "Exact: it only stops when every cell it has not looked at is farther away than the best point found.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Points spread fairly evenly over a known area, and you want something simple and fast to build.",
+  "worksWell": [
+    {
+      "text": "Evenly spread points: 20 distance computations for 200 points, against 200 for the linear scan. Building the grid took 200 bucket inserts.",
+      "preset": "uniform-200",
+      "compare": ["brute-force"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Skewed data: 180 of the 200 points sit in a tight cluster, so a few cells hold almost everything and it measures 182 points. The 2-d tree adapts its cells to the data and measures 15 [@algs4-geometric-search|2-D orthogonal range searching].",
+      "preset": "clustered",
+      "compare": ["kd-tree"]
+    },
+    {
+      "text": "Query at the centre of a circle of points: the nearest point is far away, so the rings grow until they reach the circle and every point is measured (100 of 100).",
+      "preset": "circle"
+    }
+  ],
+  "correctness": "Every point lies in exactly one cell. The search stops only when the nearest unvisited cell is at least as far from the query as the best point found, so no unvisited point can be closer.",
+  "history": "Sedgewick and Wayne's draft section on geometric search covers gridding next to 2-d trees, as a simple way to search points in the plane [@algs4-geometric-search|2-D orthogonal range searching].",
+  "learnMore": [
+    { "source": "algs4-geometric-search" }
+  ]
+}

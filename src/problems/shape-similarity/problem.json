@@ -1,0 +1,92 @@
+{
+  "id": "shape-similarity",
+  "name": "Shape Similarity",
+  "short": "Shape similarity",
+  "family": "geometry",
+  "catalogueId": "Shape_Similarity",
+  "inputKind": "points",
+  "summary": "Measure how alike two shapes or curves are, as a single distance.",
+  "statement": {
+    "input": "Two shapes, here two polygonal curves A and B given by their vertices in order.",
+    "output": "A number that is small when the shapes are alike, plus the points or matching that explain it."
+  },
+  "primarySource": "skiena-repo-shape-similarity",
+  "draftedBy": "ai",
+  "aka": ["shape matching", "curve similarity", "Hausdorff distance", "Fréchet distance", "dynamic time warping", "DTW", "trajectory similarity", "template matching"],
+  "phrasings": [
+    "how similar are these two shapes",
+    "compare two GPS tracks",
+    "match a drawn gesture against templates",
+    "check whether a simplified outline still looks like the original",
+    "distance between two polylines",
+    "compare handwriting or signatures",
+    "find which known shape a scanned outline looks most like"
+  ],
+  "cues": [
+    "You have **two** shapes and want a number saying how alike they are, not a yes or no.",
+    "Decide first whether order matters. For outlines or point clouds it often doesn't (Hausdorff). For paths and trajectories it does (Fréchet, time warping).",
+    "If the same path can be traced at different speeds, look at time warping.",
+    "If the shapes can be moved, rotated or scaled, you also need to search over those changes. The measures here compare shapes where they lie."
+  ],
+  "intro": [
+    "Skiena notes that shape similarity underlies much of pattern recognition, for example matching scanned letters against a library of known letter shapes. He warns that the problem is inherently ill-defined, because what \"similar\" means depends on the application, so no single method suits every case [@skiena-repo-shape-similarity].",
+    "This page compares three common answers. The Hausdorff distance asks how far the worst point of one shape is from the other shape [@wiki-hausdorff-distance]. The Fréchet distance also respects the order along each curve, like a person and a dog walking forward on a leash [@wiki-frechet-distance|Intuitive definition]. Dynamic time warping adds up the matched distances and lets one curve go faster than the other [@wiki-dynamic-time-warping]."
+  ],
+  "recommendations": [
+    { "when": "Outlines or point sets where order doesn't matter, small inputs", "use": "hausdorff-brute", "why": "The definition, computed directly in O(nm) [@mcgill-hausdorff|2. What is Hausdorff distance?]." },
+    { "when": "Large point sets, exact Hausdorff distance", "use": "hausdorff-early-break", "why": "Same answer, but scans stop early once a point cannot change the result; average running time close to linear [@scipy-directed-hausdorff|Notes]." },
+    { "when": "Paths and trajectories where direction matters", "use": "discrete-frechet", "why": "Respects the order along both curves, with a simple O(pq) dynamic programme [@eiter-mannila-1994|Theorem 7]." },
+    { "when": "The same path traced at different speeds", "use": "dtw", "why": "Built for sequences that vary in speed, as in speech and signature recognition [@wiki-dynamic-time-warping]." },
+    { "when": "Production geometry in JavaScript or Python", "use": null, "why": "JSTS has DiscreteHausdorffDistance [@jsts]. In Python, Shapely has hausdorff_distance and frechet_distance, both with a densify option [@shapely-hausdorff] [@shapely-frechet]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "order", "text": "Does the order of the points matter?", "help": "For a GPS track or a pen stroke it does. For an outline or a cloud of points it usually doesn't.", "options": [
+        { "value": "yes", "label": "Yes, they are paths" },
+        { "value": "no", "label": "No, just shapes or point sets" }
+      ] },
+      { "id": "speed", "text": "Could the same path be traced at different speeds or sampling rates?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No, or not sure" }
+      ] },
+      { "id": "size", "text": "How many points per shape?", "options": [
+        { "value": "small", "label": "Up to a few hundred" },
+        { "value": "large", "label": "Thousands or more" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "order": "yes", "speed": "yes" }, "use": "dtw", "reason": "Time warping lets one point match several, so speed changes are absorbed [@wiki-dynamic-time-warping]." },
+      { "if": { "order": "yes" }, "use": "discrete-frechet", "reason": "The Fréchet distance takes the order of the points into account, which the Hausdorff distance does not [@eiter-mannila-1994|1]." },
+      { "if": { "order": "no", "size": "large" }, "use": "hausdorff-early-break", "reason": "Exact, and on average much less work than all pairs [@scipy-directed-hausdorff|Notes]." },
+      { "if": {}, "use": "hausdorff-brute", "reason": "The plain definition: the largest distance from a point of one shape to the nearest point of the other [@wiki-hausdorff-distance|Definition]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Medial-Axis_Transform", "note": "Listed as related by Skiena's repository [@skiena-repo-shape-similarity]." },
+    { "type": "related", "target": "Graph_Isomorphism", "note": "Listed as related by Skiena's repository [@skiena-repo-shape-similarity]." },
+    { "type": "related", "target": "Simplifying_Polygons", "note": "In computer graphics the Hausdorff distance measures the difference between two versions of the same object, for example when building simpler levels of detail [@wiki-hausdorff-distance|Applications]." },
+    { "type": "related", "target": "string-matching", "note": "Time warping is conceptually close to the Needleman–Wunsch sequence alignment algorithm [@wiki-dynamic-time-warping]." }
+  ],
+  "libraries": [
+    { "name": "JSTS", "lang": "JavaScript", "source": "jsts", "note": "A JavaScript port of JTS. Its DiscreteHausdorffDistance class measures from the vertices of each geometry, with an optional densify fraction [@jsts]." },
+    { "name": "SciPy directed_hausdorff", "lang": "Python", "source": "scipy-directed-hausdorff", "note": "Directed Hausdorff distance between point arrays, using the early-break method. Take the larger of both directions for the symmetric distance [@scipy-directed-hausdorff]." },
+    { "name": "Shapely frechet_distance", "lang": "Python", "source": "shapely-frechet", "note": "Discrete Fréchet distance between geometries, with a densify option to split long edges [@shapely-frechet]." }
+  ],
+  "workedExample": {
+    "title": "Did the runner follow the route?",
+    "steps": [
+      "**Situation.** A race route is a polyline, and a runner's GPS track is another. You want one number saying how closely the track followed the route.",
+      "**First try.** [#reversed|Load a track that follows the route backwards|hausdorff-brute,discrete-frechet]. The Hausdorff distance is 20: every point of the track is near the route. But the runner went the wrong way.",
+      "**Why.** Hausdorff treats each curve as a set of points and ignores order. The Fréchet distance makes both walkers move forward, so it reports 480.4, about the distance from one end of the route to the other [@wiki-frechet-distance|Intuitive definition].",
+      "**Sampling.** GPS points are not evenly spaced. [#uneven-sampling|Load a track sampled unevenly|discrete-frechet,dtw]. Time warping matches several track points to one route point; its mean link (34) stays close to the 30-unit gap [@wiki-dynamic-time-warping].",
+      "**Check the vertices.** All these methods only look at vertices. [#sparse|Load two parallel lines with staggered vertices|hausdorff-brute,discrete-frechet]: both report 107.7 although the lines are 40 apart. Add points along long edges first, as Shapely's densify option does [@shapely-frechet]. Eiter and Mannila bound the error by the longest edge [@eiter-mannila-1994|Theorem 4]."
+    ]
+  },
+  "learnMore": [
+    { "source": "eiter-mannila-1994" },
+    { "source": "mcgill-hausdorff" },
+    { "source": "wiki-frechet-distance" },
+    { "source": "wiki-hausdorff-distance" },
+    { "source": "skiena-adm", "locator": "catalogue entry on shape similarity" }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "brute-force",
+  "problem": "kd-trees",
+  "name": "Brute force (check every point)",
+  "primarySource": "wiki-kd-tree",
+  "draftedBy": "ai",
+  "summary": "Measure the distance from the query to every data point and keep the smallest.",
+  "intuition": [
+    "No structure at all: one pass over the points answers the query. It is the baseline a kd-tree has to beat, and the method the tree falls back to when it can't rule anything out.",
+    "Because nothing is built in advance, it is the right choice when the points change all the time or there is only one query."
+  ],
+  "complexity": {
+    "time": "O(n) per query, nothing to build",
+    "space": "O(1) extra",
+    "reasoning": "Every one of the n data points is measured once. A balanced kd-tree instead finds the nearest neighbour of random points in O(log n) time on average, after an O(n log n) or O(n log² n) build [@wiki-kd-tree|Complexity]."
+  },
+  "guarantee": "Exact. Always n distances per query.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "A few queries, a few hundred points or fewer, or points that move between queries.",
+  "worksWell": [
+    { "text": "A single query on 80 points: 80 distances and nothing else, while the median kd-tree makes 1,226 comparisons building itself before its query starts.", "preset": "random-80", "compare": ["kd-tree"] },
+    { "text": "A query at the centre of a ring of points: 30 distances, exactly as many as the kd-tree, which can't rule out any part of the ring.", "preset": "circle", "compare": ["kd-tree"] }
+  ],
+  "fallsShort": [
+    { "text": "Every query costs all 80 distances, where the kd-tree measures 17. With many queries on the same points, the tree's one-off build pays for itself.", "preset": "random-80", "compare": ["kd-tree"] }
+  ],
+  "correctness": "Every data point is compared with the best so far, so the point kept at the end is the nearest.",
+  "history": "The obvious method. Wikipedia notes that kd-trees in high dimensions end up evaluating most points, no better than this exhaustive search [@wiki-kd-tree|Degradation in performance with high-dimensional data].",
+  "learnMore": [{ "source": "wiki-kd-tree", "locator": "Nearest neighbor search" }]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "count-dp",
+  "problem": "partitions",
+  "name": "Count by largest part (dynamic programming)",
+  "primarySource": "wiki-partition-function",
+  "draftedBy": "ai",
+  "summary": "Count partitions without listing them. Allow part sizes one at a time; when size k becomes allowed, each count P[m] gains the partitions that use at least one k, and those are counted by P[m − k].",
+  "intuition": [
+    "Let p_k(m) be the number of partitions of m with every part at most k. Either no part equals k, which leaves p_(k−1)(m), or some part does, and removing one copy leaves a partition of m − k with parts at most k: p_k(m) = p_(k−1)(m) + p_k(m − k) [@wiki-partition-function|Restrictions on number of parts and part sizes].",
+    "Processing k from 1 to n in a single array keeps only one row of that table at a time. It is the same loop as counting the ways to make change with coins 1, 2, …, n [@wiki-integer-partition|Restricted part size or number of parts]."
+  ],
+  "complexity": {
+    "time": "O(n²): n(n + 1)/2 additions",
+    "space": "O(n)",
+    "reasoning": "Round k updates P[k] … P[n], which is n − k + 1 additions; summing over k = 1 … n gives n(n + 1)/2."
+  },
+  "guarantee": "Exact count. Here n is limited to 200, where p(n) is still an exact JavaScript number.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "You need p(n), or the count with restricted part sizes, and n is in the hundreds or less.",
+  "worksWell": [
+    {
+      "text": "p(100) = 190,569,292 [@wiki-partition-function|Definition and examples] after 5,050 additions, with no partition ever listed.",
+      "preset": "n-100"
+    },
+    {
+      "text": "For n = 30 it needs 465 additions to count the 5,604 partitions the generators have to write out one by one.",
+      "preset": "n-30",
+      "compare": [
+        "ascending"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Quadratic: 5,050 additions for n = 100, where Euler's recurrence needs 1,004.",
+      "preset": "n-100",
+      "compare": [
+        "pentagonal"
+      ]
+    },
+    {
+      "text": "It only counts. To see the partitions themselves you still need a generator.",
+      "preset": "n-12",
+      "compare": [
+        "reverse-lex"
+      ]
+    }
+  ],
+  "correctness": "After round k, P[m] equals p_k(m) for every m, by induction on k and m: the update adds p_k(m − k), already final because m − k < m was updated earlier in the same round, to p_(k−1)(m) [@wiki-partition-function|Restrictions on number of parts and part sizes]. After round n every part size is allowed, so P[n] = p(n).",
+  "history": "Counting partitions whose parts come from a chosen set goes back to Euler's generating function [@wiki-partition-function|Generating function]. The recurrence used here is given in the same article [@wiki-partition-function|Restrictions on number of parts and part sizes].",
+  "learnMore": [
+    {
+      "source": "wiki-partition-function",
+      "locator": "Restrictions on number of parts and part sizes"
+    },
+    {
+      "source": "wiki-integer-partition",
+      "locator": "Restricted part size or number of parts"
+    }
+  ]
+}

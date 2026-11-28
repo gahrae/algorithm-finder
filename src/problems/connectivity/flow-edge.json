@@ -1,0 +1,35 @@
+{
+  "id": "flow-edge",
+  "problem": "connectivity",
+  "name": "Edge connectivity by maximum flow",
+  "primarySource": "wiki-edge-connectivity",
+  "draftedBy": "ai",
+  "summary": "Give every edge capacity 1. Fix one vertex u and, for every other vertex v, compute the maximum flow from u to v: that is the most edge-disjoint u–v paths, and also the fewest edges separating them. The smallest of these is the edge connectivity.",
+  "intuition": [
+    "With unit capacities, a maximum flow from s to t is a largest set of edge-disjoint paths, in undirected graphs too [@erickson-maxflowapps|Edge-Disjoint Paths]. By Menger's theorem that number equals the fewest edges whose removal separates s from t [@wiki-menger].",
+    "Any smallest cut of the whole graph puts the fixed u on one side and some vertex v on the other, so trying every v against one fixed u is enough [@wiki-edge-connectivity]."
+  ],
+  "complexity": {
+    "time": "O(V · V · E)",
+    "space": "O(V + E)",
+    "reasoning": "V − 1 flows. Each has value at most the degree of u, below V, and each augmenting path costs O(E), so one flow is O(VE) [@erickson-maxflowapps|Edge-Disjoint Paths]. Gabow's method reaches O(n³) [@wiki-edge-connectivity]."
+  },
+  "guarantee": "Exact, with a smallest set of edges to cut.",
+  "exact": true,
+  "ease": "Moderate (needs a max-flow routine)",
+  "chooseWhen": "You need to know how many links must fail before the network splits.",
+  "worksWell": [
+    { "text": "The cube survives any two link failures: edge connectivity 3, from 7 flow runs.", "preset": "cube" },
+    { "text": "Two triangles sharing a vertex need 2 edge cuts, although one vertex removal is enough.", "preset": "bowtie", "compare": ["flow-vertex"] }
+  ],
+  "fallsShort": [
+    { "text": "If you only care about single failures it is wasteful: 1,276 edge looks on the ladder to report edge connectivity 1, where the low-link search lists every bridge in 60.", "preset": "ladder", "compare": ["dfs-lowlink"] }
+  ],
+  "correctness": "The edge connectivity is the minimum over pairs of the u–v edge connectivity, which by Menger's theorem is the unit-capacity maximum flow between them [@wiki-connectivity]. Fixing u loses nothing, because a smallest cut separates u from something [@wiki-edge-connectivity]. The reported edges are the ones crossing the cut that the final flow leaves behind.",
+  "history": "Menger proved his theorem in 1927 [@wiki-menger]; it is a special case of the max-flow min-cut theorem [@wiki-connectivity].",
+  "learnMore": [
+    { "source": "wiki-edge-connectivity" },
+    { "source": "erickson-maxflowapps", "locator": "Edge-Disjoint Paths" },
+    { "source": "wiki-menger" }
+  ]
+}

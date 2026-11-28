@@ -1,9 +1,9 @@
 // Search by description, not just by name. Each problem carries synonyms,
 // everyday phrasings and recognition cues; each algorithm its name and
 // summary; unbuilt catalogue problems their name only.
-import { problems, algorithmIndex, catalogue } from '../content/index.js';
+import { catalogue } from '../content/index.js';
 
-const STOP = new Set('a an the of to and or in on for with by is are be i my we our me it that this what which how do does need want find get from into every all each any some'.split(' '));
+const STOP = new Set('a an the of to and or in on for with without by is are be i my we our me it that this what which how do does need want find get from into every all each any some as so few many'.split(' '));
 
 // Everyday words mapped to the words the content uses.
 const SYNONYMS = {
@@ -24,6 +24,16 @@ const SYNONYMS = {
   salesperson: ['tsp'],
   maze: ['path', 'bfs'],
   graph: ['graph'],
+  // keys are stemmed forms (meetings -> meeting), since queries are stemmed first
+  meeting: ['interval', 'scheduling', 'booking'],
+  schedule: ['scheduling'],
+  overlap: ['interval', 'scheduling'],
+  shuffle: ['permutation', 'random'],
+  spell: ['approximate', 'edit', 'distance'],
+  typo: ['approximate', 'edit', 'distance'],
+  diff: ['subsequence', 'common', 'edit'],
+  flow: ['flow', 'network'],
+  dependency: ['topological'],
 };
 
 function stem(w) {
@@ -44,9 +54,9 @@ export function tokens(text) {
     .map(stem);
 }
 
-function buildIndex() {
+function buildIndex(data) {
   const docs = [];
-  for (const p of Object.values(problems)) {
+  for (const p of data.problems) {
     docs.push({
       kind: 'problem',
       id: p.id,
@@ -62,7 +72,7 @@ function buildIndex() {
       ],
       phrases: [p.name, ...p.aka, ...p.phrasings].map((x) => x.toLowerCase()),
     });
-    for (const a of algorithmIndex.filter((x) => x.problem === p.id)) {
+    for (const a of data.algorithms.filter((x) => x.problem === p.id)) {
       docs.push({
         kind: 'algorithm',
         id: a.id,
@@ -99,8 +109,9 @@ function buildIndex() {
 
 let index;
 
-export function search(query, limit = 12) {
-  index ??= buildIndex();
+/** @param data the search index from loadSearchIndex() */
+export function search(data, query, limit = 12) {
+  index ??= buildIndex(data);
   const q = query.trim().toLowerCase();
   if (!q) return [];
   const base = tokens(q);
@@ -129,6 +140,7 @@ export function search(query, limit = 12) {
     score *= matched / expanded.length; // prefer documents that match more of the query
     if (d.phrases.some((p) => p.includes(q) || (q.length > 3 && q.includes(p)))) score += 8;
     if (d.kind === 'catalogue') score *= 0.7;
+    if (d.kind === 'algorithm') score *= 0.85; // the problem page is usually the better landing
     results.push({ ...d, score });
   }
   return results.sort((a, b) => b.score - a.score).slice(0, limit);

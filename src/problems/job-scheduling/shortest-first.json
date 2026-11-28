@@ -1,0 +1,58 @@
+{
+  "id": "shortest-first",
+  "problem": "job-scheduling",
+  "name": "Shortest job first",
+  "primarySource": "wiki-interval-scheduling",
+  "draftedBy": "ai",
+  "summary": "Sort the jobs by length, shortest first. Keep each job that does not clash with one already kept. Short jobs use little time, but this rule is still not optimal.",
+  "intuition": [
+    "A short job takes up little of the day, so it seems to leave the most room for others.",
+    "But a short job placed across the boundary between two longer jobs can block both of them [@wiki-interval-scheduling|Unweighted]."
+  ],
+  "complexity": {
+    "time": "O(n²) as written",
+    "space": "O(n)",
+    "reasoning": "A sort by length, then each job is checked against every job already kept. Kept jobs are not in time order here, so the simple last-job check does not work; a balanced search tree of kept intervals would bring it to O(n log n)."
+  },
+  "guarantee": "None. Always a valid schedule, sometimes not the largest [@wiki-interval-scheduling|Unweighted].",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "Only as a counterexample. The similar-sounding operating-system rule \"shortest job next\" answers a different question: in which order to run jobs that can start at any time, and there it minimises the average waiting time [@wiki-shortest-job-next].",
+  "worksWell": [
+    {
+      "text": "One long job that starts first: unlike earliest start, it leaves the long job for last and keeps the 4 short ones.",
+      "preset": "long-first",
+      "compare": [
+        "earliest-start"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "A short job bridging two others: it takes Bridge first, which clashes with both Morning and Afternoon, so it keeps 1 job where 2 were possible [@wiki-interval-scheduling|Unweighted].",
+      "preset": "short-bridge",
+      "compare": [
+        "earliest-finish"
+      ]
+    },
+    {
+      "text": "Meeting room requests: it fits the most meetings (6) but chooses a lower-value set than earliest finish (weight 9 against 11).",
+      "preset": "room-bookings",
+      "compare": [
+        "earliest-finish"
+      ]
+    }
+  ],
+  "correctness": "It never keeps two overlapping jobs, so its answer is valid. The bridge example shows it is not always largest; Erickson lists \"shortest duration\" among the greedy strategies to try against a small counterexample [@erickson-greedy|Exercises].",
+  "history": "Wikipedia names selecting the shortest intervals as one of the rules that do not find the optimal solution, citing Kleinberg and Tardos's textbook [@wiki-interval-scheduling|Unweighted].",
+  "learnMore": [
+    {
+      "source": "wiki-interval-scheduling",
+      "locator": "Unweighted"
+    },
+    {
+      "source": "erickson-greedy",
+      "locator": "Exercises"
+    }
+  ]
+}

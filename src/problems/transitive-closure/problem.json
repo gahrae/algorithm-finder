@@ -1,0 +1,207 @@
+{
+  "id": "transitive-closure",
+  "name": "Transitive closure and reduction",
+  "short": "Transitive closure",
+  "family": "graph-polynomial",
+  "catalogueId": "Transitive_Closure_and_Reduction",
+  "inputKind": "graph",
+  "summary": "Work out, for every pair of vertices in a directed graph, whether one can reach the other. The reverse task, reduction, keeps as few edges as possible without losing any of that reachability.",
+  "statement": {
+    "input": "A directed graph.",
+    "output": "Closure: a table saying, for every pair (u, v), whether there is a path from u to v. Reduction: a graph with as few edges as possible that has exactly the same paths."
+  },
+  "primarySource": "skiena-repo-tc",
+  "draftedBy": "ai",
+  "aka": [
+    "reachability",
+    "reachability matrix",
+    "transitive reduction",
+    "Hasse diagram",
+    "minimum equivalent graph",
+    "all-pairs reachability",
+    "Warshall"
+  ],
+  "phrasings": [
+    "which cells must be recalculated when this spreadsheet cell changes",
+    "can I get from x to y in this network",
+    "which tasks depend on this one, directly or indirectly",
+    "remove redundant dependencies from a build file",
+    "draw a partial order without the implied links",
+    "every course you need before this one, including prerequisites of prerequisites"
+  ],
+  "cues": [
+    "You will ask **many** \"can x reach y?\" questions on the same graph, so it pays to answer them all up front.",
+    "Indirect connections count: a link from A to B and from B to C means A reaches C.",
+    "For reduction: you want to **remove** links that are implied by others, keeping the same overall picture.",
+    "Edges have a direction. In an undirected graph the same question is just connected components."
+  ],
+  "intro": [
+    "The closure is a lookup table for reachability. Once it is built, \"can I get from y to x?\" is a single table entry. Skiena's example is a spreadsheet: when one cell changes, every cell that can be reached from it must be updated [@skiena-repo-tc].",
+    "The usual methods are Warshall's O(n³) matrix algorithm and a breadth-first or depth-first search from every vertex [@wiki-transitive-closure|Algorithms]. The answer itself has n² entries, so space is n² whichever you pick [@algs4-digraph|Transitive closure].",
+    "Reduction goes the other way. For a directed acyclic graph the reduction is unique and uses only original edges: keep the edges that are the only path between their endpoints [@wiki-transitive-reduction|In directed acyclic graphs]. With cycles it may not be unique, and the smallest subgraph with the same reachability is NP-hard to find [@wiki-transitive-reduction|In graphs with cycles]."
+  ],
+  "recommendations": [
+    {
+      "when": "Sparse graph, or you only need a few rows",
+      "use": "dfs-each",
+      "why": "One search per start vertex costs O(V(V + E)) in total, and you can stop after the rows you need [@algs4-digraph|Transitive closure]."
+    },
+    {
+      "when": "Small or dense graph, simplest code",
+      "use": "warshall",
+      "why": "Three nested loops over a Boolean matrix, O(n³) [@wiki-floyd-warshall|Applications and generalizations]."
+    },
+    {
+      "when": "You need the reduction of a DAG",
+      "use": "dag-reduction",
+      "why": "Keep an edge u → v only if no other path joins u to v [@wiki-transitive-reduction|Computing the reduction in sparse graphs]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "want",
+        "text": "What do you need?",
+        "options": [
+          {
+            "value": "closure",
+            "label": "Who can reach whom (closure)"
+          },
+          {
+            "value": "reduction",
+            "label": "The fewest edges with the same reachability (reduction)"
+          }
+        ]
+      },
+      {
+        "id": "cycles",
+        "text": "Can the graph have directed cycles?",
+        "help": "For example, two tasks that each depend on the other, directly or through others.",
+        "options": [
+          {
+            "value": "no",
+            "label": "No, it is a DAG"
+          },
+          {
+            "value": "yes",
+            "label": "Yes, or not sure"
+          }
+        ]
+      },
+      {
+        "id": "density",
+        "text": "How many edges, compared with vertices?",
+        "options": [
+          {
+            "value": "sparse",
+            "label": "A few per vertex (sparse)"
+          },
+          {
+            "value": "dense",
+            "label": "Most pairs are joined (dense)"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "want": "reduction",
+          "cycles": "yes"
+        },
+        "use": null,
+        "reason": "With cycles the reduction need not be unique, and the smallest subgraph with the same reachability is NP-hard. Reduce the condensation instead: one vertex per strongly connected component, plus a cycle through each component [@wiki-transitive-reduction|In graphs with cycles]."
+      },
+      {
+        "if": {
+          "want": "reduction"
+        },
+        "use": "dag-reduction",
+        "reason": "In a DAG the reduction is unique: the edges that are the only path between their endpoints [@wiki-transitive-reduction|In directed acyclic graphs]."
+      },
+      {
+        "if": {
+          "density": "dense"
+        },
+        "use": "warshall",
+        "reason": "On a dense graph a search from every vertex costs O(V(V + E)), which is about n³ when E is near n² [@algs4-digraph|Transitive closure]. Warshall's three loops get there with the simplest code [@wiki-transitive-closure|Algorithms]."
+      },
+      {
+        "if": {},
+        "use": "dfs-each",
+        "reason": "A search from every vertex takes O(V(V + E)), much less than n³ when the graph is sparse [@algs4-digraph|Transitive closure]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "special-case",
+      "target": "Connected_Components",
+      "note": "In an undirected graph the closure joins each component into a clique, so it is the components problem in another form [@wiki-transitive-closure|In graph theory]."
+    },
+    {
+      "type": "related",
+      "target": "Shortest_Path",
+      "note": "Warshall's algorithm is Floyd–Warshall with OR and AND in place of min and plus [@wiki-floyd-warshall|Applications and generalizations]."
+    },
+    {
+      "type": "uses",
+      "target": "Topological_Sorting",
+      "note": "The DAG reduction processes vertices in reverse topological order."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "graphology-traversal",
+      "lang": "JavaScript",
+      "source": "graphology-traversal",
+      "note": "No closure function in the graphology standard library, but dfsFromNode or bfsFromNode from each vertex gives one row of the closure per call."
+    },
+    {
+      "name": "NetworkX transitive_closure",
+      "lang": "Python",
+      "source": "networkx-transitive-closure",
+      "note": "Returns the closure as a new graph; an option controls whether vertices get self-loops."
+    },
+    {
+      "name": "NetworkX transitive_reduction",
+      "lang": "Python",
+      "source": "networkx-transitive-reduction",
+      "note": "Only for DAGs; it raises an error on a graph with a cycle, since the reduction is then not uniquely defined."
+    }
+  ],
+  "workedExample": {
+    "title": "Tidying a list of prerequisites",
+    "steps": [
+      "**Situation.** A course catalogue lists 12 prerequisite links between 7 courses. Some are implied by others: if A comes before B and B before D, also listing A before D adds nothing.",
+      "**Recognise.** Removing implied links without changing what depends on what is transitive reduction. The links never loop back, so the graph is a DAG and the answer is unique [@wiki-transitive-reduction|In directed acyclic graphs].",
+      "**Run.** [#prerequisites|Load the prerequisites|dag-reduction,dfs-each]. The reduction keeps 8 of the 12 edges. Both methods agree on the closure: 17 ordered pairs are connected.",
+      "**Compare with closure methods.** [#chain|Load a long chain|warshall,dfs-each]. Warshall always works through the whole matrix: 450 cell updates here, against 45 edges scanned by searching from every vertex.",
+      "**Watch for cycles.** [#cycle|Load a graph with a loop|dag-reduction,warshall]. The reduction method refuses, because with cycles the answer is no longer unique. The closure is still fine: A, B and C each reach themselves."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "erickson-apsp",
+      "locator": "(Kleene-Roy-)Floyd-Warshall(-Ingerman)"
+    },
+    {
+      "source": "erickson-dfs"
+    },
+    {
+      "source": "algs4-digraph",
+      "locator": "Transitive closure"
+    },
+    {
+      "source": "wiki-transitive-reduction"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on transitive closure and reduction"
+    },
+    {
+      "source": "clrs",
+      "locator": "section 25.2, transitive closure"
+    }
+  ]
+}

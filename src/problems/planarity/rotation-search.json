@@ -1,0 +1,62 @@
+{
+  "id": "rotation-search",
+  "problem": "planarity",
+  "name": "Try every rotation system",
+  "primarySource": "wiki-combinatorial-map",
+  "draftedBy": "ai",
+  "summary": "Any drawing fixes, at each vertex, the clockwise order of its edges (a rotation system). Try every such choice, trace the faces it creates, and stop if one has as many faces as Euler's formula requires of a plane drawing.",
+  "intuition": [
+    "A rotation system, the cyclic order of edges round each vertex, defines an embedding of a connected graph on some closed surface, and every embedding arises this way [@wiki-combinatorial-map].",
+    "The faces can be read off without any geometry: walk along an edge into a vertex and leave by the next edge in that vertex's order. The surface's genus is g = 1 − (V − E + F)/2, so the embedding is a plane one exactly when F = E − V + 2 [@wiki-combinatorial-map]."
+  ],
+  "complexity": {
+    "time": "O(E · ∏ (deg(v) − 1)!)",
+    "space": "O(V + E)",
+    "reasoning": "Each vertex of degree d has (d − 1)! cyclic orders, every combination is a rotation system, and tracing faces costs O(E). Vertices of degree 1 or 2 have only one order, so subdivided edges cost nothing extra; high degrees are what explode."
+  },
+  "guarantee": "Exact, and returns the faces when planar. Refuses graphs with more than 200,000 rotation systems.",
+  "exact": true,
+  "ease": "Easy to write and to trust",
+  "chooseWhen": "Tiny graphs, or to check another method's answer.",
+  "worksWell": [
+    {
+      "text": "Three houses and three utilities: every vertex has degree 3, so only 2⁶ = 64 rotation systems, and none has the 5 faces a plane drawing needs.",
+      "preset": "k33"
+    },
+    {
+      "text": "Extra vertices on edges do not add work: the split-up K3,3 still has only 64 rotation systems.",
+      "preset": "subdivided"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "The street grid has 21,233,664 rotation systems, so this method refuses it; path addition finds a drawing with 10 paths.",
+      "preset": "grid",
+      "compare": [
+        "dmp"
+      ]
+    },
+    {
+      "text": "K5 needs all 7,776 systems tried to say no, where counting edges says no at once.",
+      "preset": "k5",
+      "compare": [
+        "euler-bound"
+      ]
+    },
+    {
+      "text": "Even a planar graph can take a while to find: 23,202 systems for the octahedron, against 6 paths for path addition.",
+      "preset": "octahedron",
+      "compare": [
+        "dmp"
+      ]
+    }
+  ],
+  "correctness": "Every plane drawing of the graph has some rotation system, and that rotation system's traced faces are the drawing's faces, so if the graph is planar some system reaches E − V + 2 faces per connected piece. Conversely a system with that many faces has genus 0, so it is a plane embedding [@wiki-combinatorial-map].",
+  "history": "The correspondence between rotation systems and embeddings was first settled by Lothar Heffter in the 1890s and used extensively by Gerhard Ringel in the 1950s; Jack Edmonds independently gave it in its usual form in 1960 [@wiki-combinatorial-map].",
+  "learnMore": [
+    {
+      "source": "wiki-combinatorial-map",
+      "locator": "Rotation systems"
+    }
+  ]
+}

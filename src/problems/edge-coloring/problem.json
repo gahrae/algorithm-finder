@@ -1,0 +1,213 @@
+{
+  "id": "edge-coloring",
+  "name": "Edge colouring",
+  "short": "Edge colouring",
+  "family": "graph-hard",
+  "catalogueId": "Edge_Coloring",
+  "summary": "Give every edge of a graph a colour so that edges meeting at a vertex differ, using as few colours as possible.",
+  "statement": {
+    "input": "An undirected graph, for example people (vertices) and the meetings each pair needs (edges).",
+    "output": "A colour for each edge, with all edges at any one vertex different, using the fewest colours you can. The fewest possible is the chromatic index."
+  },
+  "primarySource": "skiena-repo-edge-coloring",
+  "draftedBy": "ai",
+  "aka": [
+    "edge coloring",
+    "chromatic index",
+    "edge-chromatic number",
+    "proper edge colouring",
+    "round-robin scheduling",
+    "1-factorization",
+    "timetabling pairs"
+  ],
+  "phrasings": [
+    "schedule one-hour interviews so nobody is in two at once",
+    "fewest rounds for a round-robin tournament",
+    "assign weeks to games so no team plays twice in a week",
+    "fewest time slots for pairwise meetings",
+    "split the matches into rounds"
+  ],
+  "cues": [
+    "The things to schedule are **pairs** (meetings, games, links), and each pair is an edge.",
+    "Two pairs that share a person (a vertex) cannot happen at the same time.",
+    "You want the fewest time slots, rounds or colours.",
+    "If instead single items conflict with each other, colour the vertices: that is vertex colouring."
+  ],
+  "intro": [
+    "Skiena's example is scheduling two-person interviews: people are vertices, interviews are edges, and each colour is a time slot in which all its interviews can run at once. The NFL uses the same model to assign games to weeks [@skiena-repo-edge-coloring].",
+    "The edges at the busiest vertex need Δ different colours, so Δ is a lower bound. Vizing's theorem says Δ + 1 colours are always enough for a simple graph, so the answer is Δ or Δ + 1, but deciding which is NP-complete [@wiki-edge-coloring|Vizing's theorem]. Some cases are easy: bipartite graphs always need exactly Δ [@wiki-edge-coloring|Optimally coloring special classes of graphs], even cycles need 2 and odd cycles 3 [@skiena-repo-edge-coloring]."
+  ],
+  "recommendations": [
+    {
+      "when": "Any simple graph, with a guarantee",
+      "use": "misra-gries",
+      "why": "At most Δ + 1 colours, never more than one above the minimum [@wiki-misra-gries]."
+    },
+    {
+      "when": "Edges arrive one at a time",
+      "use": "greedy",
+      "why": "Colours each edge on arrival; up to 2Δ − 1 colours, and no online method can promise better than twice the minimum [@wiki-edge-coloring|Algorithms that use more than the optimal number of colors]."
+    },
+    {
+      "when": "Small graph, every colour counts",
+      "use": "backtracking",
+      "why": "Exact; stops as soon as it reaches Δ colours, the lower bound."
+    },
+    {
+      "when": "The graph is bipartite (two kinds of things, like candidates and interviewers)",
+      "use": null,
+      "why": "Exactly Δ colours always suffice, and special algorithms find them in O(m log Δ) time [@wiki-edge-coloring|Optimally coloring special classes of graphs]. For small inputs the exact search here also finds them."
+    },
+    {
+      "when": "A full round robin (everyone plays everyone)",
+      "use": null,
+      "why": "No search is needed: there is a direct geometric construction with n − 1 rounds for even n, and n rounds are needed for odd n [@wiki-edge-coloring|Examples]."
+    },
+    {
+      "when": "In Python (SageMath)",
+      "use": null,
+      "why": "Sage's edge_coloring returns an optimal colouring, or a Δ + 1 colouring with vizing=True [@sage-graph-coloring]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "online",
+        "text": "Must each pair get its slot as soon as it is requested?",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "No, I have the full list"
+          }
+        ]
+      },
+      {
+        "id": "bipartite",
+        "text": "Are there two kinds of things, with pairs always one of each?",
+        "help": "For example candidates and interviewers, or teachers and classes.",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "No, or not sure"
+          }
+        ]
+      },
+      {
+        "id": "exact",
+        "text": "Does one extra time slot matter?",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes, I need the minimum"
+          },
+          {
+            "value": "no",
+            "label": "No, one extra is fine"
+          }
+        ]
+      },
+      {
+        "id": "size",
+        "text": "How many pairs?",
+        "options": [
+          {
+            "value": "small",
+            "label": "Up to about 30"
+          },
+          {
+            "value": "large",
+            "label": "More"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "online": "yes"
+        },
+        "use": "greedy",
+        "reason": "It needs no knowledge of later pairs, and uses at most 2Δ − 1 colours [@wiki-edge-coloring|Algorithms that use more than the optimal number of colors]."
+      },
+      {
+        "if": {
+          "exact": "yes",
+          "size": "small"
+        },
+        "use": "backtracking",
+        "reason": "Small enough to search exactly; it stops as soon as it reaches the lower bound Δ."
+      },
+      {
+        "if": {
+          "bipartite": "yes",
+          "size": "small"
+        },
+        "use": "backtracking",
+        "reason": "Bipartite graphs always need exactly Δ colours [@wiki-edge-coloring|Vizing's theorem], and on a small one the exact search finds such a colouring quickly."
+      },
+      {
+        "if": {},
+        "use": "misra-gries",
+        "reason": "Guaranteed to be within one colour of the minimum, on any simple graph [@wiki-misra-gries]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "related",
+      "target": "Vertex_Coloring",
+      "note": "Edge colouring is vertex colouring of the line graph, whose vertices are the edges [@wiki-edge-coloring|Definitions]."
+    },
+    {
+      "type": "related",
+      "target": "Matching",
+      "note": "Each colour class is a matching, so an edge colouring splits the edges into matchings [@wiki-edge-coloring|Relation to matching]."
+    },
+    {
+      "type": "used-inside",
+      "target": "Job_Scheduling",
+      "note": "Open shop scheduling with equal task lengths is edge colouring of a bipartite multigraph [@wiki-edge-coloring|Applications]."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "SageMath edge_coloring",
+      "lang": "Python (SageMath)",
+      "source": "sage-graph-coloring",
+      "note": "Computes the chromatic index and an optimal edge colouring, or a quick Δ + 1 colouring with vizing=True [@sage-graph-coloring]. We did not find a widely used JavaScript library for edge colouring."
+    }
+  ],
+  "workedExample": {
+    "title": "Rounds for a round robin",
+    "steps": [
+      "**Situation.** Nine teams each play every other team once. Each team can play one game per round. How few rounds?",
+      "**Recognise.** Teams are vertices, games are edges, rounds are colours: edge colouring of the complete graph on 9 vertices. Every team has 8 games, so at least Δ = 8 rounds.",
+      "**Run.** [#round-robin-9|Load the 9-team round robin|greedy,misra-gries]. Taking the games in list order and giving each the first free round needs 15 rounds, which is 2Δ − 1, the worst greedy can do [@wiki-edge-coloring|Algorithms that use more than the optimal number of colors]. Misra–Gries needs 9.",
+      "**Is 9 the best?** With an odd number of teams one team sits out each round, so each round has at most 4 games. 36 games need at least 9 rounds; a complete graph with an odd number of vertices always needs n colours [@wiki-edge-coloring|Examples].",
+      "**Searching is not the way to prove it.** [#round-robin-9|Run the exact search|backtracking,misra-gries]. It gives up after 300,000 steps. Here a counting argument beats brute force."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "skiena-repo-edge-coloring"
+    },
+    {
+      "source": "wiki-edge-coloring"
+    },
+    {
+      "source": "wiki-misra-gries"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on edge coloring"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "permanent-brute-force",
+  "problem": "determinants",
+  "name": "Permanent by trying every permutation",
+  "primarySource": "wiki-computing-permanent",
+  "draftedBy": "ai",
+  "summary": "Go through all n! ways of picking one entry from each row with no column used twice, multiply each choice out, and add them all up.",
+  "intuition": [
+    "This is the definition of the permanent turned into a loop: the sum over all permutations σ of M[1][σ(1)] × … × M[n][σ(n)] [@wiki-computing-permanent|Definition and naive algorithm].",
+    "For a 0/1 matrix every product is 0 or 1, so the sum counts the permutations allowed by the ones. With ones everywhere except the diagonal, it counts the derangements [@wiki-permanent|Enumeration]."
+  ],
+  "complexity": {
+    "time": "O(n! · n)",
+    "space": "O(n)",
+    "reasoning": "n! permutations and n − 1 multiplications each, which Wikipedia rounds to n! · n arithmetic operations [@wiki-computing-permanent|Definition and naive algorithm]. Here: 3,600 multiplications for 6 × 6 and 282,240 for 8 × 8."
+  },
+  "guarantee": "Exact for integers.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Tiny matrices, or to check another method.",
+  "worksWell": [
+    { "text": "Small matrices: 12 multiplications for 3 × 3, fewer than Ryser's 14.", "preset": "three", "compare": ["ryser"] },
+    { "text": "All ones, 6 × 6: every one of the 720 permutations contributes 1, so the permanent is 6! = 720 [@wiki-computing-permanent|Definition and naive algorithm].", "preset": "all-ones-6" }
+  ],
+  "fallsShort": [
+    { "text": "Factorial growth: 282,240 multiplications for 8 × 8, against 1,785 for Ryser's formula [@wiki-computing-permanent|Ryser formula].", "preset": "random-8", "compare": ["ryser"] },
+    { "text": "On 6 × 6 already more than ten times the work of Ryser: 3,600 multiplications against 315.", "preset": "derangements-6", "compare": ["ryser"] }
+  ],
+  "correctness": "It enumerates every permutation exactly once and adds its product, which is the definition of the permanent.",
+  "history": "The word \"permanent\" goes back to Cauchy in 1812 [@wiki-permanent|Definition].",
+  "learnMore": [
+    { "source": "wiki-permanent" },
+    { "source": "wiki-computing-permanent" }
+  ]
+}

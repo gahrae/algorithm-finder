@@ -1,0 +1,34 @@
+{
+  "id": "hausdorff-early-break",
+  "problem": "shape-similarity",
+  "name": "Hausdorff distance (early break)",
+  "primarySource": "scipy-directed-hausdorff",
+  "draftedBy": "ai",
+  "summary": "Same answer as the all-pairs method, but stop scanning for a point's nearest neighbour as soon as you find one closer than the current worst case. That point cannot change the answer.",
+  "intuition": [
+    "The Hausdorff distance only cares about the worst point. While scanning the other shape for the nearest neighbour of a point x, as soon as some distance is below the current maximum cmax, x is already known to be harmless, so the scan can stop. This is the early break technique of Taha and Hanbury, which SciPy uses [@scipy-directed-hausdorff|Notes].",
+    "Both lists are shuffled first (with a fixed seed here, as SciPy does by default), so that the scan is unlikely to meet the points in an unlucky order [@scipy-directed-hausdorff|Notes]."
+  ],
+  "complexity": {
+    "time": "O(nm) worst case, close to linear on average",
+    "space": "O(n + m)",
+    "reasoning": "In the worst case every pair is still examined, as in brute force. The best case is O(m), and Taha and Hanbury showed that the average running time is closer to O(m) [@scipy-directed-hausdorff|Notes]. Each direction is computed separately, so with no early breaks it does 2nm distances, twice the all-pairs table."
+  },
+  "guarantee": "Exact, the same value as the all-pairs method. Only the amount of work changes.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Large point sets where you need the exact Hausdorff distance.",
+  "worksWell": [
+    { "text": "Two similar 120-point waves: 4,025 distance computations instead of 14,400, with the same answer (50).", "preset": "large-similar", "compare": ["hausdorff-brute"] },
+    { "text": "Very different shapes, 120 points each: 2,475 computations. Once cmax is large, almost every scan stops early.", "preset": "large-different", "compare": ["hausdorff-brute"] }
+  ],
+  "fallsShort": [
+    { "text": "Small inputs gain nothing: 101 computations on two 10-point waves, against 100 for the all-pairs table.", "preset": "similar", "compare": ["hausdorff-brute"] },
+    { "text": "When every point is exactly the same distance from the other shape, no distance is ever strictly below cmax, so nothing breaks early: 200 computations on the reversed path, twice the all-pairs table.", "preset": "reversed", "compare": ["hausdorff-brute"] }
+  ],
+  "correctness": "A point x only matters if its nearest-neighbour distance is larger than the current maximum. If some point of the other shape is closer than that maximum, the nearest distance of x is smaller still, so x cannot raise the maximum and skipping the rest of its scan cannot change the result. Points whose scans finish are handled exactly as in the all-pairs method.",
+  "history": "Abdel Aziz Taha and Allan Hanbury published the method in IEEE Transactions on Pattern Analysis and Machine Intelligence in 2015. SciPy's directed_hausdorff, added in version 0.19.0, uses it [@scipy-directed-hausdorff|Notes].",
+  "learnMore": [
+    { "source": "scipy-directed-hausdorff", "locator": "Notes and References" }
+  ]
+}

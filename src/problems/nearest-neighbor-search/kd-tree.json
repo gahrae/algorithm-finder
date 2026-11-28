@@ -1,0 +1,56 @@
+{
+  "id": "kd-tree",
+  "problem": "nearest-neighbor-search",
+  "name": "2-d tree (k-d tree)",
+  "primarySource": "wiki-k-d-tree",
+  "draftedBy": "ai",
+  "summary": "Build a binary tree that splits the points at the median, alternating between x and y. To answer a query, go down toward it, then back up, only entering the other side of a split if the circle of the best distance so far crosses that split.",
+  "intuition": [
+    "Each split halves the points, so the cells adapt to the data: dense areas get small cells and empty areas big ones [@wiki-nearest-neighbor-search|Space partitioning].",
+    "After finding a good candidate near the query, whole subtrees can be skipped: if the split line is farther away than the best point, nothing on the other side can be closer [@wiki-k-d-tree|Nearest neighbor search]."
+  ],
+  "complexity": {
+    "time": "O(log n) average per query on random points; O(n) worst case",
+    "space": "O(n)",
+    "reasoning": "For randomly spread points the average query is O(log n) [@wiki-nearest-neighbor-search|Space partitioning], but in the worst case a query can visit every point [@algs4-geometric-search]. Building with the median at each level takes O(n log n) [@algs4-geometric-search]. This page re-sorts at every level for simplicity, which costs a log factor more."
+  },
+  "guarantee": "Exact.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Many queries over a fixed set of points, especially if the points are unevenly spread.",
+  "worksWell": [
+    {
+      "text": "Clustered data: 15 distance computations for 200 points, where the grid needs 182.",
+      "preset": "clustered",
+      "compare": ["grid"]
+    },
+    {
+      "text": "Evenly spread points: 14 distance computations for 200 points, against 200 for the linear scan.",
+      "preset": "uniform-200",
+      "compare": ["brute-force"]
+    },
+    {
+      "text": "Points with nearly equal x: the tree also splits on y, so it measures 30 of 150 points, where sorting by x alone measures 101.",
+      "preset": "vertical-band",
+      "compare": ["x-sweep"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Points on a circle with the query at the centre: every point is about equally far, so the circle of the best distance crosses every split and it measures 99 of 100 points. Sedgewick and Wayne give this as the example of the Θ(n) worst case [@algs4-geometric-search].",
+      "preset": "circle",
+      "compare": ["brute-force"]
+    },
+    {
+      "text": "Building it costs more than one query saves: 4,686 comparisons here to build over 200 points, so it pays off only over many queries.",
+      "preset": "uniform-200"
+    }
+  ],
+  "correctness": "The best point is updated whenever a closer one is measured. A subtree is skipped only when the query's distance to the split line is at least the best distance, and every point in that subtree is on the far side of the line, so none of them can be closer.",
+  "history": "The k-d tree was invented by Jon Louis Bentley in 1975 [@wiki-k-d-tree].",
+  "learnMore": [
+    { "source": "wiki-k-d-tree", "locator": "Nearest neighbor search" },
+    { "source": "algs4-geometric-search" },
+    { "source": "deberg-cgaa", "locator": "chapter 5, kd-trees" }
+  ]
+}

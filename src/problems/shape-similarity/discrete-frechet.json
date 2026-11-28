@@ -1,0 +1,37 @@
+{
+  "id": "discrete-frechet",
+  "problem": "shape-similarity",
+  "name": "Discrete Fréchet distance",
+  "primarySource": "eiter-mannila-1994",
+  "draftedBy": "ai",
+  "summary": "Walk along both curves from start to end, never going backwards, and keep the two walkers joined by a leash. The distance is the shortest leash that works. A table over pairs of vertices finds it.",
+  "intuition": [
+    "A person walks a dog on a leash, each on their own curve. Both may change speed but neither may go back. The Fréchet distance is the shortest leash that lets both finish [@wiki-frechet-distance|Intuitive definition]. Because it follows the order of the points, it is often better than the Hausdorff distance for curves [@eiter-mannila-1994|1].",
+    "The discrete version only lets the walkers stop at vertices. A coupling is a sequence of vertex pairs that starts with both first points, ends with both last points, and moves one or both walkers forward one vertex at a time. The distance is the smallest possible longest link over all couplings [@eiter-mannila-1994|2].",
+    "The table entry c[i][j] is the answer for the first i + 1 points of A and the first j + 1 points of B. It is the larger of the current link and the best of the three entries that can lead into it [@eiter-mannila-1994|Table 1]."
+  ],
+  "complexity": {
+    "time": "O(nm)",
+    "space": "O(nm) here",
+    "reasoning": "One table entry per pair of vertices, each computed from three neighbours in constant time [@eiter-mannila-1994|Theorem 7]. Only the previous row is needed for the value itself, so linear memory is possible [@wiki-frechet-distance|Variants]; this version keeps the full table to read back the coupling."
+  },
+  "guarantee": "Exact for the discrete distance. It is never smaller than the continuous Fréchet distance, and exceeds it by at most the length of the longest edge of the two curves [@eiter-mannila-1994|Theorem 4].",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Comparing paths or curves where direction and order matter, such as trajectories or handwriting.",
+  "worksWell": [
+    { "text": "It notices direction. The same path walked backwards scores 480.4, while the Hausdorff distance says 20.", "preset": "reversed", "compare": ["hausdorff-brute"] },
+    { "text": "Similar curves with matching vertices: 69.4 on two 10-point waves, the same as the Hausdorff distance, because the order agrees.", "preset": "similar" }
+  ],
+  "fallsShort": [
+    { "text": "Sparse vertices make it overestimate. On two parallel lines 40 apart with staggered vertices it reports 107.7. The continuous Fréchet distance is 40, and splitting each edge into 10-unit pieces gives 40 here too. The gap is within Eiter and Mannila's bound of the longest edge, 200 [@eiter-mannila-1994|Theorem 4].", "preset": "sparse" },
+    { "text": "Like the Hausdorff distance, one stray vertex sets the answer: 198.3.", "preset": "outlier" },
+    { "text": "It always fills the whole table: 14,400 entries for two 120-point curves.", "preset": "large-similar" }
+  ],
+  "correctness": "Any coupling that ends at the pair (i, j) must have come from (i − 1, j), (i − 1, j − 1) or (i, j − 1). So the best longest link into (i, j) is the larger of d(Ai, Bj) and the best of those three, and the table fills in row by row. Eiter and Mannila show that the value it returns is exactly the discrete Fréchet distance [@eiter-mannila-1994|Lemma 6].",
+  "history": "Maurice Fréchet introduced the distance in 1906. Alt and Godau gave the first polynomial-time algorithm for polygonal curves, O(mn log(mn)) using parametric search [@wiki-frechet-distance]. Thomas Eiter and Heikki Mannila proposed the discrete version in a 1994 technical report as a much simpler alternative [@eiter-mannila-1994|1].",
+  "learnMore": [
+    { "source": "eiter-mannila-1994" },
+    { "source": "wiki-frechet-distance" }
+  ]
+}

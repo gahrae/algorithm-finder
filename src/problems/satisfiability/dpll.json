@@ -1,0 +1,64 @@
+{
+  "id": "dpll",
+  "problem": "satisfiability",
+  "name": "DPLL (backtracking with unit propagation)",
+  "primarySource": "wiki-dpll",
+  "draftedBy": "ai",
+  "summary": "Set variables one at a time and back up when a clause becomes false. Whenever a clause has only one unset literal left, set that literal true without guessing.",
+  "intuition": [
+    "Backtracking alone already beats brute force: as soon as a partial assignment makes some clause false, every way of completing it is skipped at once.",
+    "Unit propagation adds the key shortcut. If all but one literal of a clause are false, the last one must be true, so no choice is needed. This often sets off a cascade of forced values that cuts out much of the search [@wiki-dpll|The algorithm]."
+  ],
+  "complexity": {
+    "time": "O(2ⁿ) worst case",
+    "space": "O(n) levels of search",
+    "reasoning": "In the worst case it still explores an exponential number of partial assignments [@wiki-dpll]. Each step here rescans the clauses, so a node costs O(L) for a formula of total length L; real solvers use watched literals to make propagation much cheaper."
+  },
+  "guarantee": "Complete: it finds an assignment if one exists, and proves unsatisfiability otherwise, though that proof needs an exhaustive search [@wiki-dpll|The algorithm].",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "You need a definite answer, including a proof that no assignment exists.",
+  "worksWell": [
+    {
+      "text": "Chain of implications: 16 unit propagations and no decisions, where trying every assignment takes 65,536 tries.",
+      "preset": "chain",
+      "compare": [
+        "brute-force"
+      ]
+    },
+    {
+      "text": "It proves \"no\": on a random 40-variable formula with no solution it reports unsatisfiable after 606 decisions, where WalkSAT gives up after 4,000 flips.",
+      "preset": "random-40-unsat",
+      "compare": [
+        "walksat"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Random formulas near the threshold: 601 decisions and 298 dead ends on 40 variables and 160 clauses, while WalkSAT finds an assignment in 37 flips. Random 3-SAT formulas switch from almost certainly satisfiable to almost certainly unsatisfiable at about 4.26 clauses per variable [@wiki-sat|3-satisfiability]; this one has 4.",
+      "preset": "random-40",
+      "compare": [
+        "walksat"
+      ]
+    },
+    {
+      "text": "On 2-SAT formulas it is not the best tool: the implication graph method answers in linear time [@wiki-2sat|Strongly connected components].",
+      "preset": "map-labels",
+      "compare": [
+        "two-sat"
+      ]
+    }
+  ],
+  "correctness": "Unit propagation only sets values that every satisfying extension must have, and branching on x tries both x = true and x = false, so no satisfying assignment is ever skipped. A branch is abandoned only when some clause is false under it.",
+  "history": "Introduced in 1961 by Martin Davis, George Logemann and Donald Loveland as a refinement of the 1960 Davis–Putnam resolution method. Solvers built around DPLL, such as zChaff and MiniSat, took first places in the SAT competitions of 2004 and 2005 [@wiki-dpll]. This version leaves out the pure literal rule described there.",
+  "learnMore": [
+    {
+      "source": "wiki-dpll"
+    },
+    {
+      "source": "wiki-sat",
+      "locator": "Algorithms for solving SAT"
+    }
+  ]
+}

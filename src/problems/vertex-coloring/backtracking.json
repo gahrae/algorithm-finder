@@ -1,0 +1,55 @@
+{
+  "id": "backtracking",
+  "problem": "vertex-coloring",
+  "name": "Exact backtracking (branch and bound)",
+  "primarySource": "wiki-graph-coloring",
+  "draftedBy": "ai",
+  "summary": "Try colours vertex by vertex, undoing choices that lead nowhere. Once a colouring with k colours is found, only search for colourings with fewer than k. When the search ends, the best one found is the minimum.",
+  "intuition": [
+    "Trying every assignment of k colours to n vertices means kⁿ cases, which is hopeless beyond tiny graphs [@wiki-graph-coloring|Exact algorithms]. Backtracking cuts this down by abandoning a partial colouring as soon as two neighbours clash.",
+    "The bound does the rest: a branch is dropped as soon as it would need as many colours as the best colouring already known. Colours are also interchangeable, so a new colour is only ever tried once per vertex."
+  ],
+  "complexity": {
+    "time": "Exponential in the worst case",
+    "space": "O(V)",
+    "reasoning": "The search tree can grow exponentially, because finding the chromatic number is NP-hard [@wiki-graph-coloring|Computational complexity]. Better worst-case bounds exist, for example O(2ⁿ n) by inclusion–exclusion [@wiki-graph-coloring|Exact algorithms], but this simple search is often fast on sparse graphs. This page stops after 500,000 search steps."
+  },
+  "guarantee": "Exact: the minimum number of colours, when it finishes within the step limit.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Small graphs, or when you must prove that fewer colours are impossible.",
+  "worksWell": [
+    {
+      "text": "Proves the minimum on the 7-vertex graph that fools DSatur: 3 colours, in 16 search steps.",
+      "preset": "dsatur-trap",
+      "compare": [
+        "dsatur"
+      ]
+    },
+    {
+      "text": "Even 45 vertices can be fine on a sparse map-like graph: it proves that 6 colours are needed after 242,316 search steps.",
+      "preset": "masts-45"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "On 55 masts with more overlap it gives up after 500,000 steps without a proof, while DSatur returns a 9-colour answer at once.",
+      "preset": "masts-55",
+      "compare": [
+        "dsatur"
+      ]
+    }
+  ],
+  "correctness": "Every proper colouring with fewer colours than the current best is reachable in the search tree, because the tree tries every allowed colour at every vertex, except colours that are just a renaming of one already tried. Only branches that cannot beat the best are cut. So when the search ends, no better colouring exists.",
+  "history": "Exponential-time colouring algorithms based on backtracking were developed in the early 1970s, around the time the chromatic number problem appeared among Karp's 21 NP-complete problems (1972) [@wiki-graph-coloring|History].",
+  "learnMore": [
+    {
+      "source": "wiki-graph-coloring",
+      "locator": "Exact algorithms"
+    },
+    {
+      "source": "erickson-nphard",
+      "locator": "Graph Coloring"
+    }
+  ]
+}

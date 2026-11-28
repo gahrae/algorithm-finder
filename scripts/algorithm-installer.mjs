@@ -1,10 +1,12 @@
 // Installs an algorithm draft (made on the site's #/author page) into the
 // project: writes the code and content files, adds new sources, registers the
-// algorithm in its problem's index.js and adds its review unit. Used by `npm run add-algorithm` and by
+// algorithm in its problem's index.js. Review units are discovered from the
+// files, so nothing else needs updating. Used by `npm run add-algorithm` and by
 // the dev server's "Save to project" button.
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { problemIds } from './project.mjs';
 
 export const FORMAT = 'algorithm-finder-draft/1';
 export const ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -34,10 +36,6 @@ export function addToIndex(text, problem, id) {
   return text.replace(list, `$1${items ? `${items}, ${ident}` : ident}]`);
 }
 
-/** Problems that exist, from the loaders in registry.js. */
-export function registryProblems(text) {
-  return [...text.matchAll(/^\s*'?([a-z0-9-]+)'?:\s*\(\)\s*=>\s*import\(/gm)].map((m) => m[1]);
-}
 
 /**
  * Check a bundle against the project. Returns a list of error strings;
@@ -46,7 +44,7 @@ export function registryProblems(text) {
 export function checkBundle(root, b) {
   const errors = [];
   if (!b || b.format !== FORMAT) return [`Not an algorithm draft (expected format "${FORMAT}").`];
-  const problems = registryProblems(readFileSync(join(root, 'src/algorithms/registry.js'), 'utf8'));
+  const problems = problemIds(root);
   if (!problems.includes(b.problem)) errors.push(`Unknown problem "${b.problem}". Known: ${problems.join(', ')}.`);
   if (!ID_RE.test(b.id ?? '')) errors.push(`Id "${b.id}" must be lowercase words joined by hyphens, like "greedy-edge".`);
   if (!['new', 'replace'].includes(b.mode)) errors.push('mode must be "new" or "replace".');
@@ -62,7 +60,7 @@ export function checkBundle(root, b) {
 
   const c = b.content ?? {};
   if (c.id !== b.id || c.problem !== b.problem) errors.push('content.id and content.problem must match the draft.');
-  const sources = JSON.parse(readFileSync(join(root, 'src/content/sources.json'), 'utf8'));
+  const sources = allSources(root, b.problem);
   const all = { ...sources, ...(b.newSources ?? {}) };
   for (const [id, s] of Object.entries(b.newSources ?? {})) {
     if (!ID_RE.test(id)) errors.push(`New source id "${id}" must be lowercase words joined by hyphens.`);
@@ -76,10 +74,17 @@ export function checkBundle(root, b) {
   return [...new Set(errors)];
 }
 
+/** The shared sources plus the problem's own. */
+function allSources(root, problem) {
+  const shared = JSON.parse(readFileSync(join(root, 'src/content/sources.json'), 'utf8'));
+  const own = join(root, `src/problems/${problem}/sources.json`);
+  return { ...shared, ...(existsSync(own) ? JSON.parse(readFileSync(own, 'utf8')) : {}) };
+}
+
 function paths(b) {
   return {
-    code: `src/algorithms/${b.problem}/${b.id}.js`,
-    content: `src/content/algorithms/${b.problem}/${b.id}.json`,
+    code: `src/problems/${b.problem}/${b.id}.js`,
+    content: `src/problems/${b.problem}/${b.id}.json`,
   };
 }
 
@@ -100,15 +105,18 @@ export function installDraft(root, b) {
 
   const code = b.code.includes('SPDX-License-Identifier') ? b.code : SPDX + b.code;
   write(p.code, code.endsWith('\n') ? code : code + '\n');
-  write(p.content, JSON.stringify(b.content, null, 2) + '\n');
+  // Review units are discovered from the files; draftedBy marks who wrote it.
+  write(p.content, JSON.stringify({ ...b.content, draftedBy: b.author === 'ai' ? 'ai' : 'person' }, null, 2) + '\n');
 
   const newSources = Object.entries(b.newSources ?? {});
   if (newSources.length) {
-    const file = 'src/content/sources.json';
-    const sources = JSON.parse(readFileSync(join(root, file), 'utf8'));
+    // New sources go in the problem's own sources.json, never the shared file.
+    const file = `src/problems/${b.problem}/sources.json`;
+    const sources = existsSync(join(root, file)) ? JSON.parse(readFileSync(join(root, file), 'utf8')) : {};
+    const known = allSources(root, b.problem);
     let added = 0;
     for (const [id, s] of newSources) {
-      if (!sources[id]) {
+      if (!known[id]) {
         sources[id] = s;
         added++;
       }
@@ -117,23 +125,8 @@ export function installDraft(root, b) {
   }
 
   if (b.mode === 'new') {
-    const indexFile = `src/algorithms/${b.problem}/index.js`;
+    const indexFile = `src/problems/${b.problem}/index.js`;
     write(indexFile, addToIndex(readFileSync(join(root, indexFile), 'utf8'), b.problem, b.id));
-
-    const manFile = 'src/content/manifest.json';
-    const manifest = JSON.parse(readFileSync(join(root, manFile), 'utf8'));
-    const unit = {
-      id: `algorithm/${b.problem}/${b.id}`,
-      title: `Algorithm: ${b.id}`,
-      author: b.author === 'ai' ? 'ai' : 'human',
-      problem: b.problem,
-      algorithm: b.id,
-      files: [p.content, p.code],
-    };
-    let last = -1;
-    manifest.units.forEach((u, i) => u.problem === b.problem && (last = i));
-    manifest.units.splice(last === -1 ? manifest.units.length : last + 1, 0, unit);
-    write(manFile, JSON.stringify(manifest, null, 2) + '\n');
   }
   return { changed, reviewUnit: `algorithm/${b.problem}/${b.id}`, page: `/problem/${b.problem}/${b.id}/` };
 }

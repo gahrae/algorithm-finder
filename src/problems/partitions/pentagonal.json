@@ -1,0 +1,57 @@
+{
+  "id": "pentagonal",
+  "problem": "partitions",
+  "name": "Euler's pentagonal number recurrence",
+  "primarySource": "wiki-partition-function",
+  "draftedBy": "ai",
+  "summary": "Compute p(0), p(1), …, p(n) in turn with p(m) = p(m − 1) + p(m − 2) − p(m − 5) − p(m − 7) + p(m − 12) + p(m − 15) − …, where the offsets are the generalised pentagonal numbers.",
+  "intuition": [
+    "Euler's pentagonal number theorem says that (1 − x)(1 − x²)(1 − x³)… expands to 1 − x − x² + x⁵ + x⁷ − x¹² − …, with almost everything cancelling [@wiki-pentagonal-number-theorem]. That product is the reciprocal of the generating function for p(n), and multiplying the two together gives this recurrence [@wiki-pentagonal-number-theorem|Partition recurrence].",
+    "Offsets beyond m contribute nothing, and the pentagonal numbers grow like 3j²/2, so only about √m terms are needed for p(m) [@wiki-partition-function|Recurrence relations]."
+  ],
+  "complexity": {
+    "time": "O(n√n) additions",
+    "space": "O(n)",
+    "reasoning": "Computing p(m) uses the terms for j up to about √(2m/3), two per j, so about 1.6√m additions; summing over m up to n gives O(n√n) [@wiki-partition-function|Recurrence relations]."
+  },
+  "guarantee": "Exact count. Here n is limited to 200, where p(n) is still an exact JavaScript number.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "You need p(n) or a table of p(0) … p(n) for larger n.",
+  "worksWell": [
+    {
+      "text": "p(100) = 190,569,292 after 1,004 additions and subtractions, against 5,050 for the table method.",
+      "preset": "n-100",
+      "compare": [
+        "count-dp"
+      ]
+    },
+    {
+      "text": "For n = 30, 158 additions against 465.",
+      "preset": "n-30",
+      "compare": [
+        "count-dp"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Only the plain count: unlike the table method, it does not give counts with restricted part sizes along the way.",
+      "preset": "n-12",
+      "compare": [
+        "count-dp"
+      ]
+    }
+  ],
+  "correctness": "Euler's pentagonal number theorem gives the product (1 − x)(1 − x²)… as an alternating series in the generalised pentagonal powers. Multiplying it by the generating function Σ p(n)xⁿ gives 1, and comparing coefficients of xᵐ gives exactly this recurrence, with p(0) = 1 and p of a negative number taken as 0 [@wiki-pentagonal-number-theorem|Partition recurrence].",
+  "history": "The pentagonal number theorem is Euler's [@wiki-pentagonal-number-theorem]. Wikipedia illustrates his method of computing p(40) with a sliding ruler of plus and minus signs [@wiki-partition-function|Generating function].",
+  "learnMore": [
+    {
+      "source": "wiki-partition-function",
+      "locator": "Recurrence relations"
+    },
+    {
+      "source": "wiki-pentagonal-number-theorem"
+    }
+  ]
+}

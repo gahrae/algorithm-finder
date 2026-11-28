@@ -1,0 +1,35 @@
+{
+  "id": "distance-grid",
+  "problem": "medial-axis",
+  "name": "Exact distances on a grid",
+  "primarySource": "wiki-distance-transform",
+  "draftedBy": "ai",
+  "summary": "Cover the shape with a grid and measure the true straight-line distance from each inside cell to the nearest edge. Keep the cells on a ridge of that distance map.",
+  "intuition": [
+    "A distance transform labels each cell with its distance to the boundary, and the answer depends on the metric: Euclidean, city-block or chessboard [@wiki-distance-transform]. Using the real straight-line distance puts the ridges where the medial axis actually is.",
+    "Here the distance comes straight from the polygon: each cell is measured against every edge. The ridge test is the same as in the grassfire method."
+  ],
+  "complexity": {
+    "time": "O(cells × n)",
+    "space": "O(cells)",
+    "reasoning": "Every inside cell is measured against all n edges. Exact Euclidean distance transforms on an image grid can be computed faster, but need special care [@wiki-distance-transform]."
+  },
+  "guarantee": "Approximate. Points are cell centres, so on a straight piece of axis they are up to half a cell off it. The kept cells need not be connected.",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "You have the polygon, want a quick picture of its skeleton, and half a cell of error is fine.",
+  "worksWell": [
+    { "text": "Slanted edges are no problem: on the triangle it keeps 78 cells with a mean gap of 3.7 px, where city-block distances give 248 cells and 43 px.", "preset": "triangle", "compare": ["grassfire"] },
+    { "text": "Inward corners: on the L shape the ridge bends round the inward corner, with a mean gap of 4.8 px against 9.7 px for city-block distances.", "preset": "l-shape", "compare": ["grassfire"] }
+  ],
+  "fallsShort": [
+    { "text": "Every cell is measured against every edge, so cost grows with the number of edges: 23,460 distance evaluations on the bumpy rectangle, against 2,040 cell updates for the grassfire passes.", "preset": "noisy-rectangle", "compare": ["grassfire"] },
+    { "text": "It is never better than the grid allows. On the rectangle the axis runs between two rows of cell centres, so both rows are kept and the mean gap is 5.7 px; the Voronoi method's gap is 0.", "preset": "rectangle", "compare": ["voronoi-samples"] }
+  ],
+  "correctness": "Each cell's value is its exact distance to the boundary. On the medial axis that distance function has a ridge, because the two closest boundary points pull the distance down on either side [@wiki-topological-skeleton|Ridges of the distance function]. Testing for a peak along rows and columns finds most ridge cells, but it is a heuristic: it can miss ridge cells and keep cells next to them.",
+  "history": "Distance transforms are a standard tool in image processing, used for skeletons and for motion planning [@wiki-distance-transform]. This brute-force version trades speed for simplicity.",
+  "learnMore": [
+    { "source": "wiki-distance-transform" },
+    { "source": "skimage-morphology", "locator": "medial_axis" }
+  ]
+}

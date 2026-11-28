@@ -1,0 +1,34 @@
+{
+  "id": "earliest-start",
+  "problem": "job-scheduling",
+  "name": "Earliest start first",
+  "primarySource": "wiki-interval-scheduling",
+  "draftedBy": "ai",
+  "summary": "Sort the jobs by when they start. Keep each job that does not clash with one already kept. It looks natural, but it is not optimal.",
+  "intuition": [
+    "This is what a first-come, first-served booking desk does: deal with requests in time order and accept whatever still fits.",
+    "The trouble is that an early job can be very long. Accepting it can force you to reject many shorter jobs that would have fitted in the same time [@wiki-interval-scheduling|Unweighted]."
+  ],
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)",
+    "reasoning": "A sort by start time, then one pass. The code here checks each job against every job already kept, which is O(n²) in the worst case; checking only against the last kept job would be enough, since kept jobs are in start order and do not overlap."
+  },
+  "guarantee": "None. It always returns a valid schedule, but it can be far from the largest [@wiki-interval-scheduling|Unweighted].",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "Only as a counterexample, or when requests must be answered in arrival order.",
+  "worksWell": [
+    { "text": "When a short job sits between two longer ones, starting first happens to be the right choice: it keeps 2 jobs here, where shortest job first keeps 1.", "preset": "short-bridge", "compare": ["shortest-first"] }
+  ],
+  "fallsShort": [
+    { "text": "One long job that starts first: it keeps that job and nothing else, 1 job where 4 were possible [@wiki-interval-scheduling|Unweighted].", "preset": "long-first", "compare": ["earliest-finish"] },
+    { "text": "Meeting room requests: the four-hour Workshop is accepted early and blocks the afternoon, so only 4 of a possible 6 meetings fit.", "preset": "room-bookings", "compare": ["earliest-finish"] }
+  ],
+  "correctness": "It never keeps two overlapping jobs, so its answer is always a valid schedule. It is not always a largest one: the long-first example is a counterexample, and Erickson lists this rule among the greedy strategies to test with a small input [@erickson-greedy|Exercises].",
+  "history": "Wikipedia lists earliest start as one of the rules that may look promising at first sight but do not find the optimal solution, citing Kleinberg and Tardos's textbook [@wiki-interval-scheduling|Unweighted].",
+  "learnMore": [
+    { "source": "wiki-interval-scheduling", "locator": "Unweighted" },
+    { "source": "erickson-greedy", "locator": "Exercises" }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "shortest-common-superstring",
+  "name": "Shortest common superstring",
+  "short": "Shortest superstring",
+  "family": "sets-strings",
+  "catalogueId": "Shortest_Common_Superstring",
+  "summary": "Find the shortest string that contains each of a set of strings as a contiguous piece.",
+  "statement": {
+    "input": "A set of strings s₁, …, sₙ.",
+    "output": "A shortest string S that contains every sᵢ as a substring."
+  },
+  "primarySource": "skiena-repo-shortest-common-superstring",
+  "draftedBy": "ai",
+  "aka": ["shortest superstring", "SCS (superstring)", "string assembly", "fragment assembly", "overlap merging"],
+  "phrasings": [
+    "assemble DNA reads into one sequence",
+    "merge overlapping fragments into the shortest text",
+    "pack several strings into one buffer by sharing overlaps",
+    "smallest string containing all these words",
+    "reconstruct a string from overlapping pieces"
+  ],
+  "cues": [
+    "Each string must appear **contiguously** in the answer. If its characters may be spread out, that is the shortest common supersequence, a different problem [@wiki-shortest-common-supersequence].",
+    "The saving comes from **overlaps**: the end of one string matching the start of another.",
+    "Strings that occur inside another can be ignored, since any superstring of the rest contains them."
+  ],
+  "intro": [
+    "Skiena describes an application to sparse matrix compression: cut the rows into runs, store one superstring of the runs, and keep a pointer to where each run starts [@skiena-repo-shortest-common-superstring]. Genome assembly is the best known use: reads of DNA are merged by their overlaps [@wiki-sequence-assembly].",
+    "Finding the shortest superstring is NP-hard, and even approximating it within some constant factor is hard (it is APX-complete) [@wiki-shortest-common-supersequence|Shortest common superstring]. The simple greedy merge is conjectured to be within a factor 2, and for a handful of strings an exact answer is cheap."
+  ],
+  "recommendations": [
+    { "when": "Many strings, or a good answer fast", "use": "greedy-merge", "why": "Merge the largest overlap first; conjectured within a factor 2, proven within about 3.4 [@wiki-shortest-common-supersequence|Greedy algorithm]." },
+    { "when": "Up to about 15 strings, and you need the shortest", "use": "subset-dp", "why": "O(2ⁿ n²) instead of n! orders, by the Held–Karp method [@wiki-held-karp]." },
+    { "when": "Very few strings, or checking another method", "use": "permutations", "why": "Simple and clearly correct, but n! orders." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "count", "text": "How many strings (after dropping any that sit inside another)?", "options": [
+        { "value": "few", "label": "Up to about 8" },
+        { "value": "some", "label": "Up to about 15" },
+        { "value": "many", "label": "More" }
+      ] },
+      { "id": "need", "text": "Do you need the shortest superstring, or a short one?", "options": [
+        { "value": "best", "label": "The shortest" },
+        { "value": "good", "label": "A short one is fine" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "count": "many" }, "use": "greedy-merge", "reason": "Exact methods are exponential; greedy is conjectured to be within a factor 2 of the shortest [@wiki-shortest-common-supersequence|Greedy algorithm]." },
+      { "if": { "need": "best", "count": "few" }, "use": "permutations", "reason": "With up to 8 strings, trying every order is quick and easy to trust." },
+      { "if": { "need": "best" }, "use": "subset-dp", "reason": "The Held–Karp subset method gives the exact answer in O(2ⁿ n²) [@wiki-held-karp]." },
+      { "if": {}, "use": "greedy-merge", "reason": "Simple and usually close to the shortest; check small cases with an exact method." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Longest_Common_Substring", "note": "Listed as related by Skiena's repository; overlaps between strings are common substrings at their ends [@skiena-repo-shortest-common-superstring]." },
+    { "type": "related", "target": "Traveling_Salesman_Problem", "note": "Ordering the strings to maximise total overlap is a path through all of them, so the Held–Karp method for the travelling salesman problem carries over [@wiki-held-karp]." },
+    { "type": "related", "target": "Set_Cover", "note": "Wikipedia shows a reduction to weighted set cover that gives an O(log n) approximation [@wiki-shortest-common-supersequence|Shortest common superstring]." },
+    { "type": "related", "target": "Suffix_Trees_and_Arrays", "note": "Listed as related by Skiena's repository; suffix structures speed up computing all overlaps [@skiena-repo-shortest-common-superstring]." },
+    { "type": "related", "target": "Text_Compression", "note": "Listed as related by Skiena's repository [@skiena-repo-shortest-common-superstring]." }
+  ],
+  "libraries": [
+    { "name": "Implementations listed by the Stony Brook repository", "lang": "Various", "source": "skiena-repo-shortest-common-superstring", "note": "We did not find a well-established JavaScript library for this problem. Skiena's repository lists genome assemblers such as CAP and the Celera Assembler [@skiena-repo-shortest-common-superstring]." }
+  ],
+  "workedExample": {
+    "title": "When the biggest overlap is the wrong one",
+    "steps": [
+      "**Situation.** Three strings: cabababab, babababa and ababababc. You want the shortest string containing all three.",
+      "**Run.** [#greedy-bad|Load the greedy trap|greedy-merge,subset-dp]. Greedy sees that cabababab and ababababc overlap by 8 characters, more than any other pair, and merges them first. Nothing overlaps babababa after that, so it is added on the end: length 18.",
+      "**The shortest.** The subset method puts babababa in the middle: cabababab overlaps it by 7, and it overlaps ababababc by 7, giving cabababababc, length 12.",
+      "**How bad can greedy get?** It is conjectured never to be more than twice the shortest, and proven to be within about 3.4 [@wiki-shortest-common-supersequence|Greedy algorithm]. Here the ratio is 1.5.",
+      "**Where greedy is fine.** [#dna-reads|Load DNA reads|greedy-merge,permutations]. Eight shuffled reads cut from one sequence: greedy rebuilds the 38 letters they cover, the shortest possible, while trying every order needs 40,320 orders to confirm it."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-shortest-common-supersequence", "locator": "Shortest common superstring" },
+    { "source": "wiki-held-karp" },
+    { "source": "skiena-adm", "locator": "catalogue entry on shortest common superstring" }
+  ]
+}

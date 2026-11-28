@@ -2,7 +2,7 @@
 
 ## Review workflow
 
-Content and code can be drafted with AI. Each piece belongs to a **review unit** in `src/content/manifest.json` (a problem page, an algorithm's content plus its code, shared code, presets, the bibliography, the catalogue). Until a person reviews a unit, its page shows "Drafted with AI assistance and not yet reviewed".
+Content and code can be drafted with AI. Each piece belongs to a **review unit**, found automatically from the folders by `scripts/project.mjs`: a problem page (its problem.json, sources and presets), a problem's shared code, each algorithm (its write-up and code), plus the shared bibliography, catalogue and helpers. Until a person reviews a unit, its pages show a small "Not yet reviewed" label.
 
 ```sh
 npm run review                     # all units and their status
@@ -48,23 +48,72 @@ Then `npm test`, read the page, and get it reviewed.
 
 ## Adding one algorithm by hand
 
-Example: greedy edge matching for TSP, id `greedy`.
+Copy a sibling pair in the problem's folder (`src/problems/<problem>/<algo>.js` and `<algo>.json`), rewrite both, and add the import to the list in that folder's `index.js`. Nothing else needs editing: review units, search and the catalogue all find it by themselves. Then `npm test`.
 
-1. **Code.** Copy a sibling such as `src/algorithms/tsp/nearest-neighbour.js` to `greedy.js`. Keep the same shape: export `meta` (`id`, `name`, `exact`, `maxN`), `pseudocode` (one string per line) and `solve(points)`. `solve` returns the same fields as its siblings (TSP: `tour`, `length`, `trace`, `stats`). Inside, call `trace.push({ line, ... })` at each step you want the playground to show; `line` is the 1-based pseudocode line being executed.
-2. **Register it** in `src/algorithms/tsp/index.js` (each problem has its own `index.js`). It now appears in the playground picker and the comparison table.
-3. **Content.** Copy `src/content/algorithms/tsp/nearest-neighbour.json` to `greedy.json` and rewrite it. Cite claims with `[@source-id]`, adding new sources to `sources.json`; `primarySource` must be free. Each works well / falls short item can name a `preset` and, if the claim compares against another algorithm, `"compare": ["other-id"]`.
-4. **Review unit.** Add to `src/content/manifest.json`:
-   `{ "id": "algorithm/tsp/greedy", "title": "Algorithm: greedy", "author": "human", "problem": "tsp", "algorithm": "greedy", "files": ["src/content/algorithms/tsp/greedy.json", "src/algorithms/tsp/greedy.js"] }`
-5. **Tests.** `npm test`. TSP algorithms are checked automatically from `index.js` (valid tour, correct length, trace lines in range). Shortest-path algorithms need adding to the Floyd–Warshall comparison in `test/shortest-path.test.js`. Add a test in `test/presets.test.js` for any claim tied to a preset.
-6. **Look at it** with `npm run dev`, then mark it reviewed. Human-written units also start as "not yet reviewed", so someone other than the author can check them.
+## Adding a problem
 
-## Adding a problem family
+Every problem lives in one folder, `src/problems/<id>/`, and nothing outside that folder needs editing: the site, search, catalogue, review status and tests discover it. Good examples to copy: `sorting` (array kind), `string-matching` (text kind), `tsp` (points), `shortest-path` (graph).
 
-1. **Algorithms.** `src/algorithms/<problem>/<algo>.js`, each exporting `meta`, `pseudocode` (array of lines) and `solve()`, which returns its answer plus a trace from `createTrace()`. Each trace step's `line` is a 1-based pseudocode line.
-2. **Register** them: list them in a new `src/algorithms/<problem>/index.js` and add one loader line for the problem in `src/algorithms/registry.js`.
-3. **Input type.** Points and graphs exist (`src/playground/tsp-adapter.js`, `graph-adapter.js`). A new input type (arrays, strings, intervals) needs an adapter and a view in `src/viz/`.
-4. **Presets** in `src/playground/presets.js`, one for every claim you want to demonstrate.
-5. **Content.** `src/content/problems/<problem>.json` and `src/content/algorithms/<problem>/<algo>.json`. Copy the TSP files for the shape. Add any new sources to `sources.json`, with a free one as `primarySource`.
-6. **Catalogue.** Set `"built": "<problem>"` on the matching entry in `catalogue.json`.
-7. **Review units.** Add entries to `manifest.json`.
-8. **Tests.** Correctness against an oracle (brute force or an independent algorithm), and one test per preset-backed claim.
+### 1. Scaffold
+
+```sh
+npm run new-problem -- convex-hull points Convex_Hull geometry
+```
+
+Arguments: id (lowercase-hyphenated), input kind, the Skiena catalogue id (`src/content/catalogue.json`) and the family. This creates the folder and `test/problems/<id>.test.js`.
+
+### 2. Folder contents
+
+| File | What it is |
+| --- | --- |
+| `problem.json` | The page: summary, statement, recognition cues, guided questions, recommendations, related problems, libraries, worked example, further reading. Copy the shape from `sorting/problem.json`. |
+| `sources.json` | Sources only this problem cites. Never redefine an id that is in `src/content/sources.json`. |
+| `presets.js` | `export const presets = [{ id, name, input: () => value }]`. One preset per claim you want to demonstrate. |
+| `index.js` | `algorithms` (display order), `presets`, `kind`, `defaults` (two algorithm ids shown first), `options` (kind settings), and optionally `edgeCases()`, `validate()`, `check()`, `compare()`, `resultsNote()`, `resultsTable()`, `run()`, `view`. |
+| `<algo>.js` + `<algo>.json` | One pair per algorithm: MIT-headed code with `meta`, `pseudocode`, `solve()`, and its write-up. |
+| other `*.js` | Shared helpers for this problem only. You may import another problem's helper read-only (e.g. `../shortest-path/graph.js`). |
+
+### 3. Input kinds
+
+Pick the kind whose input fits. Each kind file documents its input shape, options and the trace-step fields it can draw:
+
+| Kind | Input | Good for | Read |
+| --- | --- | --- | --- |
+| `points` | `[{x, y}]` in a 600 × 400 area | geometry, TSP-like | `src/playground/kinds/points.js`, `src/viz/points-view.js` |
+| `graph` | `{ nodes, edges, directed, s?, t? }` | any graph problem | `src/playground/kinds/graph.js`, `src/viz/graph-view.js` |
+| `array` | `{ values: number[], ...params }` | sorting, searching, selection | `src/playground/kinds/array.js` |
+| `text` | `{ text, pattern, ... }` string fields | strings, sequences | `src/playground/kinds/text.js` |
+| `grid` | `{ matrix: number[][], ... }` | linear algebra, DP tables | `src/playground/kinds/grid.js` |
+| `records` | `{ rows: [{...}], ...params }` | knapsack items, jobs, sets, bins | `src/playground/kinds/records.js` |
+| `number` | `{ n, ... }` | generation, number theory, dates | `src/playground/kinds/number.js` |
+
+Every step can also carry `table`, `list`/`listTitle` and `output` (`src/viz/extras.js`), plus `line` (1-based pseudocode line), `note` (one sentence) and `vars`.
+
+If a problem needs a drawing no kind offers, export `view` from `index.js`: a function returning `{ el, render(input, step, { inputOnly }) }` (see the kinds' own `create...View` functions). Keep it in the problem's folder. Don't edit shared kind files for one problem.
+
+### 4. Algorithms
+
+- `solve(input)` (graph kind: `solve(graph, s, t)`) returns the answer fields your `validate()` checks, a `summary` object (its keys become results-table columns, e.g. `{ Comparisons: 57 }`), and `trace` from `createTrace()` ended with `trace.finish(...)`. Return `{ error: '...' }` to refuse an input (e.g. too large for an exponential method).
+- Start every file with the two-line MIT header.
+- Pseudocode is our own wording. Never copy it from a book.
+- Count something meaningful (comparisons, steps, nodes explored) so claims can quote numbers.
+- Survive empty and tiny inputs. List them in `edgeCases()`; the general test runs them.
+- Keep traces to about 1,500 steps (`createTrace(limit)` drops the rest but keeps the final state).
+
+### 5. Write-ups and citations (the rules that matter most)
+
+1. **Fetch the source first.** Find the sentence before you write the claim. Free sources: Erickson's *Algorithms* (`jeffe.cs.illinois.edu/teaching/algorithms/`, plus lecture notes), Sedgewick & Wayne's algs4 site, Wikipedia (raw text: `index.php?title=X&action=raw`), cp-algorithms, the Stony Brook repository page for the problem (`algorist.com/problems/<CatalogueId>.html`), and papers that are freely hosted. Check every URL loads.
+2. **Cite with a locator** where possible: `[@erickson-recursion|Quicksort]`, `[@algs4-quicksort]`. The main source (`primarySource`) of the problem and of each algorithm must be free.
+3. **Probe, then write, then test.** Run the algorithms on each preset, read the numbers, then write "works well / falls short" claims that match, then lock every quoted number in `test/problems/<id>.test.js`. If the literature and a small preset disagree, say both.
+4. **"Show me" comparisons are explicit.** Add `"compare": ["other-id"]` to a claim only when the claim is a comparison.
+5. Books like Skiena's and CLRS go in `learnMore` only, with a chapter or section; never copy from them.
+6. Plain, direct English. No em-dashes in page text.
+
+### 6. Check it
+
+```sh
+PROBLEMS=<id> npx vitest run test/all-problems.test.js test/problems/<id>.test.js
+npm run dev     # then open /problem/<id>/
+```
+
+The general test runs every algorithm on every preset and edge case, validates answers and traces, and checks that all citations, presets and comparisons resolve. Then look at the page: every preset, every "Show me" button, the guided questions, and the browser console.

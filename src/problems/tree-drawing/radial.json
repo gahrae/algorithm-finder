@@ -1,0 +1,64 @@
+{
+  "id": "radial",
+  "problem": "tree-drawing",
+  "name": "Radial drawing",
+  "primarySource": "wiki-radial-tree",
+  "draftedBy": "ai",
+  "summary": "Put the root in the middle and each level on a circle around it. Here a tidy level drawing is bent round: its columns become angles and its levels become rings.",
+  "intuition": [
+    "A level drawing can be turned into a radial one by a change from cartesian to polar coordinates, with vertices on concentric circles by level [@rusu-trees|Level-Based Approach].",
+    "Each generation goes on a new, outer orbit. Since the length of an orbit grows with its radius, there tends to be more room for the vertices further out, where trees usually have the most [@wiki-radial-tree]."
+  ],
+  "complexity": {
+    "time": "Same as the level drawing it starts from, plus O(n)",
+    "space": "O(n)",
+    "reasoning": "One angle and one radius per vertex after the tidy drawing."
+  },
+  "guarantee": "No promise of a crossing-free drawing: radial drawings do not always guarantee planarity [@rusu-trees|Level-Based Approach]. Straight edges between rings can cut across a neighbouring sector.",
+  "exact": false,
+  "ease": "Easy (given a level drawing)",
+  "chooseWhen": "Wide, shallow trees, or when the root is the centre of attention.",
+  "worksWell": [
+    {
+      "text": "Wide, shallow tree: the closest two vertices are 58 pixels apart, against 31 in the level drawings.",
+      "preset": "bushy",
+      "compare": [
+        "tidy"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Edges can cross: on this deep 17-vertex tree the radial drawing has 1 crossing, where the level drawings have none. In our tests, 4 of 40 random trees came out with a crossing.",
+      "preset": "deep",
+      "compare": [
+        "tidy"
+      ]
+    },
+    {
+      "text": "Deep, narrow trees waste the middle and crowd the inner rings: on the lopsided tree the closest pair is 57 pixels apart, against 90 for the level drawings.",
+      "preset": "lopsided",
+      "compare": [
+        "tidy"
+      ]
+    },
+    {
+      "text": "Levels are rings, not lines, so comparing depths by eye is harder: on the company chart the closest pair drops from 80 pixels to 42.",
+      "preset": "org-chart",
+      "compare": [
+        "tidy"
+      ]
+    }
+  ],
+  "correctness": "Columns map to angles in order and levels to increasing radii, so each level's left-to-right order becomes clockwise order on its ring. That keeps the vertices of a subtree within its range of angles, but an edge is a straight chord, and a long chord from an inner ring can cut through a neighbouring sector, which is how crossings appear.",
+  "history": "Radial trees date back to the early 20th century; a 1924 organisation chart is a well-known example [@wiki-radial-tree].",
+  "learnMore": [
+    {
+      "source": "wiki-radial-tree"
+    },
+    {
+      "source": "rusu-trees",
+      "locator": "Level-Based Approach"
+    }
+  ]
+}

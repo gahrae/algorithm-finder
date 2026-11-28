@@ -1,0 +1,36 @@
+{
+  "id": "dmp",
+  "problem": "planarity",
+  "name": "Path addition (Demoucron–Malgrange–Pertuiset)",
+  "primarySource": "kohnert-dmp",
+  "draftedBy": "ai",
+  "summary": "Draw one cycle, then keep adding paths. Each leftover piece of the graph (a fragment) can only go into a face that touches all its attachment points. If a piece has no such face the graph is not planar; if it has exactly one, it must go there.",
+  "intuition": [
+    "Start from an embedded cycle. A fragment is either a leftover edge between drawn vertices, or a leftover connected piece together with the edges that attach it; its admissible faces are the faces that contain all its attachment vertices [@kohnert-dmp].",
+    "Each step embeds one path of a fragment between two attachment vertices, splitting a face in two. Fragments with a single admissible face go first; when every fragment has two or more, any choice works [@kohnert-dmp]. The algorithm assumes a biconnected graph, so the graph is split into blocks first and their embeddings glued together at the shared vertices [@kohnert-dmp] [@patrignani-planarity|Properties and Characterizations of Planar Graphs]."
+  ],
+  "complexity": {
+    "time": "O(V²) with care",
+    "space": "O(V + E)",
+    "reasoning": "Kohnert gives O(|V|²) [@kohnert-dmp] and Patrignani calls it a quadratic-time algorithm [@patrignani-planarity|Cycle-Based Algorithms]. This page recomputes all fragments after every path, which is slower but simpler."
+  },
+  "guarantee": "Exact. For a planar graph it returns the faces of a crossing-free drawing.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "You want an exact test and the embedding, with code you can follow.",
+  "worksWell": [
+    { "text": "The street grid is out of reach for brute force (over 21 million rotation systems); path addition embeds it with 10 paths and 12 faces.", "preset": "grid", "compare": ["rotation-search"] },
+    { "text": "Petersen graph: the counts can't decide, but after one path a fragment is left with no admissible face, so it is not planar.", "preset": "petersen", "compare": ["euler-bound"] },
+    { "text": "Two K4s sharing a vertex: each block is embedded on its own (4 paths in all) and the results glued at D, giving 7 faces.", "preset": "blocks" }
+  ],
+  "fallsShort": [
+    { "text": "When it says \"not planar\" it shows a stuck fragment, not a Kuratowski subgraph you can check by eye; extracting one takes more work. Linear-time methods exist too [@wiki-planarity-testing].", "preset": "k5" }
+  ],
+  "correctness": "If the graph is planar, every step keeps a partial drawing that can still be extended to a drawing of the whole graph: a forced fragment has only one place to go, and when all fragments have at least two admissible faces, competing fragments have exactly the same two faces, so any choice can be completed [@kohnert-dmp]. So a fragment with no admissible face proves the graph is not planar.",
+  "history": "Published by G. Demoucron, Y. Malgrange and R. Pertuiset in 1964 [@kohnert-dmp]. Patrignani notes it is the only planarity algorithm he knows that never has to change an earlier part of its drawing [@patrignani-planarity|Cycle-Based Algorithms]. Hopcroft and Tarjan's 1974 path-addition algorithm was the first to run in linear time [@patrignani-planarity|History of Planarity Algorithms].",
+  "learnMore": [
+    { "source": "kohnert-dmp" },
+    { "source": "patrignani-planarity", "locator": "Cycle-Based Algorithms" },
+    { "source": "wiki-planarity-testing" }
+  ]
+}

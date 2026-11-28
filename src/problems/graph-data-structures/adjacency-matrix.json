@@ -1,0 +1,32 @@
+{
+  "id": "adjacency-matrix",
+  "problem": "graph-data-structures",
+  "name": "Adjacency matrix",
+  "primarySource": "erickson-graphs",
+  "draftedBy": "ai",
+  "summary": "An n × n table of 0s and 1s: the cell in row u, column v says whether there is an edge from u to v.",
+  "intuition": [
+    "Whether u and v are joined is a single look at one cell, in Θ(1) time [@erickson-graphs|Data Structures].",
+    "The price is that the table has a cell for every pair of vertices, joined or not. Listing the neighbours of v means reading v's whole row, even when v has only one neighbour [@erickson-graphs|Data Structures]."
+  ],
+  "complexity": {
+    "time": "Edge test O(1); listing a vertex's neighbours Θ(n); a full traversal Θ(n²)",
+    "space": "Θ(n²)",
+    "reasoning": "Each of the n rows has n cells, regardless of how many edges there are, so the matrix is only space-efficient for very dense graphs [@erickson-graphs|Data Structures]. A breadth-first search lists the neighbours of every vertex it reaches, n cells each."
+  },
+  "guarantee": "Exact. Constant-time edge tests; space and traversal cost grow with n² whatever the number of edges.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Small or dense graphs, or algorithms that keep asking whether two given vertices are joined.",
+  "worksWell": [
+    { "text": "Asking about one edge: a single read, where the adjacency list scans all 14 entries of A's list.", "preset": "follows", "compare": ["adjacency-list"] },
+    { "text": "A dense graph: 64 cells, the same as the adjacency lists, and the search reads 64 cells against the lists' 56. Nothing is wasted when most pairs are joined.", "preset": "complete", "compare": ["adjacency-list"] }
+  ],
+  "fallsShort": [
+    { "text": "A sparse grid: 900 cells for 49 edges, and the search reads all 900 of them, against 128 cells and 98 reads for adjacency lists.", "preset": "grid", "compare": ["adjacency-list"] },
+    { "text": "Reaching only part of the graph still costs a full row per vertex: 72 reads to visit 6 vertices, against 12 for adjacency lists.", "preset": "two-parts", "compare": ["adjacency-list"] }
+  ],
+  "correctness": "Cell [u][v] is set exactly when uv is an edge (and [v][u] too when the graph is undirected), so reading a row lists exactly v's neighbours and reading one cell answers the edge question.",
+  "history": "Erickson credits the adjacency matrix to Georges Brunel [@erickson-graphs|Data Structures]. Skiena's rule of thumb: 10,000 vertices means 100,000,000 entries, so forget about it [@skiena-repo-graph-ds].",
+  "learnMore": [{ "source": "erickson-graphs", "locator": "Data Structures" }, { "source": "wiki-adjacency-matrix", "locator": "Data structures" }]
+}

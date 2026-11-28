@@ -1,0 +1,31 @@
+{
+  "id": "unsorted-array",
+  "problem": "priority-queues",
+  "name": "Unsorted array",
+  "primarySource": "algs4-pq",
+  "draftedBy": "ai",
+  "summary": "Append new keys at the end. To pop, scan everything for the smallest key and swap it out.",
+  "intuition": [
+    "Insert works like pushing onto a stack. Pop looks through the whole array for the smallest key, like the inner loop of selection sort, swaps it with the last key and removes it [@algs4-pq|Array representation (unordered)].",
+    "All the work is put off until someone asks for the smallest key."
+  ],
+  "complexity": {
+    "time": "O(1) insert, O(n) pop",
+    "space": "O(n)",
+    "reasoning": "Insert writes one slot. Pop compares with every other key, n − 1 comparisons. Like the other simple arrays, one of the two operations takes linear time in the worst case [@algs4-pq|Elementary implementations]."
+  },
+  "guarantee": "Exact. Pop is always linear.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Many inserts and very few pops, or only a handful of keys.",
+  "worksWell": [
+    { "text": "Lots of inserts, few pops: 57 comparisons for 30 inserts and 2 pops, against 72 for the heap and 232 for the sorted array.", "preset": "mostly-inserts", "compare": ["binary-heap"] }
+  ],
+  "fallsShort": [
+    { "text": "Every pop scans whatever is left: 435 comparisons to insert 30 keys and pop them all, against 202 for the heap.", "preset": "fill-then-drain", "compare": ["binary-heap"] },
+    { "text": "An event simulation pops as often as it inserts: 380 comparisons against 197 for the heap.", "preset": "simulation", "compare": ["binary-heap"] }
+  ],
+  "correctness": "Pop compares the current minimum candidate with every key, so it returns the true smallest. Swapping the last key into the hole keeps all other keys in the array.",
+  "history": "One of the elementary implementations, built from stack code, that Sedgewick and Wayne use as a baseline [@algs4-pq|Elementary implementations].",
+  "learnMore": [{ "source": "algs4-pq", "locator": "Elementary implementations" }]
+}

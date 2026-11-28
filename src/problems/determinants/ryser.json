@@ -1,0 +1,34 @@
+{
+  "id": "ryser",
+  "problem": "determinants",
+  "name": "Ryser's formula",
+  "primarySource": "wiki-computing-permanent",
+  "draftedBy": "ai",
+  "summary": "Inclusion–exclusion over sets of columns: for each set S, multiply the row sums restricted to S, and add the products with alternating signs.",
+  "intuition": [
+    "The product of the row sums over a set S of columns counts every way to pick one entry per row from S, including picks that reuse a column. Inclusion–exclusion over all S cancels exactly the picks that reuse columns, leaving the permutations [@wiki-computing-permanent|Ryser formula].",
+    "Visiting the sets in Gray code order changes one column at a time, so each row sum is updated with one addition instead of recomputed."
+  ],
+  "complexity": {
+    "time": "O(2ⁿ n)",
+    "space": "O(n)",
+    "reasoning": "Evaluated directly, Ryser's formula takes O(2ⁿ n²) operations, or O(2ⁿ n) with Gray code order [@wiki-computing-permanent|Ryser formula]. Here: 2ⁿ − 1 subsets with n − 1 multiplications each, so 315 for 6 × 6 and 1,785 for 8 × 8."
+  },
+  "guarantee": "Exact for integers. The best known general exact method; still exponential, as expected for a #P-complete problem [@wiki-computing-permanent].",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Any permanent bigger than about 4 × 4.",
+  "worksWell": [
+    { "text": "On 8 × 8: 1,785 multiplications against 282,240 for trying every permutation.", "preset": "random-8", "compare": ["permanent-brute-force"] },
+    { "text": "Counts the 265 derangements of 6 items with 315 multiplications [@wiki-permanent|Enumeration].", "preset": "derangements-6", "compare": ["permanent-brute-force"] }
+  ],
+  "fallsShort": [
+    { "text": "Still exponential: each extra row doubles the number of subsets. Computing the permanent is #P-complete, even for 0/1 matrices [@wiki-computing-permanent].", "preset": "random-8" },
+    { "text": "On tiny matrices the bookkeeping does not pay: 14 multiplications for 3 × 3 against 12 for brute force.", "preset": "three", "compare": ["permanent-brute-force"] }
+  ],
+  "correctness": "For a fixed choice of one column per row, the product term appears in the row-sum product of every S that contains all the chosen columns. If the choice uses k distinct columns, the alternating signs over those supersets sum to zero unless k = n, so only true permutations survive, each counted once [@wiki-computing-permanent|Ryser formula].",
+  "history": "Due to H. J. Ryser in 1963, and still the best known general exact algorithm [@wiki-computing-permanent|Ryser formula].",
+  "learnMore": [
+    { "source": "wiki-computing-permanent", "locator": "Ryser formula" }
+  ]
+}

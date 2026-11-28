@@ -1,0 +1,63 @@
+{
+  "id": "colour-refinement",
+  "problem": "graph-isomorphism",
+  "name": "Colour refinement (1-WL)",
+  "primarySource": "wiki-colour-refinement",
+  "draftedBy": "ai",
+  "summary": "Start with every vertex the same colour. In each round, give each vertex a new colour based on its old colour and the colours of its neighbours. When the colours stop splitting, compare how many vertices of each colour G and H have.",
+  "intuition": [
+    "Colours carry more and more information: after one round they encode degree, after two the degrees of the neighbours, and so on. Running it on G and H together makes the colours comparable between them [@wiki-colour-refinement|Description].",
+    "If the colour counts differ, the graphs are certainly different. If they match, the graphs may or may not be isomorphic: the test is one-sided [@wiki-wl-test]. On this page it says yes only when every colour picks out exactly one vertex in each graph and that matching checks out."
+  ],
+  "complexity": {
+    "time": "O((n + m) log n)",
+    "space": "O(n + m)",
+    "reasoning": "It settles after at most n − 1 rounds, and a careful implementation runs in O((n + m) log n) [@wiki-colour-refinement|Complexity]. This page uses a simpler version that sorts every vertex's neighbour colours in every round."
+  },
+  "guarantee": "A 'no' is always right. It can also return 'can't tell': it never wrongly says yes, but it does not always decide.",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "A fast first filter: it rules out most non-isomorphic pairs before any search.",
+  "worksWell": [
+    {
+      "text": "Different degrees show up at once: after 3 rounds the colour counts differ, so the graphs are proved different without any search.",
+      "preset": "different-degrees",
+      "compare": [
+        "brute-force"
+      ]
+    },
+    {
+      "text": "On a random graph every vertex usually ends up with its own colour, and that gives the mapping directly. Here 4 rounds give 12 colours for 12 vertices. Colour refinement identifies almost all random graphs [@wiki-colour-refinement|Expressivity].",
+      "preset": "random-12"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "A hexagon and two triangles: both have 6 vertices, all of degree 2. Colour refinement cannot tell them apart [@wiki-colour-refinement|Expressivity]; backtracking proves they differ in 84 steps.",
+      "preset": "hexagon-triangles",
+      "compare": [
+        "degree-backtracking"
+      ]
+    },
+    {
+      "text": "In a regular graph every vertex has the same degree, so the colours never split [@wiki-colour-refinement]. Even for two drawings of the same cube it can only say 'can't tell'.",
+      "preset": "cube",
+      "compare": [
+        "degree-backtracking"
+      ]
+    }
+  ],
+  "correctness": "An isomorphism maps each vertex to one with the same degree and the same multiset of neighbour colours, round after round, so it preserves every colour. Hence isomorphic graphs always have equal colour counts, and different counts prove the graphs are different. When every colour has one vertex in each graph, the only candidate mapping is checked directly before saying yes.",
+  "history": "First used in Unger's GIT program for graph isomorphism, and described again soon after in a chemistry paper [@wiki-colour-refinement|History]. Weisfeiler and Leman described the general test in 1968 [@wiki-wl-test]. The same limit applies to message-passing graph neural networks: they can tell two graphs apart only if this test can [@wiki-wl-test|Weisfeiler Leman graph kernels].",
+  "learnMore": [
+    {
+      "source": "wiki-colour-refinement"
+    },
+    {
+      "source": "wiki-wl-test"
+    },
+    {
+      "source": "networkx-wl-hash"
+    }
+  ]
+}

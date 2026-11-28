@@ -1,0 +1,86 @@
+{
+  "id": "suffix-arrays",
+  "name": "Suffix trees and arrays",
+  "short": "Suffix arrays",
+  "family": "data-structures",
+  "catalogueId": "Suffix_Trees_and_Arrays",
+  "summary": "Preprocess a text once so that any later query string can be found in it quickly.",
+  "statement": {
+    "input": "A text S of length n, then a list of query strings.",
+    "output": "For each query, every position where it occurs in S."
+  },
+  "primarySource": "skiena-repo-suffix",
+  "draftedBy": "ai",
+  "aka": ["suffix array", "suffix tree", "suffix trie", "full-text index", "substring index", "PAT array"],
+  "phrasings": [
+    "search the same big text over and over",
+    "index a genome for fast lookups",
+    "find the longest repeated phrase",
+    "build a search index for a book",
+    "find all places a word appears without rescanning"
+  ],
+  "cues": [
+    "The **text stays the same** while many different queries arrive. For a single search, plain string matching is enough.",
+    "You need every position where a query occurs, not just whether a word is in a list (that is a dictionary).",
+    "Repeated or common substrings matter, as in DNA, plagiarism detection or compression."
+  ],
+  "intro": [
+    "Skiena calls suffix trees and arrays phenomenally useful for string problems: any substring of S is the beginning of some suffix, so a structure that holds all the suffixes can answer substring queries in time that depends on the query rather than the text [@skiena-repo-suffix].",
+    "A suffix tree answers a query in time linear in its length but uses a lot of memory, 10 to 20 times the text [@wiki-suffix-tree|Implementation]. A suffix array, the sorted list of suffix start positions, uses one number per character and finds a query by binary search [@wiki-suffix-array|Applications]."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "mnemonist provides a SuffixArray class built with Kärkkäinen and Sanders' linear-time algorithm [@mnemonist-suffix-array]. For one search, indexOf is enough." },
+    { "when": "Long or repetitive texts, many queries", "use": "prefix-doubling", "why": "About log n sorting rounds whatever the text, and O(m log n) per query [@cp-suffix-array|O(n log n) approach]." },
+    { "when": "Short, ordinary text", "use": "naive-sort", "why": "Simplest to write; ordinary suffixes differ quickly, so the sort is cheap." },
+    { "when": "Tiny texts, queries must be as fast as possible", "use": "suffix-trie", "why": "Each query takes one step per character, but tries are expensive in memory [@skiena-repo-suffix]." },
+    { "when": "Only one or two queries", "use": "scan", "why": "Building an index costs more than a scan or two." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "queries", "text": "How many queries will you run against the same text?", "options": [
+        { "value": "few", "label": "One or two" },
+        { "value": "many", "label": "Many" }
+      ] },
+      { "id": "repetitive", "text": "Could the text be very repetitive (long runs, DNA, generated data)?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No, ordinary text" }
+      ] },
+      { "id": "size", "text": "How long is the text?", "options": [
+        { "value": "tiny", "label": "A few dozen characters" },
+        { "value": "large", "label": "Longer" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "queries": "few" }, "use": "scan", "reason": "With one or two queries, an index never repays its building cost." },
+      { "if": { "size": "tiny" }, "use": "suffix-trie", "reason": "For a few dozen characters the trie's quadratic size doesn't matter, and each query takes one step per character [@skiena-repo-suffix]." },
+      { "if": { "repetitive": "no" }, "use": "naive-sort", "reason": "On ordinary text, sorting the suffixes directly is cheap because they differ within a few characters." },
+      { "if": {}, "use": "prefix-doubling", "reason": "Prefix doubling needs about log n rounds whatever the text, so repetitive input doesn't slow it down [@cp-suffix-array|O(n log n) approach]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "String_Matching", "note": "For a single search, no index is needed [@skiena-repo-suffix]." },
+    { "type": "related", "target": "Longest_Common_Substring", "note": "Listed as related by Skiena's repository [@skiena-repo-suffix]." },
+    { "type": "related", "target": "Shortest_Common_Superstring", "note": "Listed as related by Skiena's repository [@skiena-repo-suffix]." },
+    { "type": "related", "target": "Dictionaries", "note": "A trie of whole words, rather than suffixes, is a dictionary for strings [@skiena-repo-suffix]." }
+  ],
+  "libraries": [
+    { "name": "mnemonist (SuffixArray)", "lang": "JavaScript", "source": "mnemonist-suffix-array", "note": "Builds the suffix array in linear time with Kärkkäinen and Sanders' algorithm [@mnemonist-suffix-array]." }
+  ],
+  "workedExample": {
+    "title": "Indexing a text that is the same letter over and over",
+    "steps": [
+      "**Situation.** You want to index machine-generated data or DNA, which can contain long runs of the same characters.",
+      "**Run.** [#repetitive|Load 40 a's|naive-sort,prefix-doubling]. Sorting the suffixes directly reads 1,888 characters; prefix doubling makes 1,173 rank comparisons in 6 rounds.",
+      "**Why.** Here every pair of suffixes agrees for as long as the shorter one lasts, so each suffix comparison reads many characters. That is the O(n² log n) worst case of the direct sort [@cp-suffix-array|O(n^2 log n) approach].",
+      "**Fix.** Prefix doubling never compares characters after the first round. It sorts by 2k characters using the ranks it already has for k, so it needs only about log n rounds [@cp-suffix-array|O(n log n) approach].",
+      "**When to index at all.** [#one-query|Try a single query|scan,naive-sort]: scanning takes 46 comparisons, less than the 272 needed just to build the index. [#dna|With eight queries|scan,prefix-doubling] the index wins: 174 search comparisons against 357."
+    ]
+  },
+  "learnMore": [
+    { "source": "cp-suffix-array" },
+    { "source": "wiki-suffix-array" },
+    { "source": "wiki-suffix-tree" },
+    { "source": "algs4-suffix" },
+    { "source": "skiena-adm", "locator": "catalogue entry on suffix trees and arrays" }
+  ]
+}

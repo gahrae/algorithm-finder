@@ -1,0 +1,34 @@
+{
+  "id": "warnsdorff",
+  "problem": "hamiltonian-cycle",
+  "name": "Warnsdorff's rule (no backtracking)",
+  "primarySource": "wiki-knights-tour",
+  "draftedBy": "ai",
+  "summary": "Walk through the graph, always moving to the unvisited neighbour that has the fewest unvisited neighbours of its own. Never undo a move. If the walk covers every vertex and ends next to its start, it is a Hamiltonian cycle; otherwise try the next start vertex.",
+  "intuition": [
+    "Vertices with few remaining neighbours are the ones most likely to be cut off, so visit them while you still can. The rule was invented for the knight's tour, but it can be applied to any graph: each move goes to the adjacent vertex with the least degree [@wiki-knights-tour|Warnsdorff's rule].",
+    "On many graphs that occur in practice it finds a solution in linear time, even though the problem is NP-hard in general [@wiki-knights-tour|Warnsdorff's rule]. When it fails, it says nothing about whether a cycle exists."
+  ],
+  "complexity": {
+    "time": "O(n · (n + m)) for all starts; O(n + m) per walk with simple bookkeeping",
+    "space": "O(n)",
+    "reasoning": "Each walk makes at most n − 1 moves, and each move looks at the unvisited neighbours of the current vertex and their counts. This version recounts onward moves, which costs a little more per move."
+  },
+  "guarantee": "None. A cycle it returns is always valid, but it can miss a cycle that exists, and it can never prove that none exists.",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "Large graphs where exact search is out of reach and you only need a cycle if one is easy to find, or as a quick first try before an exact method.",
+  "worksWell": [
+    { "text": "Dense graphs: when every vertex has n/2 neighbours, the very first walk closes into a cycle. Dirac's theorem says such a graph always has one [@wiki-hamiltonian-path|Bondy–Chvátal theorem].", "preset": "dense", "compare": ["backtracking"] },
+    { "text": "The 4 × 4 grid: the walk from the sixth start vertex succeeds after 90 moves in total, with no search tree at all.", "preset": "grid", "compare": ["held-karp"] }
+  ],
+  "fallsShort": [
+    { "text": "A cycle exists around the outside of this seven-vertex graph, but every one of the 7 walks gets stuck or ends away from its start.", "preset": "warnsdorff-trap", "compare": ["backtracking"] },
+    { "text": "Even Hamilton's dodecahedron defeats it here: with ties broken by input order, none of the 20 walks closes into a cycle, while backtracking finds one in 43 extensions.", "preset": "dodecahedron", "compare": ["backtracking"] }
+  ],
+  "correctness": "It only reports a cycle after checking that the walk visits every vertex once and that its last vertex is joined to its first, so any cycle it returns is valid. It never reports that no cycle exists, only that it did not find one.",
+  "history": "First described by H. C. von Warnsdorff in 1823 as a rule for the knight's tour [@wiki-knights-tour|Warnsdorff's rule].",
+  "learnMore": [
+    { "source": "wiki-knights-tour", "locator": "Warnsdorff's rule" }
+  ]
+}

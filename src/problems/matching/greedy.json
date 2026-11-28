@@ -1,0 +1,36 @@
+{
+  "id": "greedy",
+  "problem": "matching",
+  "name": "Greedy maximal matching",
+  "primarySource": "wiki-matching",
+  "draftedBy": "ai",
+  "summary": "Go through the edges once and take each one whose two ends are both still free.",
+  "intuition": [
+    "When it finishes, every edge has at least one matched end, so nothing more can be added. That makes the result maximal, which is weaker than maximum [@wiki-matching|Definitions].",
+    "It cannot undo an early choice. One badly placed edge can block two edges of a better matching, which is why it may end up with only half the maximum."
+  ],
+  "complexity": {
+    "time": "O(E)",
+    "space": "O(V)",
+    "reasoning": "Each edge is looked at once, with two constant-time checks [@networkx-maximal-matching]."
+  },
+  "guarantee": "Maximal, and at least half the size of a maximum matching [@wiki-matching|Maximum vs. maximal matchings].",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "You need a reasonable pairing fast, or a starting point for an exact method.",
+  "worksWell": [
+    { "text": "When the edge order happens to suit it: on the 4 x 4 grid, read row by row, it finds a perfect matching of 8 pairs in one pass over 24 edges.", "preset": "grid" },
+    { "text": "As a head start: cp-algorithms notes that seeding Kuhn's method with a simple heuristic matching makes it noticeably faster on random graphs [@cp-kuhn|Improved implementation]." }
+  ],
+  "fallsShort": [
+    { "text": "The half bound is tight. On a path of three edges, taking the middle edge first leaves 1 pair where 2 are possible [@wiki-matching|Maximum vs. maximal matchings].", "preset": "path3", "compare": ["augmenting-path"] },
+    { "text": "On the workers and jobs it gets 4 pairs and leaves D without a job; the augmenting-path method finds all 5.", "preset": "jobs", "compare": ["augmenting-path"] },
+    { "text": "On the two triangles it gets 3 pairs where 4 are possible.", "preset": "odd-cycle", "compare": ["blossom"] }
+  ],
+  "correctness": "Maximal: an edge is skipped only when one of its ends is already matched, and matched vertices stay matched, so at the end no edge has two free ends. Half the maximum: each edge of a maximum matching shares a vertex with some greedy edge, and each greedy edge has only two ends, so it can block at most two of them [@wiki-matching|Maximum vs. maximal matchings].",
+  "history": "A folklore method rather than a named invention. The factor-two bound for maximal matchings is a standard result [@wiki-matching|Maximum vs. maximal matchings].",
+  "learnMore": [
+    { "source": "wiki-matching", "locator": "Maximum vs. maximal matchings" },
+    { "source": "networkx-maximal-matching" }
+  ]
+}

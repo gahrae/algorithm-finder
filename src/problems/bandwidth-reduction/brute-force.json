@@ -1,0 +1,35 @@
+{
+  "id": "brute-force",
+  "problem": "bandwidth-reduction",
+  "name": "Exhaustive search (branch and bound)",
+  "primarySource": "wiki-graph-bandwidth",
+  "draftedBy": "ai",
+  "summary": "Build orderings one position at a time, abandoning any partial ordering that already has an edge at least as long as the best complete ordering found so far.",
+  "intuition": [
+    "There are n! orderings, but most can be ruled out early: once an edge is too long, nothing placed later can shorten it.",
+    "It also stops as soon as it finds an ordering with bandwidth ⌈d/2⌉, where d is the largest degree, because a vertex's d neighbours need d different positions, so some neighbour is at least that far away."
+  ],
+  "complexity": {
+    "time": "O(n! · m) in the worst case",
+    "space": "O(n)",
+    "reasoning": "Pruning helps a lot in practice (1,033 partial orderings for the 10-vertex strip, against 10! = 3,628,800 complete ones), but the worst case is still exponential. That is expected: the problem is NP-hard [@wiki-graph-bandwidth|Computing the bandwidth]."
+  },
+  "guarantee": "Exact: returns an ordering of minimum bandwidth.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Graphs of about a dozen vertices, or to measure how far a heuristic is from the best.",
+  "worksWell": [
+    { "text": "Finds the true minimum on the star, 4, where Cuthill–McKee gets 7 [@wiki-graph-bandwidth|Bandwidth formulas for some graphs].", "preset": "star", "compare": ["cuthill-mckee"] },
+    { "text": "The lower bound lets it stop early: on the star it tries only 29 partial orderings.", "preset": "star" }
+  ],
+  "fallsShort": [
+    { "text": "Exponential work: 43,121 partial orderings for the 12-vertex grid, where Cuthill–McKee finds the same bandwidth in one breadth-first pass.", "preset": "grid-3x4", "compare": ["cuthill-mckee"] },
+    { "text": "Refuses the 30-vertex grid outright; 30! orderings are far too many to search.", "preset": "grid-5x6" },
+    { "text": "Minimum bandwidth is not minimum fill-in: on the 3 × 4 grid its order causes 13 fill-ins, against 11 for Cuthill–McKee.", "preset": "grid-3x4", "compare": ["cuthill-mckee"] }
+  ],
+  "correctness": "A branch is abandoned only when some edge, or some edge still to be placed, is already at least as long as the best bandwidth found, so no ordering better than the current best is ever skipped. When the search ends, the best ordering found is optimal.",
+  "history": "The bandwidth problem is NP-hard even for some special cases, and hard to approximate even on caterpillar trees [@wiki-graph-bandwidth|Computing the bandwidth], so exact methods are all exponential in the worst case; Skiena's repository lists dedicated exact codes among its implementations [@skiena-repo-bandwidth].",
+  "learnMore": [
+    { "source": "wiki-graph-bandwidth", "locator": "Computing the bandwidth" }
+  ]
+}

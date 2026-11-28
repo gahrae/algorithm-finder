@@ -1,0 +1,35 @@
+{
+  "id": "euler-bound",
+  "problem": "planarity",
+  "name": "Edge count test (Euler's formula)",
+  "primarySource": "wiki-planar-graph",
+  "draftedBy": "ai",
+  "summary": "Count. A planar simple graph with v ≥ 3 vertices has at most 3v − 6 edges, and at most 2v − 4 if it has no triangles. A graph over the limit cannot be planar; a graph under it might or might not be.",
+  "intuition": [
+    "Euler's formula says a connected plane drawing has v − e + f = 2. Each face is bounded by at least three edges and each edge borders at most two faces, so 3f ≤ 2e, and together these give e ≤ 3v − 6 for v ≥ 3 [@wiki-planar-graph].",
+    "Without triangles every face needs at least four edges, which tightens the limit to e ≤ 2v − 4 [@wiki-planar-graph]."
+  ],
+  "complexity": {
+    "time": "O(V + E) for the count; O(V · E) here to look for a triangle",
+    "space": "O(V + E)",
+    "reasoning": "Counting is linear. The triangle check tries each edge against the neighbours of one end."
+  },
+  "guarantee": "One-sided. \"Not planar\" is always right. Passing the test proves nothing: it is a necessary condition, not a sufficient one.",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "As a free first filter before running a real test.",
+  "worksWell": [
+    { "text": "K5: 10 edges is more than 3 × 5 − 6 = 9, so it is not planar, decided without any search.", "preset": "k5", "compare": ["rotation-search"] },
+    { "text": "Three houses and three utilities: no triangles and 9 edges, over 2 × 6 − 4 = 8, so not planar.", "preset": "k33" }
+  ],
+  "fallsShort": [
+    { "text": "The Petersen graph has 15 edges on 10 vertices and no triangles, within both limits (24 and 16), yet it is not planar. The count can only say \"can't tell\".", "preset": "petersen", "compare": ["dmp"] },
+    { "text": "Splitting K3,3's edges with extra vertices keeps it non-planar but makes it sparser: 12 edges on 9 vertices passes both counts.", "preset": "subdivided", "compare": ["dmp"] }
+  ],
+  "correctness": "Every planar simple graph with at least 3 vertices satisfies e ≤ 3v − 6, and those without a cycle of length 3 satisfy e ≤ 2v − 4 [@wiki-planar-graph]. Breaking either bound therefore proves the graph is not planar. A graph in several pieces only has fewer edges than a connected one with the same vertices, so the bounds still apply.",
+  "history": "The bound follows from Euler's polyhedron formula, v − e + f = 2 [@wiki-planar-graph].",
+  "learnMore": [
+    { "source": "wiki-planar-graph", "locator": "Euler's formula" },
+    { "source": "skiena-repo-planarity" }
+  ]
+}

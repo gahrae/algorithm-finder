@@ -1,0 +1,84 @@
+{
+  "id": "hamiltonian-cycle",
+  "name": "Hamiltonian cycle",
+  "short": "Hamiltonian cycle",
+  "family": "graph-hard",
+  "catalogueId": "Hamiltonian_Cycle",
+  "inputKind": "graph",
+  "summary": "Find a round trip that visits every vertex of a graph exactly once, using only the graph's edges, or show that none exists.",
+  "statement": {
+    "input": "An undirected graph.",
+    "output": "A cycle through every vertex exactly once (a Hamiltonian cycle), or the answer that no such cycle exists."
+  },
+  "primarySource": "skiena-repo-hamiltonian-cycle",
+  "draftedBy": "ai",
+  "aka": ["Hamiltonian circuit", "Hamiltonian tour", "Hamiltonian path", "visit every vertex once", "icosian game", "knight's tour"],
+  "phrasings": [
+    "visit every node exactly once and come back to the start",
+    "tour that goes through every room once using only the doors",
+    "order all items so that each consecutive pair is compatible, wrapping around",
+    "seat people round a table so that every neighbour pair are friends",
+    "knight's tour that ends where it started",
+    "does this graph have a cycle through all the vertices"
+  ],
+  "cues": [
+    "You must visit every **vertex** once. If you must use every **edge** once instead, that is an Euler circuit, which is easy [@erickson-nphard|Hamiltonian Cycle].",
+    "There are no distances, only which pairs are joined. With distances and the goal of the shortest tour, it is the traveling salesman problem [@wiki-hamiltonian-path-problem].",
+    "If the route need not return to its start, you want a Hamiltonian path; the two problems convert into each other easily [@wiki-hamiltonian-path-problem|Reduction from the path problem to the cycle problem].",
+    "The answer may be no, and proving that is often the expensive part."
+  ],
+  "intro": [
+    "Skiena describes Hamiltonian cycle as a special case of the traveling salesman problem in which joined vertices are distance 1 apart and the others infinitely far [@skiena-repo-hamiltonian-cycle]. It is named after William Rowan Hamilton, whose icosian game of 1856 asked for such a cycle on the dodecahedron [@wiki-icosian-game].",
+    "It looks like the Euler circuit problem, which uses every edge once and is easy, but it is NP-complete: one of Karp's 21 problems [@wiki-hamiltonian-path-problem|Complexity]. Erickson proves it NP-hard by turning any vertex cover question into a Hamiltonian cycle question [@erickson-nphard|Hamiltonian Cycle].",
+    "The playground runs two exact methods, backtracking and a table over subsets of vertices, next to Warnsdorff's greedy rule. The results table says whether each answer is right; a heuristic that finds nothing has proved nothing."
+  ],
+  "recommendations": [
+    { "when": "Up to about 16 vertices, especially if the answer may be no", "use": "held-karp", "why": "O(n²·2ⁿ) whatever the shape of the graph [@wiki-hamiltonian-path-problem|Dynamic programming]." },
+    { "when": "Larger sparse graphs, or graphs likely to have a cycle", "use": "backtracking", "why": "Often finds a cycle quickly; worst case exponential." },
+    { "when": "A quick try on a big graph", "use": "warnsdorff", "why": "Linear time per walk and often successful in practice, but it can miss cycles [@wiki-knights-tour|Warnsdorff's rule]." },
+    { "when": "Large instances in production", "use": null, "why": "Give the graph to a TSP solver such as Concorde, with distance 1 for edges and 2 for non-edges; a tour of length n is a Hamiltonian cycle [@wiki-hamiltonian-path-problem]. Skiena's repository rates Concorde 10 out of 10 for this problem [@skiena-repo-hamiltonian-cycle]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "n", "text": "How many vertices?", "options": [
+        { "value": "small", "label": "Up to about 16" },
+        { "value": "medium", "label": "17 to 60" },
+        { "value": "large", "label": "More" }
+      ] },
+      { "id": "need", "text": "What do you need?", "options": [
+        { "value": "certain", "label": "A definite yes or no" },
+        { "value": "any", "label": "A cycle if one is easy to find" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "need": "any" }, "use": "warnsdorff", "reason": "Fast and often enough in practice [@wiki-knights-tour|Warnsdorff's rule]; fall back to an exact method if it finds nothing." },
+      { "if": { "n": "small" }, "use": "held-karp", "reason": "Exact, with a running time of O(n²·2ⁿ) that does not depend on luck [@wiki-hamiltonian-path-problem|Dynamic programming]." },
+      { "if": { "n": "medium" }, "use": "backtracking", "reason": "Exact; usually quick when a cycle exists, but proving that none exists can take a long time." },
+      { "if": {}, "use": null, "reason": "Convert it to a traveling salesman instance (distance 1 for edges, 2 otherwise) and use a solver such as Concorde [@wiki-hamiltonian-path-problem] [@concorde]." }
+    ]
+  },
+  "related": [
+    { "type": "special-case-of", "target": "Traveling_Salesman_Problem", "note": "Set the distance to 1 between joined vertices and 2 otherwise: a tour of length n exists exactly when there is a Hamiltonian cycle [@wiki-hamiltonian-path-problem]. This is also why TSP is NP-hard [@erickson-approx|J.8]." },
+    { "type": "reduces-from", "target": "Vertex_Cover", "note": "Erickson builds, from a graph and a number k, a directed graph that has a Hamiltonian cycle exactly when the first graph has a vertex cover of size k [@erickson-nphard|Hamiltonian Cycle]." },
+    { "type": "confused-with", "target": "Eulerian_Cycle_Chinese_Postman", "note": "An Euler circuit uses every edge once and is easy to find in linear time; a Hamiltonian cycle visits every vertex once and is NP-hard [@erickson-nphard|Hamiltonian Cycle]." }
+  ],
+  "libraries": [
+    { "name": "Concorde", "lang": "C (command line)", "source": "concorde", "note": "An exact TSP solver; give it distance 1 for edges and 2 for non-edges. Rated 10 by Skiena's repository for this problem [@skiena-repo-hamiltonian-cycle]. We did not find a maintained JavaScript library for Hamiltonian cycles." }
+  ],
+  "workedExample": {
+    "title": "Hamilton's puzzle",
+    "steps": [
+      "**Situation.** In 1856 Hamilton sold a puzzle: travel along the edges of a dodecahedron, visiting each of its 20 corners exactly once and returning to the start [@wiki-icosian-game].",
+      "**Recognise.** Every vertex once, only along edges, ending where you began: a Hamiltonian cycle.",
+      "**Run.** [#dodecahedron|Load the dodecahedron|backtracking,warnsdorff]. Backtracking finds a cycle after 43 extensions. Warnsdorff's rule, with ties broken by input order, gets stuck from all 20 starts.",
+      "**Change the graph.** [#petersen|Load the Petersen graph|backtracking,held-karp]. It looks similar, but it has no Hamiltonian cycle [@wiki-petersen-graph|Hamiltonian paths and cycles]. Both exact methods prove it: 273 backtracking extensions, 6,688 table checks.",
+      "**Lesson.** When a heuristic finds nothing, you don't know whether a cycle exists. Only an exact method can say no."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-nphard", "locator": "Hamiltonian Cycle" },
+    { "source": "wiki-hamiltonian-path-problem" },
+    { "source": "wiki-hamiltonian-path" },
+    { "source": "skiena-adm", "locator": "catalogue entry on Hamiltonian cycle" }
+  ]
+}

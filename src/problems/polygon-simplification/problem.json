@@ -1,0 +1,196 @@
+{
+  "id": "polygon-simplification",
+  "name": "Polygon simplification",
+  "short": "Polygon simplification",
+  "family": "geometry",
+  "catalogueId": "Simplifying_Polygons",
+  "summary": "Replace a polygon or outline that has many points with one that has far fewer points but looks almost the same.",
+  "statement": {
+    "input": "A polygon: points in order around its boundary. Also a tolerance, or a target number of points.",
+    "output": "A subset of the points, kept in their original order, whose polygon stays close to the original. Here, closeness is the largest distance from a dropped point to the new edge that replaced it."
+  },
+  "primarySource": "skiena-repo-simplifying-polygons",
+  "draftedBy": "ai",
+  "aka": [
+    "line simplification",
+    "polyline simplification",
+    "curve decimation",
+    "line generalisation",
+    "reduce the number of points",
+    "Douglas-Peucker",
+    "shape simplification"
+  ],
+  "phrasings": [
+    "reduce the number of points in a GPS track",
+    "make a map boundary smaller without changing its look",
+    "smooth out a noisy traced outline",
+    "simplify GeoJSON polygons before drawing them",
+    "fewer vertices for faster rendering",
+    "compress a drawn path or a line chart with thousands of points"
+  ],
+  "cues": [
+    "You keep **some of the original points** and drop the rest; you are not fitting curves through them.",
+    "There is a tolerance: how far the new outline may drift from the old one, or how many points you can afford.",
+    "The shape matters more than the exact points: maps, drawings, scanned outlines, charts.",
+    "If you want the smallest convex shape around the points instead, that is the convex hull."
+  ],
+  "intro": [
+    "Skiena gives two main uses: cleaning up a noisy outline, for example one traced from a scanned picture, and data compression, where a large, detailed object is replaced by one with far fewer vertices that looks essentially the same, which makes it faster to render [@skiena-repo-simplifying-polygons].",
+    "The methods differ in what they protect. Ramer–Douglas–Peucker keeps every point that is farther than a tolerance from the simplified outline [@wiki-ramer-douglas-peucker-algorithm|Algorithm]. Visvalingam–Whyatt removes the point that adds the least area, one at a time [@wiki-visvalingam-whyatt-algorithm|Algorithm]. Simpler methods look only at the order of the points or the spacing between them, and are faster but blind to shape [@psimpl-nth-point] [@psimpl-radial-distance].",
+    "On this page the points are joined in order into a closed polygon. Ramer–Douglas–Peucker and radial distance use a tolerance of 10 units (the drawing is 600 × 400). Visvalingam–Whyatt and keep-every-k-th are told to keep about as many points as Ramer–Douglas–Peucker did, so the error column compares like with like."
+  ],
+  "recommendations": [
+    {
+      "when": "You need a guaranteed maximum error",
+      "use": "rdp",
+      "why": "Every dropped point ends up within ε of the new outline, and it is one of the earliest and most accurate methods for cartographic generalization [@wiki-ramer-douglas-peucker-algorithm]."
+    },
+    {
+      "when": "You want a fixed number of points and smooth results, such as for maps",
+      "use": "visvalingam",
+      "why": "Removes the least important point first, measured by triangle area, and stops at the number of points you want [@wiki-visvalingam-whyatt-algorithm|Algorithm]."
+    },
+    {
+      "when": "You only need to thin out densely sampled data cheaply",
+      "use": "radial-distance",
+      "why": "One O(n) pass that merges points closer together than the tolerance [@psimpl-radial-distance]. Simplify.js uses it before Douglas–Peucker [@simplify-js]."
+    },
+    {
+      "when": "In JavaScript",
+      "use": null,
+      "why": "Use Simplify.js [@simplify-js], or Turf's simplify, which uses it, for GeoJSON [@turf-simplify]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "goal",
+        "text": "What matters most?",
+        "options": [
+          {
+            "value": "error",
+            "label": "The outline must stay within a set distance"
+          },
+          {
+            "value": "count",
+            "label": "A fixed number of points"
+          },
+          {
+            "value": "speed",
+            "label": "Speed on huge, densely sampled data"
+          }
+        ]
+      },
+      {
+        "id": "spikes",
+        "text": "Are there thin, sharp features that must survive?",
+        "help": "For example a narrow pier on a coastline.",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "No, or not sure"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "goal": "speed"
+        },
+        "use": "radial-distance",
+        "reason": "One O(n) pass [@psimpl-radial-distance]. Follow it with Ramer–Douglas–Peucker if you need a real error bound, as Simplify.js does [@simplify-js]."
+      },
+      {
+        "if": {
+          "spikes": "yes"
+        },
+        "use": "rdp",
+        "reason": "A spike's tip is far from the simplified edge, so Ramer–Douglas–Peucker keeps it. Visvalingam–Whyatt can remove sharp spikes because their triangles are small [@wiki-visvalingam-whyatt-algorithm|Disadvantages]."
+      },
+      {
+        "if": {
+          "goal": "count"
+        },
+        "use": "visvalingam",
+        "reason": "It removes points one at a time from least to most important, so you can stop at exactly the number you want [@wiki-visvalingam-whyatt-algorithm|Algorithm]."
+      },
+      {
+        "if": {},
+        "use": "rdp",
+        "reason": "The usual choice when you have a tolerance: every dropped point stays within ε of the result [@wiki-ramer-douglas-peucker-algorithm|Algorithm]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "related",
+      "target": "Convex_Hull",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-simplifying-polygons]. The hull is the coarsest convex outline of a shape."
+    },
+    {
+      "type": "related",
+      "target": "Discrete_Fourier_Transform",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-simplifying-polygons]."
+    },
+    {
+      "type": "related",
+      "target": "Minkowski_Sum",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-simplifying-polygons]."
+    },
+    {
+      "type": "related",
+      "target": "Polygon_Partitioning",
+      "note": "Fewer corners make for fewer pieces when a shape is later cut up."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "Simplify.js",
+      "lang": "JavaScript",
+      "source": "simplify-js",
+      "note": "Douglas–Peucker with radial distance as a fast first pass; the highQuality option skips that pass and runs about 10 to 20 times slower [@simplify-js]."
+    },
+    {
+      "name": "Turf simplify",
+      "lang": "JavaScript",
+      "source": "turf-simplify",
+      "note": "Simplifies GeoJSON using the 2D version of Simplify.js [@turf-simplify]."
+    },
+    {
+      "name": "psimpl",
+      "lang": "C++",
+      "source": "psimpl-douglas-peucker",
+      "note": "C++ library with nth point, radial distance, perpendicular distance, Reumann-Witkam, Opheim, Lang and Douglas-Peucker simplification [@psimpl-douglas-peucker]."
+    }
+  ],
+  "workedExample": {
+    "title": "Shrinking a coastline for a web map",
+    "steps": [
+      "**Situation.** A coastline outline has 300 points, far more than a small map on a phone can show. Fewer points means a smaller download and faster drawing.",
+      "**Recognise.** Keep some of the points so the shape still looks right, within a tolerance of about a pixel or two at the map's scale: that is polygon simplification.",
+      "**Run.** [#dense|Load the 300-point outline|rdp,radial-distance]. Radial distance throws away points that are too close together and keeps 107. Ramer–Douglas–Peucker keeps 17 and no dropped point is more than 9.6 units from the result.",
+      "**Compare.** [#dense|Compare with keep-every-k-th|rdp,nth-point]. Keeping every 18th point also gives 17 points, but the worst error is 22.6, over twice as much, because it ignores the shape [@psimpl-nth-point].",
+      "**Choose.** In JavaScript, Simplify.js does both steps: radial distance first to thin the data, then Douglas–Peucker [@simplify-js]."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "wiki-ramer-douglas-peucker-algorithm"
+    },
+    {
+      "source": "wiki-visvalingam-whyatt-algorithm"
+    },
+    {
+      "source": "psimpl-douglas-peucker"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on simplifying polygons"
+    }
+  ]
+}

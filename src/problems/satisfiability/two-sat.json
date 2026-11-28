@@ -1,0 +1,33 @@
+{
+  "id": "two-sat",
+  "problem": "satisfiability",
+  "name": "2-SAT by implication graph",
+  "primarySource": "wiki-2sat",
+  "draftedBy": "ai",
+  "summary": "When every clause has at most two literals, turn each clause (a ∨ b) into two implications, ¬a → b and ¬b → a. The formula is satisfiable exactly when no variable and its negation imply each other.",
+  "intuition": [
+    "The clause (a ∨ b) says: if a is false then b must be true, and if b is false then a must be true. Drawing these as arrows between literals gives the implication graph [@wiki-2sat|Problem representations].",
+    "Literals in the same strongly connected component imply each other, so they must all take the same value. If x and ¬x end up together, nothing works; otherwise, setting each component true in reverse topological order gives an assignment [@wiki-2sat|Strongly connected components]."
+  ],
+  "complexity": {
+    "time": "O(n + m)",
+    "space": "O(n + m)",
+    "reasoning": "The implication graph has 2n vertices and at most 2m edges, and strongly connected components are found by one depth-first search such as Tarjan's algorithm, in linear time [@wiki-2sat|Strongly connected components]."
+  },
+  "guarantee": "Exact for 2-SAT. It refuses formulas with longer clauses, since those make the problem NP-complete [@wiki-2sat].",
+  "exact": true,
+  "ease": "Moderate (needs strongly connected components)",
+  "chooseWhen": "Every constraint involves at most two yes/no choices, such as two possible positions for each map label.",
+  "worksWell": [
+    { "text": "Map labels: 11 clauses become 22 implication edges, and one pass over the graph gives the answer. Label placement with two positions per label is a standard 2-SAT application [@wiki-2sat|Conflict-free placement of geometric objects].", "preset": "map-labels" },
+    { "text": "It proves unsatisfiability just as quickly: x1 and ¬x1 fall in the same component, with 8 edges and no search.", "preset": "unsat-2sat", "compare": ["dpll"] }
+  ],
+  "fallsShort": [
+    { "text": "It does not apply once any clause has three literals, as in 4 pigeons in 3 holes. General SAT is NP-complete, so no such shortcut is expected [@wiki-sat|Complexity].", "preset": "pigeonhole", "compare": ["dpll"] }
+  ],
+  "correctness": "Aspvall, Plass and Tarjan showed that a 2-CNF formula is satisfiable if and only if no variable is in the same strongly connected component as its negation, and that the reverse-topological assignment satisfies it [@wiki-2sat|Strongly connected components].",
+  "history": "Krom studied 2-CNF formulas in 1967 and gave a polynomial method based on resolution. The linear-time method using strongly connected components is due to Aspvall, Plass and Tarjan in 1979 [@wiki-2sat|Algorithms].",
+  "learnMore": [
+    { "source": "wiki-2sat", "locator": "Strongly connected components" }
+  ]
+}

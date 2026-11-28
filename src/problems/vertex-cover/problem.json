@@ -1,0 +1,96 @@
+{
+  "id": "vertex-cover",
+  "name": "Vertex cover",
+  "short": "Vertex cover",
+  "family": "graph-hard",
+  "catalogueId": "Vertex_Cover",
+  "inputKind": "graph",
+  "summary": "Choose the fewest vertices so that every edge of the graph touches at least one of them.",
+  "statement": {
+    "input": "An undirected graph.",
+    "output": "A smallest set of vertices such that every edge has at least one end in the set."
+  },
+  "primarySource": "skiena-repo-vertex-cover",
+  "draftedBy": "ai",
+  "aka": ["minimum vertex cover", "node cover", "vertex cover number", "hitting set for edges", "covering edges with vertices"],
+  "phrasings": [
+    "fewest cameras at intersections so every street is watched",
+    "pick the fewest servers so every network link has a monitor at one end",
+    "smallest set of nodes that touches every edge",
+    "remove the fewest vertices so that no edges are left",
+    "which people to interview so that every reported conflict involves one of them",
+    "fewest checkpoints covering every road"
+  ],
+  "cues": [
+    "You choose **vertices**, and what must be satisfied is about **edges**: each edge needs at least one chosen end.",
+    "If you want the vertices with no edge between them instead, that is independent set. The leftover vertices of a cover are exactly an independent set [@erickson-nphard|Clique and Vertex Cover (from Independent Set)].",
+    "If each chosen vertex must also cover nearby vertices (not edges), you have dominating set or set cover instead.",
+    "Choosing edges so that every vertex is touched is edge cover, which is easy; choosing vertices to touch every edge is the hard one."
+  ],
+  "intro": [
+    "Skiena describes vertex cover as a special case of set cover: the edges are the things to cover, and each vertex covers the edges at it. Since each edge lies in only two of those sets, it is a relative lightweight among NP-complete problems and can often be solved exactly in practice [@skiena-repo-vertex-cover].",
+    "It is still NP-hard, one of Karp's 21 NP-complete problems [@wiki-vertex-cover|Computational problem]. A set of vertices is a cover exactly when the other vertices form an independent set, so the smallest cover and the largest independent set always add up to the number of vertices [@erickson-nphard|Clique and Vertex Cover (from Independent Set)].",
+    "Unlike most hard problems, it has a very simple guarantee: taking both ends of a maximal matching is never worse than twice the optimum, and no better constant factor is known [@wiki-vertex-cover|Approximate evaluation]. The playground runs an exact search next to three fast methods, and the results table shows how far each one is from the true minimum on graphs of up to 50 vertices."
+  ],
+  "recommendations": [
+    { "when": "Up to a few dozen vertices, or a small expected cover, and you need the minimum", "use": "branch-and-bound", "why": "Vertex cover is fixed-parameter tractable: exhaustive search takes about 2ᵏ steps for a cover of size k, times a polynomial [@wiki-vertex-cover|Fixed-parameter tractability]." },
+    { "when": "You need a written quality bound", "use": "matching", "why": "Never more than twice the optimum, and no better constant factor is known [@wiki-vertex-cover|Approximate evaluation]." },
+    { "when": "A good cover, fast, on an ordinary graph", "use": "leaf-rule", "why": "Taking the neighbour of a degree-1 vertex is always safe and exact on trees [@wiki-vertex-cover|Exact evaluation]; after that it takes the vertex covering the most edges." },
+    { "when": "The graph is bipartite", "use": null, "why": "Solve it exactly in polynomial time: by Kőnig's theorem a smallest cover has the same size as a largest matching [@wiki-vertex-cover|Exact evaluation] [@wiki-matching]." },
+    { "when": "Large instances in production", "use": null, "why": "Use a library such as JGraphT, which Skiena's repository rates 10 out of 10 for this problem [@skiena-repo-vertex-cover], or write it as an integer program for a solver." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "shape", "text": "What does the graph look like?", "options": [
+        { "value": "tree", "label": "A tree or forest (no cycles)" },
+        { "value": "bipartite", "label": "Bipartite (two groups, edges only between them)" },
+        { "value": "general", "label": "General, or not sure" }
+      ] },
+      { "id": "n", "text": "How many vertices?", "options": [
+        { "value": "small", "label": "Up to about 50" },
+        { "value": "large", "label": "More" }
+      ] },
+      { "id": "quality", "text": "What do you need?", "options": [
+        { "value": "exact", "label": "The true minimum" },
+        { "value": "bound", "label": "A guaranteed bound" },
+        { "value": "good", "label": "A small cover, fast" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "shape": "tree" }, "use": "leaf-rule", "reason": "On trees and forests, repeatedly taking the neighbour of a leaf gives a smallest cover [@wiki-vertex-cover|Exact evaluation]." },
+      { "if": { "shape": "bipartite" }, "use": null, "reason": "Find a maximum matching and convert it to a cover; by Kőnig's theorem they have the same size, so this is exact and polynomial [@wiki-vertex-cover|Exact evaluation] [@wiki-matching]." },
+      { "if": { "quality": "exact", "n": "small" }, "use": "branch-and-bound", "reason": "Branching on a vertex or all its neighbours, with a simple bound, solves graphs of this size quickly [@wiki-vertex-cover|Fixed-parameter tractability]." },
+      { "if": { "quality": "exact" }, "use": null, "reason": "Too large for this page's exact search. If the cover is expected to be small, a parameterised algorithm can still work, since the running time depends mainly on the cover size [@wiki-vertex-cover|Fixed-parameter tractability]; otherwise use an integer programming solver." },
+      { "if": { "quality": "bound" }, "use": "matching", "reason": "At most twice the optimum on every graph [@erickson-approx|Vertex Cover Redux]." },
+      { "if": {}, "use": "leaf-rule", "reason": "Fast and usually close: leaf moves are always safe, and the largest-degree rule handles the rest. No constant-factor guarantee [@erickson-approx|Greedy Vertex Cover]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Independent_Set", "note": "The vertices not in a cover form an independent set, and the other way round, so the two problems have the same difficulty [@erickson-nphard|Clique and Vertex Cover (from Independent Set)]." },
+    { "type": "related", "target": "Clique", "note": "A largest independent set in a graph is a largest clique in its complement, which links clique to vertex cover too [@erickson-nphard|Clique and Vertex Cover (from Independent Set)]." },
+    { "type": "special-case-of", "target": "Set_Cover", "note": "Each vertex covers the set of edges at it; vertex cover is set cover where every element lies in exactly two sets [@skiena-repo-vertex-cover]." },
+    { "type": "uses", "target": "Matching", "note": "Any maximal matching gives a 2-approximation and a lower bound, and in bipartite graphs a maximum matching gives the exact answer [@wiki-vertex-cover|Exact evaluation]." },
+    { "type": "related", "target": "Hamiltonian_Cycle", "note": "Erickson proves directed Hamiltonian cycle NP-hard by a reduction from vertex cover [@erickson-nphard|Hamiltonian Cycle]." }
+  ],
+  "libraries": [
+    { "name": "JGraphT vertex cover package", "lang": "Java", "source": "jgrapht-vertex-cover", "note": "Exact recursive search, the greedy method and several 2-approximations. Rated 10 by Skiena's repository [@skiena-repo-vertex-cover]. We did not find a maintained JavaScript library for this problem." },
+    { "name": "NetworkX min_weighted_vertex_cover", "lang": "Python", "source": "networkx-vertex-cover", "note": "A 2-approximation, also for vertex weights [@networkx-vertex-cover]." }
+  ],
+  "workedExample": {
+    "title": "Cameras on a street network",
+    "steps": [
+      "**Situation.** A town wants a camera at some intersections so that every street segment is seen from at least one end. Cameras are expensive, so it wants as few as possible.",
+      "**Recognise.** Intersections are vertices and street segments are edges. Every edge needs a chosen end: that is vertex cover.",
+      "**Run.** [#network|Load the 30-vertex network|branch-and-bound,matching]. The exact search finds 16 cameras in 99 search calls. The matching method gives 26, but its 13 matching edges also prove that no plan can use fewer than 13.",
+      "**Try a fast method.** [#network|Compare the greedy rule|greedy-degree,matching]. Taking the busiest intersection first also finds 16 here.",
+      "**Be careful.** [#greedy-trap|Load the trap graph|greedy-degree,branch-and-bound]. Greedy takes 8 when 6 would do. Erickson shows its worst case grows like log n times the optimum [@erickson-approx|Greedy Vertex Cover]. For a real plan with a few dozen intersections, run the exact search; it costs little at this size."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-approx", "locator": "Greedy Vertex Cover; Vertex Cover Redux" },
+    { "source": "erickson-nphard", "locator": "Clique and Vertex Cover (from Independent Set)" },
+    { "source": "wiki-vertex-cover" },
+    { "source": "skiena-adm", "locator": "catalogue entry on vertex cover" },
+    { "source": "clrs", "locator": "section 35.1" }
+  ]
+}

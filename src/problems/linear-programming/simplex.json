@@ -1,0 +1,37 @@
+{
+  "id": "simplex",
+  "problem": "linear-programming",
+  "name": "Simplex (Dantzig's rule)",
+  "primarySource": "erickson-simplex",
+  "draftedBy": "ai",
+  "summary": "Start at a corner (here the origin). Repeatedly move along an edge to a neighbouring corner with a better objective, choosing the variable whose objective coefficient is most attractive, until no neighbour is better.",
+  "intuition": [
+    "The feasible region is convex, so a corner with no better neighbour is the best corner overall. Walk uphill from corner to corner and stop at the top [@skiena-repo-lp].",
+    "In tableau form, a pivot swaps one variable into the basis and one out. Dantzig's rule picks the entering variable with the most negative reduced cost; the ratio test picks the constraint that is hit first [@wiki-simplex|Algorithm]."
+  ],
+  "complexity": {
+    "time": "Exponential in the worst case; usually fast",
+    "space": "O(nd) for the tableau",
+    "reasoning": "Each pivot costs O(nd). Klee and Minty showed in 1972 that Dantzig's rule can need exponentially many pivots, yet the method is remarkably efficient in practice [@wiki-simplex|Efficiency in the worst case]. In two variables it is at most the number of corners."
+  },
+  "guarantee": "Exact (up to rounding). Reports unbounded problems. This version needs the origin to be feasible.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "The usual choice for linear programs of any size, through a library.",
+  "worksWell": [
+    { "text": "With 16 constraints and the objective mostly along y, it reaches the optimum in 2 pivots, while checking every corner tests 153 points.", "preset": "many-sides", "compare": ["vertex-enumeration"] },
+    { "text": "The product-mix example in 2 pivots: (0, 0) to (0, 6) to (2, 6).", "preset": "factory", "compare": ["simplex-bland"] },
+    { "text": "Spots an unbounded problem when the entering variable can grow without hitting any constraint.", "preset": "unbounded" }
+  ],
+  "fallsShort": [
+    { "text": "When the optimum is far round the boundary it visits corner after corner: 9 pivots for the objective x + y on the 16-sided region.", "preset": "many-sides-diagonal" },
+    { "text": "Needs a feasible starting corner. With a constraint like x + y ≥ 4 the origin is not allowed, and this version refuses; real solvers first run the simplex method on an auxiliary problem to find a start [@erickson-simplex|I.3].", "preset": "origin-outside", "compare": ["vertex-enumeration"] }
+  ],
+  "correctness": "Every pivot keeps the point feasible and never makes the objective worse. When no reduced cost is negative, the current corner is locally optimal, and for a linear program a feasible, locally optimal vertex is optimal [@erickson-simplex|I.1].",
+  "history": "Published by George Dantzig in 1947 as the first complete algorithm for linear programming [@erickson-lp|H.1]. Polynomial-time methods came later: Khachiyan's in 1979 and Karmarkar's interior-point method in 1984 [@wiki-linear-programming|History].",
+  "learnMore": [
+    { "source": "erickson-simplex", "locator": "I.2 and I.3" },
+    { "source": "wiki-simplex" },
+    { "source": "clrs", "locator": "chapter on linear programming" }
+  ]
+}

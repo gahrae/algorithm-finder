@@ -1,0 +1,66 @@
+{
+  "id": "dfs-lowlink",
+  "problem": "connectivity",
+  "name": "Depth-first search with low links (Hopcroft–Tarjan)",
+  "primarySource": "cp-cutpoints",
+  "draftedBy": "ai",
+  "summary": "Run one depth-first search, stamping each vertex with its entry time. For each vertex also record its low link: the earliest entry time its subtree can reach with a single back edge. A child that cannot reach above its parent exposes a cut vertex or a bridge.",
+  "intuition": [
+    "In a depth-first search of an undirected graph, every non-tree edge joins a vertex to one of its ancestors. So the only way for a subtree to stay connected to the rest after its parent goes is a back edge from inside the subtree to above the parent [@cp-cutpoints].",
+    "If low[w] ≥ tin[v] for a child w, removing v cuts off w's subtree, so v is a cut vertex (unless v is the root). If low[w] > tin[v], even the tree edge v–w has no alternative, so it is a bridge [@cp-cutpoints] [@cp-bridges]. The root is a cut vertex exactly when it has more than one child [@erickson-dfs|Exercises]."
+  ],
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V)",
+    "reasoning": "One depth-first search looks at each edge once from each end, and each low link is updated in constant time per edge [@cp-bridges]."
+  },
+  "guarantee": "Exact: finds every cut vertex and every bridge.",
+  "exact": true,
+  "ease": "Moderate (the low-link rule is easy to get subtly wrong)",
+  "chooseWhen": "You want all single points of failure, on any size of graph.",
+  "worksWell": [
+    {
+      "text": "Office network: finds cut vertices D and G and the bridge G–H after 22 edge looks, against 418 for removing things one at a time.",
+      "preset": "offices",
+      "compare": [
+        "brute-force"
+      ]
+    },
+    {
+      "text": "The work stays proportional to the graph: 60 edge looks on the 22-vertex ladder, against 3,120 for the brute-force check.",
+      "preset": "ladder",
+      "compare": [
+        "brute-force"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It only answers the one-failure question. The two triangles that share C need two edge cuts but only one vertex removal; to count how many failures it takes you need flows.",
+      "preset": "bowtie",
+      "compare": [
+        "flow-edge"
+      ]
+    },
+    {
+      "text": "Parallel edges need care: skip only the one edge you arrived by, not every edge to the parent, or a doubled link is wrongly reported as a bridge [@cp-bridges]."
+    }
+  ],
+  "correctness": "A non-root vertex v is a cut vertex if and only if some child w has no descendant (including w) with a back edge to a proper ancestor of v, which is exactly low[w] ≥ tin[v]; an edge v–w of the search tree is a bridge if and only if low[w] > tin[v] [@cp-cutpoints] [@cp-bridges] [@wiki-biconnected]. Every bridge must be a tree edge, since removing a non-tree edge leaves the spanning tree intact [@erickson-dfs|Exercises].",
+  "history": "John Hopcroft and Robert Tarjan published the linear-time depth-first method for biconnected components in 1973 [@wiki-biconnected]. Tarjan described the first linear-time bridge-finding algorithm in 1974 [@wiki-bridge].",
+  "learnMore": [
+    {
+      "source": "cp-cutpoints"
+    },
+    {
+      "source": "cp-bridges"
+    },
+    {
+      "source": "wiki-biconnected"
+    },
+    {
+      "source": "erickson-dfs",
+      "locator": "exercises on cut vertices and bridges"
+    }
+  ]
+}

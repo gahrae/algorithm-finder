@@ -1,0 +1,37 @@
+{
+  "id": "median-of-medians",
+  "problem": "selection",
+  "name": "Median of medians",
+  "primarySource": "erickson-recursion",
+  "draftedBy": "ai",
+  "summary": "Quickselect with a pivot that cannot be bad: split the range into groups of five, take each group's median, find the median of those medians by recursion, and partition around it.",
+  "intuition": [
+    "Quickselect is only slow when its pivots land near the ends. This method spends extra work choosing a pivot that is provably near the middle [@erickson-recursion|Linear-Time Selection].",
+    "The median of medians is larger than about half of the group medians, and each of those is larger than two items in its own group. So it is larger than at least 3n/10 items and, by symmetry, smaller than at least 3n/10 [@erickson-recursion|Linear-Time Selection].",
+    "Wikipedia puts it as discarding at least 30% of the items at each step [@wiki-median-of-medians]."
+  ],
+  "complexity": {
+    "time": "O(n) worst case",
+    "space": "O(log n) for the recursion",
+    "reasoning": "One recursive call finds the pivot among n/5 medians, and the second works on at most 7n/10 items: T(n) ≤ T(n/5) + T(7n/10) + O(n). Each level of the recursion tree does at most 9/10 of the work of the level above, so the total is O(n) [@erickson-recursion|Linear-Time Selection]."
+  },
+  "guarantee": "Exact, and linear time on every input.",
+  "exact": true,
+  "ease": "Hard",
+  "chooseWhen": "You need a worst-case linear bound, for example when an adversary might choose the input, or as a fallback inside a hybrid such as introselect.",
+  "worksWell": [
+    { "text": "No input can make it quadratic. On the sorted list where the last-item pivot needs 496 comparisons, it uses 132.", "preset": "sorted-smallest", "compare": ["quickselect-last"] },
+    { "text": "On the median of 32 sorted numbers it uses 148 comparisons, against 391 for the last-item pivot.", "preset": "sorted-median", "compare": ["quickselect-last"] }
+  ],
+  "fallsShort": [
+    { "text": "Choosing the pivot is expensive, and a random pivot usually wins in practice [@wiki-median-of-medians]. For the median of 64 random numbers it uses 373 comparisons against quickselect's 178.", "preset": "median-64", "compare": ["quickselect"] },
+    { "text": "At this size it even loses to sorting the whole list: 373 comparisons against merge sort's 302. Sorting can be faster than non-random selection for moderate n [@wiki-selection-algorithm|Sorting and heapselect].", "preset": "median-64", "compare": ["sort-then-pick"] }
+  ],
+  "correctness": "It is quickselect with a particular pivot, and quickselect is correct whatever pivot it uses [@erickson-recursion|Linear-Time Selection]. The recursive call that finds the median of medians is itself a correct selection on a smaller range.",
+  "history": "Published in 1973 by Blum, Floyd, Pratt, Rivest and Tarjan, and sometimes called BFPRT after them; the paper called it PICK [@wiki-median-of-medians]. It was the first known linear-time deterministic selection algorithm [@wiki-selection-algorithm|History]. Erickson explains why groups of 5 are used: 5 is the smallest odd group size for which the recursion's work shrinks geometrically, and groups of 3 give O(n log n) [@erickson-recursion|Linear-Time Selection].",
+  "learnMore": [
+    { "source": "erickson-recursion", "locator": "Linear-Time Selection" },
+    { "source": "wiki-median-of-medians" },
+    { "source": "clrs", "locator": "section 9.3, Selection in worst-case linear time" }
+  ]
+}

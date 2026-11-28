@@ -1,0 +1,51 @@
+{
+  "id": "spanning-forest",
+  "problem": "feedback-set",
+  "name": "Feedback edges: complement of a spanning forest",
+  "primarySource": "wiki-cyclomatic-number",
+  "draftedBy": "ai",
+  "summary": "Go through the edges, keeping each one that joins two separate pieces and removing each one whose ends are already connected. The removed edges are a smallest set that breaks every cycle.",
+  "intuition": [
+    "An edge whose ends are already connected closes a cycle; any other edge cannot. Keeping only the edges that join pieces leaves a spanning forest, which has no cycles, and everything else must go [@wiki-cyclomatic-number|Matroid rank and construction of a minimum feedback edge set].",
+    "Every spanning forest has V − C edges, where C is the number of connected pieces, so the number removed is always E − V + C, the circuit rank. No smaller set can work, because what is left after removing fewer edges would have more than V − C edges, and a forest on V vertices with C pieces cannot [@wiki-cyclomatic-number|Formula]."
+  ],
+  "complexity": {
+    "time": "O(E α(V))",
+    "space": "O(V)",
+    "reasoning": "One union-find query per edge; α is the inverse Ackermann function, which is at most 4 or 5 in practice. Depth-first search works too, in O(V + E)."
+  },
+  "guarantee": "Exact: always a smallest feedback edge set, for undirected graphs.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Undirected graph, and you may remove edges.",
+  "worksWell": [
+    {
+      "text": "It is instant at any size: on the 40-vertex network it removes 82 edges, exactly E − V + C = 121 − 40 + 1.",
+      "preset": "network-40"
+    },
+    {
+      "text": "On the 4 × 3 grid it removes 6 edges, one per square, matching E − V + C = 17 − 12 + 1.",
+      "preset": "grid"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It only answers the edge question. If whole items can be dropped, the vertex version may need far fewer removals: in the complete graph on 5 vertices, 6 edges must go but 3 vertices are enough.",
+      "preset": "k5",
+      "compare": [
+        "exact-vertices"
+      ]
+    }
+  ],
+  "correctness": "The kept edges never close a cycle, so they form a forest, and the removed edges hit every cycle (removing them leaves that forest). Any graph whose cycles are all broken is a forest with at most V − C edges, so at least E − V + C edges must be removed. This method removes exactly that many.",
+  "history": "The circuit rank was introduced by Gustav Kirchhoff, who called it the cyclomatic number [@wiki-cyclomatic-number]. Erickson poses finding a minimum-weight feedback edge set as an exercise on minimum spanning trees [@erickson-mst|Exercises].",
+  "learnMore": [
+    {
+      "source": "wiki-cyclomatic-number"
+    },
+    {
+      "source": "erickson-mst",
+      "locator": "Exercises"
+    }
+  ]
+}

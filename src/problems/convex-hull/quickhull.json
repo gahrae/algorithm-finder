@@ -1,0 +1,49 @@
+{
+  "id": "quickhull",
+  "problem": "convex-hull",
+  "name": "Quickhull",
+  "primarySource": "wiki-quickhull",
+  "draftedBy": "ai",
+  "summary": "Join the leftmost and rightmost points. The point farthest from that line must be a corner; everything inside the triangle it makes can be thrown away. Repeat on the two new edges.",
+  "intuition": [
+    "It works like quicksort: split the points with a line, then recurse on each side [@wiki-quickhull].",
+    "The farthest point from an edge is always a corner, and points inside the triangle it forms with the edge can never be corners, so each step can discard many points at once [@wiki-quickhull|Algorithm]."
+  ],
+  "complexity": {
+    "time": "O(n log n) expected, O(n²) worst case",
+    "space": "O(n)",
+    "reasoning": "Like quicksort, it is fast when each split is balanced and slow when one side keeps almost all the points [@wiki-convex-hull-algorithms|Algorithms]. The worst case in the plane is O(n²) [@wiki-quickhull]."
+  },
+  "guarantee": "Exact. No worst-case guarantee better than O(n²).",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Typical data with many interior points, where discarding them early pays off.",
+  "worksWell": [
+    {
+      "text": "Interior points are thrown away in bulk: 348 orientation tests for 120 points with 4 corners, the fewest here (gift wrapping needs 472).",
+      "preset": "few-corners",
+      "compare": ["gift-wrapping"]
+    },
+    {
+      "text": "Random points: 730 tests on 200 points, slightly fewer than the monotone chain's 781 and with no sort.",
+      "preset": "random-200",
+      "compare": ["monotone-chain"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "When every point is a corner there is nothing to throw away: 188 tests on 40 points around a circle, against 112 for the monotone chain.",
+      "preset": "circle-40",
+      "compare": ["monotone-chain"]
+    },
+    {
+      "text": "Unlucky inputs where each split leaves almost all points on one side take O(n²) time, as with quicksort [@wiki-convex-hull-algorithms|Algorithms]. Building such an input needs coordinates finer than this 600 × 400 grid allows."
+    }
+  ],
+  "correctness": "The leftmost and rightmost points are corners. For an edge p→q with points S outside it, the point of S farthest from line pq is extreme in the direction perpendicular to pq, so it is a corner. Points inside triangle p, c, q are inside the hull. Recursing on the two outer edges finds every corner between p and q, in order.",
+  "history": "Found independently by W. Eddy in 1977 and A. Bykat in 1978 [@wiki-convex-hull-algorithms|Algorithms]. The version for any number of dimensions was published by Barber, Dobkin and Huhdanpaa in 1996 [@wiki-quickhull].",
+  "learnMore": [
+    { "source": "wiki-quickhull" },
+    { "source": "erickson-hull", "locator": "14.4, the quicksort-like divide and conquer" }
+  ]
+}

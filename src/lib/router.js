@@ -2,7 +2,7 @@
 // site works as a GitHub Pages project site, e.g. https://user.github.io/repo/.
 // BASE comes from Vite's `base` option and always ends with "/".
 
-export const BASE = import.meta.env.BASE_URL || '/';
+export const BASE = import.meta.env?.BASE_URL || '/';
 
 /** "/problem/tsp/" -> "/repo/problem/tsp/". Leaves other links alone. */
 export function url(path) {

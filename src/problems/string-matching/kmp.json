@@ -1,0 +1,34 @@
+{
+  "id": "kmp",
+  "problem": "string-matching",
+  "name": "Knuth–Morris–Pratt",
+  "primarySource": "erickson-strings",
+  "summary": "Read the text once from left to right. After a mismatch, slide the pattern by exactly as much as its own structure allows, without moving back in the text.",
+  "intuition": [
+    "When some characters have matched and the next one fails, you already know what those matched text characters were: they are the start of the pattern. So the next possible match can be worked out from the pattern alone [@erickson-strings|7.4].",
+    "The failure table stores that for every prefix of the pattern: the longest proper prefix that is also a suffix. After a mismatch the pattern slides to that point and carries on."
+  ],
+  "complexity": {
+    "time": "O(n + m)",
+    "space": "O(m)",
+    "reasoning": "With the failure function known, the search makes O(n) character comparisons in the worst case [@erickson-strings|7.5]. Computing the failure function takes O(m) by the same amortised argument [@erickson-strings|7.6]."
+  },
+  "guarantee": "Exact, with a linear worst case.",
+  "exact": true,
+  "ease": "Moderate (the failure table is subtle)",
+  "chooseWhen": "You need a worst-case guarantee, or the text arrives as a stream.",
+  "worksWell": [
+    { "text": "Repetitive text: 88 comparisons on aaaa…ab, against 216 for brute force.", "preset": "worst-case", "compare": ["naive"] },
+    { "text": "Overlapping matches: the failure table lets it find the next match without starting over (16 comparisons, against 24 for brute force).", "preset": "repeats", "compare": ["naive"] }
+  ],
+  "fallsShort": [
+    { "text": "On ordinary text it is no faster than brute force, since it still looks at every character: 72 comparisons for the long-word search, against 63 for brute force and 16 for Horspool.", "preset": "long-word", "compare": ["horspool"] }
+  ],
+  "correctness": "The failure table records, for each number of matched characters, the longest shorter prefix of the pattern that is still consistent with the text just read. Sliding to it never skips a position where a match could start, so no occurrence is missed [@erickson-strings|7.4–7.6].",
+  "history": "Published by Donald Knuth, James Morris and Vaughan Pratt in 1977, though available as a Stanford technical report from 1974 [@erickson-strings|7.7].",
+  "learnMore": [
+    { "source": "erickson-strings", "locator": "7.4–7.7" },
+    { "source": "cp-prefix-function" },
+    { "source": "wiki-kmp" }
+  ]
+}

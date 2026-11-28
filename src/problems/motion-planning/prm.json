@@ -1,0 +1,37 @@
+{
+  "id": "prm",
+  "problem": "motion-planning",
+  "name": "Probabilistic roadmap (PRM)",
+  "primarySource": "lavalle-planning-ch5",
+  "draftedBy": "ai",
+  "summary": "Scatter random points in the free space, join each to its nearest neighbours when the straight line between them is clear, and search that roadmap with Dijkstra.",
+  "intuition": [
+    "Describing the free space exactly is often too hard, but testing whether one position collides is easy [@wiki-motion-planning|Free space]. So PRM only ever asks yes/no questions: is this sample free, and is this short segment free?",
+    "The kept samples and the clear segments between them form a roadmap. The start and the goal are joined to it, and a shortest-path search in the roadmap gives the route [@wiki-probabilistic-roadmap]. Here each node tries its 10 nearest neighbours; LaValle suggests the nearest-K neighbourhood as the one to try first [@lavalle-planning-ch5|5.6]."
+  ],
+  "complexity": {
+    "time": "O(N² log N + N·K·c)",
+    "space": "O(N·K)",
+    "reasoning": "For N samples this version sorts all other samples by distance for each one (O(N² log N)); a k-d tree would make that faster. Then it makes up to K collision checks per sample, each costing c (here a scan of the obstacle edges). Dijkstra on N nodes and about N·K edges is cheap by comparison."
+  },
+  "guarantee": "Approximate and probabilistically complete: as the number of samples grows, the chance of finding a path, if one exists, tends to one [@wiki-probabilistic-roadmap]. It can never prove that no path exists [@wiki-motion-planning|Sampling-based algorithms]. The samples here use a fixed seed, so runs repeat exactly.",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "The robot has many degrees of freedom (an arm, a molecule), or the free space is hard to describe but easy to test.",
+  "worksWell": [
+    { "text": "In open space 100 samples are plenty: its path is only 0.8% longer than the shortest one.", "preset": "open-field", "compare": ["visibility-graph"] },
+    { "text": "It needs only a collision test, never a model of the free space. That is why sampling methods are used for robots with dozens of joints, where their running time does not grow exponentially with the dimension [@wiki-motion-planning|Sampling-based algorithms].", "preset": "scattered" }
+  ],
+  "fallsShort": [
+    { "text": "Narrow passages are hard to hit with random samples [@lavalle-planning-ch5|5.6]. Here it misses the 12 px gap in the middle and squeezes round the end of the wall instead: 46.7% longer than the shortest path.", "preset": "narrow-gap", "compare": ["visibility-graph"] },
+    { "text": "Finding nothing proves nothing. With the goal walled in it reports \"not found\", but it would say the same if it had simply not sampled enough [@wiki-motion-planning|Sampling-based algorithms].", "preset": "enclosed-goal" },
+    { "text": "Paths zig-zag between random samples. Leaving the U it is 24.8% longer than the shortest path; real systems smooth the path afterwards.", "preset": "u-trap", "compare": ["visibility-graph"] }
+  ],
+  "correctness": "Every roadmap node passed the free-space test and every edge passed the segment collision test, so any path in the roadmap is collision free. Dijkstra finds the shortest path within the roadmap [@wiki-dijkstra], which is usually longer than the true shortest path. Missing a path is possible when the samples are too sparse.",
+  "history": "Kavraki, Svestka, Latombe and Overmars published the probabilistic roadmap in 1996, and its invention is credited to Lydia Kavraki [@wiki-probabilistic-roadmap].",
+  "learnMore": [
+    { "source": "lavalle-planning-ch5", "locator": "5.6, roadmap methods for multiple queries" },
+    { "source": "wiki-probabilistic-roadmap" },
+    { "source": "ompl" }
+  ]
+}

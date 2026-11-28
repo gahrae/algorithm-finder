@@ -1,0 +1,181 @@
+{
+  "id": "longest-common-substring",
+  "name": "Longest Common Substring",
+  "short": "Longest common substring",
+  "family": "sets-strings",
+  "catalogueId": "Longest_Common_Substring",
+  "summary": "Find the longest piece of text that appears, unbroken, in both of two strings.",
+  "statement": {
+    "input": "Two strings A of length n and B of length m.",
+    "output": "A longest string that is a substring of both A and B, with where it occurs in each."
+  },
+  "primarySource": "skiena-repo-longest-common-substring",
+  "draftedBy": "ai",
+  "aka": [
+    "longest common factor",
+    "longest shared substring",
+    "LCS (substring)",
+    "common substring"
+  ],
+  "phrasings": [
+    "longest phrase two documents have in common",
+    "find copied text between two files",
+    "longest shared stretch of DNA",
+    "biggest overlap between two strings",
+    "plagiarism check for a copied passage"
+  ],
+  "cues": [
+    "The shared piece must be **contiguous** in both strings. If the characters may be scattered with gaps, you want the longest common **subsequence**, a different problem with its own table [@wiki-longest-common-subsequence].",
+    "There are exactly two strings here. Wikipedia describes the general version, the longest substring shared by at least k of K strings, solved with a generalised suffix tree [@wiki-longest-common-substring|Problem definition].",
+    "There can be several answers of the same length: BADANAT and CANADAS share both ADA and ANA [@wiki-longest-common-substring|Examples]."
+  ],
+  "intro": [
+    "Wikipedia lists data deduplication and plagiarism detection as uses [@wiki-longest-common-substring]. Skiena's catalogue entry treats it together with the longest common subsequence, which is used to find what has been conserved between DNA sequences of different species [@skiena-repo-longest-common-substring].",
+    "A simple table solves it in O(nm) time [@wiki-longest-common-substring|Dynamic programming]. With a generalised suffix tree, or a suffix array of the two strings joined together, it can be done in linear time [@wiki-longest-common-substring|Algorithms] [@algs4-suffix-arrays|Exercises, Longest common substring]."
+  ],
+  "recommendations": [
+    {
+      "when": "Strings up to a few thousand characters",
+      "use": "dp",
+      "why": "Simple and predictable: n × m steps, and two rows of memory if you only need the length and position [@wiki-longest-common-substring|Dynamic programming]."
+    },
+    {
+      "when": "Long strings, or many queries on the same text",
+      "use": "suffix-array",
+      "why": "Sorting the suffixes of A#B puts matching pieces next to each other [@algs4-suffix-arrays|Exercises, Longest common substring]."
+    },
+    {
+      "when": "Tiny strings, or checking another method",
+      "use": "brute-force",
+      "why": "Tries every pair of starts directly, so it is easy to trust."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "size",
+        "text": "How long are the strings?",
+        "options": [
+          {
+            "value": "short",
+            "label": "Up to a few thousand characters"
+          },
+          {
+            "value": "long",
+            "label": "Much longer, like whole books or genomes"
+          }
+        ]
+      },
+      {
+        "id": "repeat",
+        "text": "Will you search the same text many times?",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "No, just once"
+          }
+        ]
+      },
+      {
+        "id": "test",
+        "text": "Are you testing your own implementation?",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes, on tiny inputs"
+          },
+          {
+            "value": "no",
+            "label": "No"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "test": "yes"
+        },
+        "use": "brute-force",
+        "reason": "Trying every pair of starts is the definition itself, so it is the easiest to check against."
+      },
+      {
+        "if": {
+          "size": "long"
+        },
+        "use": "suffix-array",
+        "reason": "The table needs n × m steps; suffix structures can solve the problem in linear time [@algs4-suffix-arrays|Exercises, Longest common substring]."
+      },
+      {
+        "if": {
+          "repeat": "yes"
+        },
+        "use": "suffix-array",
+        "reason": "A suffix array of the text can be kept and reused for other searches, such as finding patterns by binary search [@algs4-suffix-arrays]."
+      },
+      {
+        "if": {},
+        "use": "dp",
+        "reason": "For ordinary sizes the O(nm) table is simple and fast enough [@wiki-longest-common-substring|Dynamic programming]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "uses",
+      "target": "Suffix_Trees_and_Arrays",
+      "note": "Suffix trees and arrays give the linear-time solution [@wiki-longest-common-substring|Suffix tree]."
+    },
+    {
+      "type": "related",
+      "target": "Approximate_String_Matching",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-longest-common-substring]."
+    },
+    {
+      "type": "related",
+      "target": "Shortest_Common_Superstring",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-longest-common-substring]."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "LongestCommonSubstring.java (algs4)",
+      "lang": "Java",
+      "source": "algs4-suffix-arrays",
+      "note": "A suffix array solution from Sedgewick and Wayne's booksite. We know of no widely used JavaScript library for this; the table on this page is short enough to copy."
+    }
+  ],
+  "workedExample": {
+    "title": "When the obvious method gets slow",
+    "steps": [
+      "**Situation.** Two strings made of long runs of the same letter, which happens in machine-generated data and in DNA.",
+      "**Run.** [#repetitive|Load two runs of a's|brute-force,dp]. Brute force makes 22,140 comparisons. The table makes 1,600, one per cell.",
+      "**Why.** Brute force starts again from scratch at every pair of positions, and here every pair agrees for a long way. The table reuses the diagonal cell: the piece ending at (i, j) is one longer than the piece ending at (i − 1, j − 1) [@wiki-longest-common-substring|Dynamic programming].",
+      "**Longer, varied strings.** [#dna|Load two random DNA strings|dp,suffix-array]. The table still needs n × m = 6,400 steps. The suffix array needs 2,562 comparisons, because sorting brings matching pieces side by side [@algs4-suffix-arrays|Exercises, Longest common substring].",
+      "**But not on repetitive text.** [#repetitive|Back to the runs of a's|dp,suffix-array]. Comparing suffixes that agree for a long way makes this simple suffix sort cost 5,051 comparisons. Linear-time suffix sorting fixes that, with a more complex program [@algs4-suffix-arrays]."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "wiki-longest-common-substring"
+    },
+    {
+      "source": "algs4-suffix-arrays"
+    },
+    {
+      "source": "cp-suffix-array"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on longest common substring/subsequence"
+    },
+    {
+      "source": "clrs",
+      "locator": "section 15.4, longest common subsequence"
+    }
+  ]
+}

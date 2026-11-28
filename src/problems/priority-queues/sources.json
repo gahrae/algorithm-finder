@@ -1,0 +1,7 @@
+{
+  "skiena-repo-priority-queues": { "title": "Priority Queues", "authors": "Steven Skiena", "in": "The Stony Brook Algorithm Repository", "url": "https://algorist.com/problems/Priority_Queues.html", "free": true, "kind": "web" },
+  "algs4-pq": { "title": "2.4 Priority Queues", "authors": "Robert Sedgewick and Kevin Wayne", "in": "Algorithms, 4th edition (book website)", "url": "https://algs4.cs.princeton.edu/24pq/", "free": true, "kind": "web", "note": "Includes heapsort." },
+  "wiki-binary-heap": { "title": "Binary heap", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Binary_heap", "free": true, "kind": "encyclopedia" },
+  "wiki-priority-queue": { "title": "Priority queue", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Priority_queue", "free": true, "kind": "encyclopedia" },
+  "tinyqueue": { "title": "tinyqueue", "authors": "Volodymyr Agafonkin", "url": "https://github.com/mourner/tinyqueue", "free": true, "kind": "code" }
+}

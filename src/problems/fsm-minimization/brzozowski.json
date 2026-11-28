@@ -1,0 +1,48 @@
+{
+  "id": "brzozowski",
+  "problem": "fsm-minimization",
+  "name": "Brzozowski's double reversal",
+  "primarySource": "wiki-dfa-minimization",
+  "draftedBy": "ai",
+  "summary": "Reverse every arrow and make the result deterministic with the subset construction. Do it again. The machine you end with is the minimal one.",
+  "intuition": [
+    "Reversing a machine gives one for the reversed strings, usually nondeterministic. Making it deterministic merges states, and doing the whole thing twice brings back the original language with no two states that accept the same strings [@wiki-dfa-minimization|Brzozowski's algorithm].",
+    "It needs no partition bookkeeping at all, only reversal and the subset construction that turns a nondeterministic machine into a deterministic one [@erickson-nfa|4.5]."
+  ],
+  "complexity": {
+    "time": "Exponential in the worst case",
+    "space": "Exponential in the worst case",
+    "reasoning": "The middle machine, a deterministic machine for the reversed language, can have up to 2ⁿ states even when the input and the answer are small [@wiki-dfa-minimization|Complexity]. This page stops at 5,000 subsets."
+  },
+  "guarantee": "Exact: returns the minimal machine.",
+  "exact": true,
+  "ease": "Easy, given a subset construction",
+  "chooseWhen": "You already have the subset construction (for example, when starting from a nondeterministic machine), and the reversed language is not much harder than the original.",
+  "worksWell": [
+    {
+      "text": "For \"contains 11\" the middle machine has just 3 states, so the method is quick: 6 subsets built in all.",
+      "preset": "contains-11"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "\"The 6th symbol is 1\" needs only 8 states, but the middle machine, for \"the 6th symbol from the end is 1\", has 64. The method builds 72 subsets in all, while Hopcroft examines 16 transitions.",
+      "preset": "kth-symbol",
+      "compare": [
+        "hopcroft"
+      ]
+    }
+  ],
+  "correctness": "After the first reversal and determinization, reversing again gives a machine for the original language in which no two states accept a common string. Determinizing that produces subsets that each differ in some state, and so each accept some string the others do not: every pair of states is distinguishable, and every state is reachable, so the machine is minimal [@wiki-dfa-minimization|Proof of correctness].",
+  "history": "Observed by Janusz Brzozowski in 1963 [@wiki-dfa-minimization|Brzozowski's algorithm].",
+  "learnMore": [
+    {
+      "source": "wiki-dfa-minimization",
+      "locator": "Brzozowski's algorithm"
+    },
+    {
+      "source": "erickson-nfa",
+      "locator": "4.5, the subset construction"
+    }
+  ]
+}

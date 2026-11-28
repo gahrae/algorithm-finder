@@ -1,0 +1,51 @@
+{
+  "skiena-repo-drawing": {
+    "title": "Drawing Graphs Nicely",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Drawing_Graphs_Nicely.html",
+    "free": true,
+    "kind": "web"
+  },
+  "kobourov-force": {
+    "title": "Force-Directed Drawing Algorithms",
+    "authors": "Stephen G. Kobourov",
+    "year": 2013,
+    "in": "Handbook of Graph Drawing and Visualization, ed. Roberto Tamassia (chapter hosted by the editor)",
+    "url": "https://cs.brown.edu/people/rtamassi/gdhandbook/chapters/force-directed.pdf",
+    "free": true,
+    "kind": "book-chapter",
+    "note": "Describes Eades's spring embedder, Fruchterman and Reingold's algorithm, Tutte's barycentric method and later developments."
+  },
+  "wiki-force-directed": { "title": "Force-directed graph drawing", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Force-directed_graph_drawing", "free": true, "kind": "encyclopedia" },
+  "wiki-circular-layout": { "title": "Circular layout", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Circular_layout", "free": true, "kind": "encyclopedia" },
+  "wiki-graph-drawing": { "title": "Graph drawing", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Graph_drawing", "free": true, "kind": "encyclopedia" },
+  "d3-force": {
+    "title": "d3-force",
+    "authors": "Mike Bostock and D3 contributors",
+    "url": "https://d3js.org/d3-force",
+    "free": true,
+    "kind": "docs"
+  },
+  "graphology-layout": {
+    "title": "graphology-layout",
+    "authors": "Graphology contributors",
+    "url": "https://graphology.github.io/standard-library/layout.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "graphology-fa2": {
+    "title": "graphology-layout-forceatlas2",
+    "authors": "Graphology contributors",
+    "url": "https://graphology.github.io/standard-library/layout-forceatlas2.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "graphviz-layouts": {
+    "title": "Layout Engines",
+    "authors": "Graphviz",
+    "url": "https://graphviz.org/docs/layouts/",
+    "free": true,
+    "kind": "docs"
+  }
+}

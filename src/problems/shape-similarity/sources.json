@@ -1,0 +1,61 @@
+{
+  "skiena-repo-shape-similarity": {
+    "title": "Shape Similarity",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Shape_Similarity.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-hausdorff-distance": { "title": "Hausdorff distance", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Hausdorff_distance", "free": true, "kind": "encyclopedia" },
+  "wiki-frechet-distance": { "title": "Fréchet distance", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Fr%C3%A9chet_distance", "free": true, "kind": "encyclopedia" },
+  "wiki-dynamic-time-warping": { "title": "Dynamic time warping", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Dynamic_time_warping", "free": true, "kind": "encyclopedia" },
+  "eiter-mannila-1994": {
+    "title": "Computing Discrete Fréchet Distance",
+    "authors": "Thomas Eiter and Heikki Mannila",
+    "year": 1994,
+    "in": "Technical report CD-TR 94/64, Christian Doppler Laboratory for Expert Systems, TU Vienna",
+    "url": "https://www.kr.tuwien.ac.at/staff/eiter/et-archive/files/cdtr9464.pdf",
+    "free": true,
+    "kind": "paper"
+  },
+  "mcgill-hausdorff": {
+    "title": "Hausdorff distance between convex polygons",
+    "authors": "Normand Grégoire and Mikael Bouillot",
+    "year": 1998,
+    "in": "Web project for CS 507 Computational Geometry, McGill University",
+    "url": "http://cgm.cs.mcgill.ca/~godfried/teaching/cg-projects/98/normand/main.html",
+    "free": true,
+    "kind": "web"
+  },
+  "scipy-directed-hausdorff": {
+    "title": "scipy.spatial.distance.directed_hausdorff",
+    "authors": "The SciPy community",
+    "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.directed_hausdorff.html",
+    "free": true,
+    "kind": "docs",
+    "note": "Describes the early-break method of Taha and Hanbury (2015) that the function uses."
+  },
+  "shapely-hausdorff": {
+    "title": "shapely.hausdorff_distance",
+    "authors": "Shapely contributors",
+    "url": "https://shapely.readthedocs.io/en/stable/reference/shapely.hausdorff_distance.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "shapely-frechet": {
+    "title": "shapely.frechet_distance",
+    "authors": "Shapely contributors",
+    "url": "https://shapely.readthedocs.io/en/stable/reference/shapely.frechet_distance.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "jsts": {
+    "title": "JSTS: JavaScript Topology Suite",
+    "authors": "Björn Harrtell and contributors",
+    "url": "https://github.com/bjornharrtell/jsts",
+    "free": true,
+    "kind": "web",
+    "note": "A port of the Java library JTS. Includes DiscreteHausdorffDistance (org/locationtech/jts/algorithm/distance)."
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "fsm-minimization",
+  "name": "Finite state machine minimization",
+  "short": "FSM minimization",
+  "family": "sets-strings",
+  "catalogueId": "Finite_State_Machine_Minimization",
+  "summary": "Given a deterministic finite automaton, find the machine with the fewest states that accepts exactly the same strings.",
+  "statement": {
+    "input": "A deterministic finite automaton (DFA): states, a start state, accepting states, and for each state and symbol the next state. Here the symbols are 0 and 1.",
+    "output": "A DFA with as few states as possible that accepts the same set of strings."
+  },
+  "primarySource": "skiena-repo-fsm-minimization",
+  "draftedBy": "ai",
+  "aka": ["DFA minimization", "automaton minimization", "state minimization", "minimal automaton", "merging equivalent states"],
+  "phrasings": [
+    "shrink a state machine without changing what it does",
+    "merge states that behave the same",
+    "simplify a regular expression matcher",
+    "reduce the number of states in a protocol or controller",
+    "check whether two state machines accept the same inputs"
+  ],
+  "cues": [
+    "The machine is **deterministic**: each state has exactly one next state per symbol. Minimizing nondeterministic machines is much harder [@wiki-dfa-minimization|NFA minimization].",
+    "You care only about **which strings are accepted**, not about the states' names or what happens inside.",
+    "Two machines accept the same strings exactly when their minimal versions are the same up to renaming, since the minimal DFA is unique [@wiki-dfa-minimization|Minimal DFA]."
+  ],
+  "intro": [
+    "Skiena describes finite state machines as pattern recognizers, used in control systems and compilers, where a smaller machine costs less time and space [@skiena-repo-fsm-minimization].",
+    "Every regular language has one smallest DFA, unique apart from the names of its states, and its number of states is the number of classes of strings that no suffix can tell apart (the Myhill-Nerode theorem) [@erickson-automata|3.9] [@wiki-dfa-minimization|Minimal DFA]. All three algorithms here find it. They first drop states the start cannot reach, then merge states that no string can tell apart [@wiki-dfa-minimization|Minimal DFA]."
+  ],
+  "recommendations": [
+    { "when": "Small machines, or the simplest correct code", "use": "moore", "why": "Split groups round by round until nothing changes; at most n rounds, often far fewer [@wiki-dfa-minimization|Moore's algorithm]." },
+    { "when": "Large machines, or a worst-case guarantee", "use": "hopcroft", "why": "O(n s log n), the most efficient algorithm known for the problem [@wiki-dfa-minimization|Hopcroft's algorithm]." },
+    { "when": "You already have a subset construction, or start from an NFA", "use": "brzozowski", "why": "Reverse and determinize twice; simple, but exponential in the worst case [@wiki-dfa-minimization|Brzozowski's algorithm]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "size", "text": "How many states does the machine have?", "options": [
+        { "value": "small", "label": "Dozens" },
+        { "value": "large", "label": "Thousands or more" }
+      ] },
+      { "id": "nfa", "text": "Do you start from a nondeterministic machine (or a regular expression)?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No, it is already deterministic" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "size": "large" }, "use": "hopcroft", "reason": "Its O(n s log n) worst case is the best known [@wiki-dfa-minimization|Hopcroft's algorithm]." },
+      { "if": { "nfa": "yes" }, "use": "brzozowski", "reason": "It only needs reversal and the subset construction, which you need anyway for an NFA, and it often does better than its exponential worst case [@wiki-dfa-minimization|Complexity]." },
+      { "if": {}, "use": "moore", "reason": "For a deterministic machine of modest size, round-by-round refinement is simple and quick [@erickson-automata|3.10]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "String_Matching", "note": "Knuth-Morris-Pratt can be seen as a finite state machine that reads the text one character at a time [@erickson-strings|7.5]." },
+    { "type": "related", "target": "Satisfiability", "note": "Listed as related by Skiena's repository [@skiena-repo-fsm-minimization]." },
+    { "type": "related", "target": "Graph_Data_Structures", "note": "A finite state machine is a directed graph with edges labelled by symbols [@skiena-repo-fsm-minimization]." }
+  ],
+  "libraries": [
+    { "name": "OpenFst", "lang": "C++", "source": "openfst-minimize", "note": "Its Minimize operation returns the minimal equivalent automaton. We did not find a well-established JavaScript library for DFA minimization, so none is listed." }
+  ],
+  "workedExample": {
+    "title": "A machine built the long way",
+    "steps": [
+      "**Situation.** You wrote a machine for \"the input contains 11\" by remembering the last two symbols and whether 11 has been seen. It works, but it has 10 states.",
+      "**Run.** [#contains-11|Load the machine|moore,hopcroft]. Moore's method separates accepting from rejecting states, then splits once more: 3 groups after 2 rounds, the second round only confirming nothing changes.",
+      "**What the groups mean.** One group is \"has seen 11\", one is \"has not, and the last symbol was 1\", and one is \"has not, and the last symbol was not 1\". Erickson's notes minimize a similar 10-state machine for the same language to 3 states [@erickson-automata|3.10].",
+      "**Is 3 really the minimum?** Yes: by the Myhill-Nerode theorem, the minimum number of states equals the number of classes of strings that no suffix can tell apart [@erickson-automata|3.9]. The page's check confirms the machines agree on every string up to length 8.",
+      "**When the method matters.** [#chain|Load a 10-state chain|moore,hopcroft]. Here nothing can be merged, but Moore's method needs 9 rounds to prove it, examining 180 transitions; Hopcroft examines 20."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-automata", "locator": "3.9, Myhill-Nerode, and 3.10, minimal automata" },
+    { "source": "wiki-dfa-minimization" },
+    { "source": "skiena-adm", "locator": "catalogue entry on finite state machine minimization" }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "cofactor",
+  "problem": "determinants",
+  "name": "Cofactor (Laplace) expansion",
+  "primarySource": "wiki-laplace-expansion",
+  "draftedBy": "ai",
+  "summary": "Expand along the first row: each entry times the determinant of the smaller matrix left when its row and column are removed, with alternating signs. Recurse.",
+  "intuition": [
+    "The determinant of an n × n matrix is a weighted sum of n determinants of size n − 1, its minors [@wiki-laplace-expansion]. Each of those breaks down the same way, until only single numbers are left.",
+    "It is the method usually taught first, because it follows from the definition and works well by hand for 2 × 2 and 3 × 3 matrices."
+  ],
+  "complexity": {
+    "time": "O(n!)",
+    "space": "O(n²) per level of recursion",
+    "reasoning": "T(n) = n · T(n − 1) + O(n), which grows like n! [@wiki-laplace-expansion|Computational complexity]. The counter here gives 9 multiplications for 3 × 3, 205 for 5 × 5, 1,236 for 6 × 6 and 69,280 for 8 × 8. Remembering each sub-determinant once brings it down to O(n 2ⁿ) [@wiki-gaussian-elimination|Computing determinants]."
+  },
+  "guarantee": "Exact for integers, since it only multiplies and adds.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "2 × 2 or 3 × 3, by hand or in proofs.",
+  "worksWell": [
+    { "text": "On 3 × 3 it is as cheap as elimination: 9 multiplications against 8, and no division, so integer input stays exact.", "preset": "three", "compare": ["elimination"] },
+    { "text": "A zero in the top-left corner needs no special care: 9 multiplications, while elimination first has to swap rows.", "preset": "swap-needed", "compare": ["elimination"] }
+  ],
+  "fallsShort": [
+    { "text": "Factorial growth: 69,280 multiplications on 8 × 8 against 159 for elimination [@wiki-laplace-expansion|Computational complexity].", "preset": "random-8", "compare": ["elimination"] },
+    { "text": "It does not notice structure: an upper triangular 5 × 5 still costs 205 multiplications, though the answer is just the product of the diagonal.", "preset": "triangular", "compare": ["elimination"] }
+  ],
+  "correctness": "The determinant is linear in its first row, and the coefficient of each entry M[1][j] collects exactly the permutations with σ(1) = j. Those form the determinant of the minor, with sign (−1)^(1+j).",
+  "history": "Named after Pierre-Simon Laplace [@wiki-laplace-expansion].",
+  "learnMore": [
+    { "source": "wiki-laplace-expansion" },
+    { "source": "wiki-determinant", "locator": "Laplace expansion" }
+  ]
+}

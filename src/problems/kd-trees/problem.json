@@ -1,0 +1,84 @@
+{
+  "id": "kd-trees",
+  "name": "Kd-trees",
+  "short": "Kd-trees",
+  "family": "data-structures",
+  "catalogueId": "Kd-Trees",
+  "summary": "Organise points in space into a tree of nested boxes so that questions like \"which point is nearest?\" can skip most of the points.",
+  "statement": {
+    "input": "A set of points in the plane (here points 1 to n − 1) and a query point q (point 0).",
+    "output": "A tree that splits space so each point sits in its own cell; here it is used to find the data point nearest to q."
+  },
+  "primarySource": "skiena-repo-kd",
+  "draftedBy": "ai",
+  "aka": ["k-d tree", "kd tree", "k-dimensional tree", "spatial index", "space partitioning tree", "2-d tree"],
+  "phrasings": [
+    "find the closest shop to a location",
+    "nearest point on a map",
+    "which points fall inside this rectangle",
+    "speed up nearest neighbour lookups",
+    "spatial index for 2D points"
+  ],
+  "cues": [
+    "Your data are **points with coordinates**, and queries are about position: nearest point, points in a box, points within a radius.",
+    "There are many queries on the same points. For one query, measuring every point is simpler and just as fast.",
+    "The space has few dimensions (2 or 3). In high dimensions a kd-tree ends up checking almost every point [@wiki-kd-tree|Degradation in performance with high-dimensional data]."
+  ],
+  "intro": [
+    "Skiena describes a kd-tree as a hierarchical decomposition of space into cells, none holding too many points, giving fast access to any point by position. The usual construction splits the points into two halves through one coordinate, then splits each half through another, stopping after lg n levels [@skiena-repo-kd].",
+    "Finding the nearest neighbour of a query in a balanced tree of random points takes O(log n) time on average [@wiki-kd-tree|Complexity], but some layouts, such as points spread evenly around the query, force it to look at nearly all of them [@wiki-kd-tree|Degradation in performance when the query point is far from points in the k-d tree]."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "KDBush is a fast static index for 2D points built on a flat kd-tree [@kdbush]; mnemonist's KDTree supports nearest-neighbour queries in any number of dimensions [@mnemonist-kd-tree]." },
+    { "when": "Many queries on a fixed set of points", "use": "kd-tree", "why": "Balanced by medians; a nearest-neighbour query takes O(log n) on average for random points [@wiki-kd-tree|Complexity]." },
+    { "when": "Points arrive one at a time", "use": "kd-tree-inserted", "why": "Insert without rebuilding, but watch for points arriving in sorted order, which unbalances the tree [@wiki-kd-tree|Adding elements]." },
+    { "when": "One query, or points that keep moving", "use": "brute-force", "why": "Nothing to build or keep up to date; n distances per query." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "queries", "text": "How many queries on the same points?", "options": [
+        { "value": "few", "label": "One or a handful" },
+        { "value": "many", "label": "Many" }
+      ] },
+      { "id": "changes", "text": "Do points get added while queries are running?", "options": [
+        { "value": "static", "label": "No, the set is fixed" },
+        { "value": "growing", "label": "Yes, points keep arriving" }
+      ] },
+      { "id": "dims", "text": "How many coordinates does each point have?", "options": [
+        { "value": "low", "label": "2 or 3" },
+        { "value": "high", "label": "Many (10 or more)" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "queries": "few" }, "use": "brute-force", "reason": "Building a tree costs more than a few passes over the points." },
+      { "if": { "dims": "high" }, "use": "brute-force", "reason": "In high dimensions a kd-tree evaluates most of the points and is no better than exhaustive search; approximate methods are the alternative [@wiki-kd-tree|Degradation in performance with high-dimensional data]." },
+      { "if": { "changes": "growing" }, "use": "kd-tree-inserted", "reason": "New points can be inserted without a rebuild, though the tree may need rebalancing if it gets lopsided [@wiki-kd-tree|Adding elements]." },
+      { "if": {}, "use": "kd-tree", "reason": "A median-split tree is balanced, and a nearest-neighbour query takes O(log n) on average for random points [@wiki-kd-tree|Complexity]." }
+    ]
+  },
+  "related": [
+    { "type": "used-inside", "target": "Nearest_Neighbor_Search", "note": "The query on this page is a nearest-neighbour search; Skiena lists the two as related [@skiena-repo-kd]." },
+    { "type": "used-inside", "target": "Range_Search", "note": "An axis-parallel range query in a balanced kd-tree takes O(√n + m) time in the plane, m being the number of points reported [@wiki-kd-tree|Complexity]." },
+    { "type": "related", "target": "Point_Location", "note": "Listed as related by Skiena's repository [@skiena-repo-kd]." },
+    { "type": "related", "target": "Dictionaries", "note": "A kd-tree is a binary search tree that alternates between coordinates." }
+  ],
+  "libraries": [
+    { "name": "KDBush", "lang": "JavaScript", "source": "kdbush", "note": "Very fast static index for 2D points; range and radius queries. Points can't be added after indexing [@kdbush]." },
+    { "name": "mnemonist (KDTree)", "lang": "JavaScript", "source": "mnemonist-kd-tree", "note": "Built once from all points in O(n log n); nearest-neighbour queries in any dimension [@mnemonist-kd-tree]." }
+  ],
+  "workedExample": {
+    "title": "When a kd-tree helps, and when it can't",
+    "steps": [
+      "**Situation.** A map with 80 places; you want the one nearest to a click.",
+      "**Run.** [#random-80|Load 80 random points|brute-force,kd-tree]. Brute force measures all 80. The kd-tree measures 17: once it has a close candidate, whole boxes on the far side of split lines are out of reach.",
+      "**Why.** A point beyond a split line is at least as far away as the line. If the best distance so far doesn't reach the line, nothing over there can be closer [@wiki-kd-tree|Nearest neighbor search].",
+      "**But.** [#circle|Put the query in the middle of a ring|brute-force,kd-tree]. Every point is about equally far away, the circle crosses every split, and the tree measures all 30, as Wikipedia warns [@wiki-kd-tree|Degradation in performance when the query point is far from points in the k-d tree].",
+      "**And the build order matters.** [#sorted|Insert points that arrive in order|kd-tree,kd-tree-inserted]. Inserting them one by one gives depth 29; splitting at medians gives depth 6 [@skiena-repo-kd]."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-kd-tree" },
+    { "source": "skiena-repo-kd" },
+    { "source": "skiena-adm", "locator": "catalogue entry on kd-trees" }
+  ]
+}

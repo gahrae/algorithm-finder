@@ -1,0 +1,51 @@
+{
+  "id": "shamos-hoey",
+  "problem": "intersection-detection",
+  "name": "Shamos–Hoey sweep (is there any crossing?)",
+  "primarySource": "cp-intersecting-segments",
+  "draftedBy": "ai",
+  "summary": "Sweep a vertical line from left to right, keeping the segments it currently crosses in top-to-bottom order. Before any crossing, two segments can only meet if they are next to each other in that order, so test only neighbours. Stop at the first intersection.",
+  "intuition": [
+    "Two segments that do not intersect never swap their order along the sweep line. So the first pair to intersect must be neighbours at some moment: when one of them starts, or when a segment between them ends [@cp-intersecting-segments|Algorithm].",
+    "That turns a quadratic search into a few tests per segment, at the price of keeping the active segments sorted [@shamos-hoey-1976|Abstract]."
+  ],
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)",
+    "reasoning": "Sorting 2n endpoint events, then O(n) insertions and removals in an ordered structure of O(log n) each, with at most two neighbour tests per insertion and one per removal [@cp-intersecting-segments|Algorithm]. This page keeps the active list in an array with binary search, so the comparisons are O(log n) each but the array moves are not."
+  },
+  "guarantee": "Exact yes or no, with one intersecting pair as proof. It does not list all intersections.",
+  "exact": true,
+  "ease": "Moderate (the ordering and the degenerate cases need care)",
+  "chooseWhen": "You only need to know whether any two segments cross, for example to check that a polygon or a wiring layout is valid.",
+  "worksWell": [
+    {
+      "text": "Long parallel segments: 43 pair tests to confirm that none of the 20 rungs meet, where testing every pair, or every pair that overlaps in x, takes 190.",
+      "preset": "ladder",
+      "compare": ["sweep-and-prune"]
+    },
+    {
+      "text": "It stops at the first crossing it meets: 32 pair tests on the ladder with one diagonal added.",
+      "preset": "ladder-crossed"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It answers only yes or no: on the crossed ladder it reports 1 of the 9 intersecting pairs. Listing all of them needs Bentley–Ottmann, which extends this sweep in O((n + k) log n) time for k intersections [@wiki-bentley-ottmann].",
+      "preset": "ladder-crossed",
+      "compare": ["brute-force"]
+    },
+    {
+      "text": "Its ordering work is not free: 257 comparisons on the 30 short segments, against 109 for sweep and prune, though it then needed a single pair test.",
+      "preset": "short-30",
+      "compare": ["sweep-and-prune"]
+    }
+  ],
+  "correctness": "Segments that do not intersect never change their order along the sweep line, and two segments that intersect are next to each other in that order when the sweep reaches their intersection point [@cp-intersecting-segments|Algorithm]. They became neighbours at some earlier event: when one of them was inserted, or when a segment between them was removed. Both kinds of event test the new neighbours, so the first intersection cannot be missed.",
+  "history": "Published by Michael Shamos and Dan Hoey in 1976, who gave an O(N log N) algorithm to decide whether any two of N segments intersect [@shamos-hoey-1976|Abstract]. Bentley and Ottmann extended it in 1979 to report every intersection [@wiki-bentley-ottmann].",
+  "learnMore": [
+    { "source": "cp-intersecting-segments" },
+    { "source": "shamos-hoey-1976" },
+    { "source": "wiki-multiple-segment-intersection" }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "grid",
+  "problem": "range-search",
+  "name": "Uniform grid buckets",
+  "primarySource": "algs4-geometric-search",
+  "draftedBy": "ai",
+  "summary": "Cut the area into equal square cells and drop each point into its cell. A query only checks the points in the cells that the rectangle overlaps.",
+  "intuition": [
+    "With points spread evenly and about two per cell, a small box overlaps a few cells and so checks a few points.",
+    "Sedgewick and Wayne sum it up: good for uniform data, can be bad for skewed data [@algs4-geometric-search|2-D orthogonal range searching]."
+  ],
+  "complexity": {
+    "time": "O(cells overlapped + points in them) per query",
+    "space": "O(n)",
+    "reasoning": "Building is one bucket insert per point. A query visits each overlapped cell and checks its points. That is close to the k answers for evenly spread data, and close to n when the box overlaps a crowded cell."
+  },
+  "guarantee": "Exact.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Points spread fairly evenly over a known area, and boxes of roughly similar size.",
+  "worksWell": [
+    {
+      "text": "Small box over evenly spread points: 11 points checked to report 4, against 300 for checking every point. Building took 300 inserts.",
+      "preset": "small-box",
+      "compare": ["brute-force"]
+    },
+    {
+      "text": "A wide, flat box is no harder than a tall thin one: 20 points checked to report 16.",
+      "preset": "wide-flat"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Clustered data: 250 of the 300 points fall in a few cells, so a small box inside the cluster checks 178 points to report 19. The 2-d tree checks 47 [@algs4-geometric-search|2-D orthogonal range searching].",
+      "preset": "clustered",
+      "compare": ["kd-tree"]
+    }
+  ],
+  "correctness": "Every point inside the rectangle lies in some cell that the rectangle overlaps, and all of those cells are scanned.",
+  "history": "Gridding is the simplest spatial index; Sedgewick and Wayne list it before k-d trees for two-dimensional range search [@algs4-geometric-search|2-D orthogonal range searching].",
+  "learnMore": [
+    { "source": "algs4-geometric-search", "locator": "2-D orthogonal range searching" }
+  ]
+}

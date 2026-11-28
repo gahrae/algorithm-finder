@@ -1,0 +1,31 @@
+{
+  "id": "naive",
+  "problem": "string-matching",
+  "name": "Brute force",
+  "primarySource": "erickson-strings",
+  "summary": "Line the pattern up with every position in the text and compare characters left to right until one differs.",
+  "intuition": [
+    "It is exactly what you would do by hand. After a mismatch it slides the pattern one place right and starts again, forgetting what it has already seen.",
+    "On ordinary text most positions fail on the first or second character, so it is usually fast [@erickson-strings|7.1]."
+  ],
+  "complexity": {
+    "time": "O(nm) worst case",
+    "space": "O(1)",
+    "reasoning": "Up to n − m + 1 shifts, each comparing up to m characters. A pattern of a's ending in b, searched in a text of a's, reaches this bound [@erickson-strings|7.1]."
+  },
+  "guarantee": "Exact: finds every occurrence.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Short patterns in short or ordinary text.",
+  "worksWell": [
+    { "text": "Ordinary English: 58 comparisons to find all 5 matches in 48 characters.", "preset": "english" },
+    { "text": "A pattern whose first letter is rare: almost every position fails at once.", "preset": "no-match" }
+  ],
+  "fallsShort": [
+    { "text": "Repetitive text: 216 comparisons on aaaa…ab, against 88 for Knuth–Morris–Pratt [@erickson-strings|7.1].", "preset": "worst-case", "compare": ["kmp"] },
+    { "text": "Long patterns: it checks every position, while Horspool jumps ahead (63 comparisons against 16).", "preset": "long-word", "compare": ["horspool"] }
+  ],
+  "correctness": "It tests every possible starting position, and reports a position only when all m characters agree, so it finds exactly the occurrences.",
+  "history": "The obvious method, and the baseline every faster algorithm improves on [@erickson-strings|7.1].",
+  "learnMore": [{ "source": "erickson-strings", "locator": "7.1" }]
+}

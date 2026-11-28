@@ -1,0 +1,91 @@
+{
+  "id": "text-compression",
+  "name": "Text compression",
+  "short": "Text compression",
+  "family": "sets-strings",
+  "catalogueId": "Text_Compression",
+  "draftedBy": "ai",
+  "summary": "Store a text in fewer bits, so that the exact original can be rebuilt from them.",
+  "statement": {
+    "input": "A text S of n characters.",
+    "output": "A shorter encoding S' from which S can be reconstructed exactly (lossless compression)."
+  },
+  "primarySource": "skiena-repo-text-compression",
+  "aka": ["data compression", "lossless compression", "zip", "encoding", "entropy coding", "dictionary coding"],
+  "phrasings": [
+    "make a file smaller",
+    "shrink text before sending it over the network",
+    "zip a log file",
+    "store a long string in less space",
+    "why does my compressed file get bigger"
+  ],
+  "cues": [
+    "You need the **exact** original back. If small losses are fine (photos, audio), lossy methods do much better.",
+    "The data has some structure: long runs of one character, a few very common characters, or phrases that repeat.",
+    "No method can shrink every input: by a simple counting argument some inputs must get longer [@algs4-compression|Universal compression algorithm]."
+  ],
+  "intro": [
+    "Skiena describes data compression as finding alternative, space-efficient encodings for a given file, both to save storage and to send fewer bits over a network [@skiena-repo-text-compression].",
+    "The methods here look for different kinds of redundancy. Run-length encoding replaces runs of a repeated character with a count [@wiki-run-length-encoding]. Huffman coding gives common characters short codes, and LZ77 and LZW replace repeated strings with references to earlier text. Sedgewick and Wayne sum up the difference: Huffman is a variable-length code for fixed-length symbols, and LZW is a fixed-length code for variable-length strings [@algs4-compression|Summary].",
+    "On this page the original counts 8 bits per character, and every compressed size counts every bit the decoder needs, including the description of Huffman's tree. Each result is checked by decompressing it."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "Use the browser's built-in CompressionStream, which compresses with gzip or deflate, so you don't need to ship a compression library [@mdn-compression-streams]." },
+    { "when": "Long runs of the same value", "use": "run-length", "why": "Each run becomes one character and a count; it suits simple images and fax-like data with many runs [@wiki-run-length-encoding]." },
+    { "when": "Some characters are much more common than others", "use": "huffman", "why": "No prefix-free code uses fewer bits for the same character counts [@algs4-compression|Huffman codes]." },
+    { "when": "Words and phrases repeat", "use": "lz77", "why": "Repeated strings become short references back into the text. Deflate, used in PNG and ZIP, combines this idea with Huffman coding [@wiki-lz77-and-lz78|Implementations]." },
+    { "when": "One pass, no tables to send", "use": "lzw", "why": "The decoder rebuilds the dictionary from the codes alone, so nothing else needs to be sent [@wiki-lempel-ziv-welch|Decoding]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "runs", "text": "Does the data have long runs of the same character (like blank space in a scanned page)?", "options": [
+        { "value": "yes", "label": "Yes, long runs" },
+        { "value": "no", "label": "No" }
+      ] },
+      { "id": "repeats", "text": "Do longer words or phrases repeat?", "options": [
+        { "value": "yes", "label": "Yes, often" },
+        { "value": "no", "label": "Not much" }
+      ] },
+      { "id": "skew", "text": "Are a few characters much more common than the rest?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No, or not sure" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "runs": "yes" }, "use": "run-length", "reason": "Run-length encoding is most efficient on data with many runs [@wiki-run-length-encoding]." },
+      { "if": { "repeats": "yes" }, "use": "lz77", "reason": "LZ77 replaces repeated strings with a distance and a length pointing back to an earlier copy [@wiki-lz77-and-lz78|LZ77]." },
+      { "if": { "skew": "yes" }, "use": "huffman", "reason": "Huffman coding gives common characters fewer bits than rare ones [@wiki-huffman-coding]." },
+      { "if": {}, "use": "huffman", "reason": "Without obvious runs or repeats, coding each character by its frequency is the safe choice; in practice use a library that combines it with LZ77, such as deflate [@wiki-lz77-and-lz78|Implementations]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Shortest_Common_Superstring", "note": "Listed as related by Skiena's repository: packing strings into one short string is another way to save space [@skiena-repo-text-compression]." },
+    { "type": "related", "target": "Cryptography", "note": "Also transforms text into another form; listed as related by Skiena's repository [@skiena-repo-text-compression]." },
+    { "type": "uses", "target": "Priority_Queues", "note": "Huffman's algorithm repeatedly takes the two lightest trees, a priority-queue job [@wiki-huffman-coding|Compression]." },
+    { "type": "related", "target": "String_Matching", "note": "LZ77 must find the longest earlier match for the text that comes next [@wiki-lz77-and-lz78|LZ77]." }
+  ],
+  "libraries": [
+    { "name": "CompressionStream", "lang": "JavaScript (built in)", "source": "mdn-compression-streams", "note": "gzip or deflate in the browser and in workers, with DecompressionStream to reverse it [@mdn-compression-streams]." },
+    { "name": "pako", "lang": "JavaScript", "source": "pako", "note": "A zlib port that can produce the same deflate and gzip bytes as zlib itself [@pako]." },
+    { "name": "fflate", "lang": "JavaScript", "source": "fflate", "note": "Small pure-JavaScript DEFLATE, GZIP and Zlib, plus ZIP archives [@fflate]." }
+  ],
+  "workedExample": {
+    "title": "Why a compressed file can get bigger",
+    "steps": [
+      "**Situation.** You run-length encode an ordinary sentence and the output is larger than the input.",
+      "**Run.** [#english|Load an English sentence|run-length,huffman]. Run-length encoding needs 1,312 bits for a text that is 680 bits long; Huffman coding needs 635.",
+      "**Why.** English has almost no runs, so nearly every character becomes its own run of length one, which costs 16 bits instead of 8. Wikipedia notes that for files without many runs, RLE can increase the size [@wiki-run-length-encoding].",
+      "**Match the method to the redundancy.** [#runs|Load long runs|run-length,huffman]. Now run-length encoding wins: 80 bits against Huffman's 199, because Huffman can never spend less than one bit per character.",
+      "**Repeats are a third kind.** [#repeated|Load a repeated phrase|huffman,lz77]. LZ77 uses 360 bits by pointing back to earlier copies of the phrase; Huffman, which codes each character on its own, uses 409.",
+      "**And some inputs can't shrink at all.** [#all-different|Every character different|huffman,lzw]. With no character repeated, every method here makes the text larger. This is unavoidable: no method can compress every input [@algs4-compression|Universal compression algorithm]."
+    ]
+  },
+  "learnMore": [
+    { "source": "algs4-compression" },
+    { "source": "wiki-huffman-coding" },
+    { "source": "wiki-lz77-and-lz78" },
+    { "source": "wiki-lempel-ziv-welch" },
+    { "source": "skiena-adm", "locator": "catalogue entry on text compression" },
+    { "source": "clrs", "locator": "section 16.3, Huffman codes" }
+  ]
+}

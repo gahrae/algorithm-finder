@@ -1,0 +1,34 @@
+{
+  "skiena-repo-euler": {
+    "title": "Eulerian Cycle/Chinese Postman",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Eulerian_Cycle_Chinese_Postman.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-eulerian-path": { "title": "Eulerian path", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Eulerian_path", "free": true, "kind": "encyclopedia" },
+  "wiki-chinese-postman": { "title": "Chinese postman problem", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Chinese_postman_problem", "free": true, "kind": "encyclopedia" },
+  "wiki-konigsberg": { "title": "Seven Bridges of Königsberg", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Seven_Bridges_of_K%C3%B6nigsberg", "free": true, "kind": "encyclopedia" },
+  "cp-euler-path": {
+    "title": "Finding the Eulerian path in O(M)",
+    "authors": "cp-algorithms.com",
+    "url": "https://cp-algorithms.com/graph/euler_path.html",
+    "free": true,
+    "kind": "web"
+  },
+  "cytoscape-js": {
+    "title": "Cytoscape.js documentation",
+    "authors": "Cytoscape Consortium",
+    "url": "https://js.cytoscape.org/",
+    "free": true,
+    "kind": "docs"
+  },
+  "networkx-euler": {
+    "title": "eulerian_circuit (NetworkX reference)",
+    "authors": "NetworkX developers",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.euler.eulerian_circuit.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

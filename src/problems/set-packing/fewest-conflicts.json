@@ -1,0 +1,35 @@
+{
+  "id": "fewest-conflicts",
+  "problem": "set-packing",
+  "name": "Greedy, fewest conflicts first",
+  "primarySource": "wiki-independent-set",
+  "draftedBy": "ai",
+  "summary": "Repeatedly take the set that clashes with the fewest remaining sets, then throw away the sets it clashes with.",
+  "intuition": [
+    "Draw a conflict graph: one vertex per set, and an edge between two sets that share an element. A packing is then an independent set of that graph [@wiki-set-packing|Equivalent problems].",
+    "Taking the vertex with the fewest neighbours rules out as few other sets as possible. Wikipedia describes this minimum-degree greedy rule for independent sets [@wiki-independent-set|In bounded degree graphs]."
+  ],
+  "complexity": {
+    "time": "O(m² · k) to build the conflict graph, plus O(m²) for the greedy loop as written",
+    "space": "O(m²) for the conflict graph",
+    "reasoning": "Every pair of sets is compared once to find the clashes. Each round then scans the remaining sets for the smallest number of remaining conflicts."
+  },
+  "guarantee": "Approximate: within a factor (Δ + 2)/3 of the largest packing, where Δ is the largest number of conflicts any set has [@wiki-independent-set|In bounded degree graphs]. Like any maximal packing, it also gets at least 1/k of the best when sets have at most k elements.",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "Sets are of similar size, so size alone does not separate good choices from bad ones, and m is small enough to compare every pair.",
+  "worksWell": [
+    { "text": "It sees that A = {1, 4} clashes with both other sets, takes B and C instead, and packs 2.", "preset": "small-blocks", "compare": ["smallest-first"] },
+    { "text": "On 24 random triples it packs 7, the optimum, where smallest-first packs 5.", "preset": "random-24", "compare": ["smallest-first", "exact"] }
+  ],
+  "fallsShort": [
+    { "text": "Fewest conflicts is not always right. Here its first choice leads to a packing of 2, while smallest-first and exact search both find 3.", "preset": "conflict-trap", "compare": ["exact"] },
+    { "text": "It compares every pair of sets first: 276 pair checks on the 24 triples, against 48 element checks for smallest-first.", "preset": "random-24", "compare": ["smallest-first"] }
+  ],
+  "correctness": "When a set is taken, every remaining set that shares an element with it is removed, so the sets taken later never clash with it. The result is pairwise disjoint and maximal. The (Δ + 2)/3 factor is a result for this rule on graphs of maximum degree Δ, cited on Wikipedia [@wiki-independent-set|In bounded degree graphs].",
+  "history": "Wikipedia attributes the (Δ + 2)/3 analysis of the minimum-degree greedy rule to Halldórsson and Radhakrishnan, in their 1997 paper \"Greed is good\" [@wiki-independent-set|In bounded degree graphs].",
+  "learnMore": [
+    { "source": "wiki-independent-set", "locator": "Approximation algorithms" },
+    { "source": "wiki-set-packing", "locator": "Equivalent problems" }
+  ]
+}

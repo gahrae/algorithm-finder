@@ -1,0 +1,90 @@
+{
+  "id": "point-location",
+  "name": "Point location",
+  "short": "Point location",
+  "family": "geometry",
+  "catalogueId": "Point_Location",
+  "inputKind": "points",
+  "summary": "Decide which region of a map contains a given point. The basic case: is a point inside, outside or on the boundary of a polygon?",
+  "statement": {
+    "input": "A query point and a polygon given as its corners in order. On this page point 0 is the query and points 1, 2, 3, ... are the corners; the last corner joins back to the first.",
+    "output": "Whether the query point is inside, outside or on the boundary of the polygon. For outlines that cross themselves, say which rule decides inside: even-odd or nonzero winding."
+  },
+  "primarySource": "skiena-repo-point-location",
+  "draftedBy": "ai",
+  "aka": ["point in polygon", "PIP", "point-in-polygon test", "hit testing", "containment test", "planar point location", "geofencing"],
+  "phrasings": [
+    "is this GPS position inside the delivery zone",
+    "which country or district does this coordinate fall in",
+    "did the mouse click land inside the shape",
+    "check if a point is inside a polygon",
+    "which precinct contains the address",
+    "geofence check for a location"
+  ],
+  "cues": [
+    "You have **regions** (polygons) and a **point**, and you need to know which region the point is in.",
+    "With one polygon and one point, a single pass over the edges is all you need.",
+    "With many points against the same map, it pays to build a search structure first [@wiki-point-location].",
+    "Decide what a point exactly on the boundary should count as, and whether the outline may cross itself."
+  ],
+  "intro": [
+    "Skiena calls point location a fundamental subproblem in computational geometry and gives the example of a dispatch system that must find which police precinct contains the scene of a crime [@skiena-repo-point-location]. Testing a single polygon, point in polygon, is a special case [@wiki-point-in-polygon].",
+    "The classic test shoots a ray from the point and counts how often it crosses the boundary [@erickson-polygons|1.3]. The details are where bugs live: a ray through a corner, a point exactly on an edge, and outlines that cross themselves, where the even-odd and nonzero rules disagree [@wiki-point-in-polygon|Implementations]. Every method on this page uses exact integer orientation tests, so it gets those cases right."
+  ],
+  "recommendations": [
+    { "when": "One polygon, a few points", "use": "ray-casting", "why": "One pass over the edges, comparisons and one orientation test per edge [@erickson-polygons|1.3]." },
+    { "when": "The outline may cross itself", "use": "winding-number", "why": "Gives the nonzero-rule answer, the same cost as ray casting [@wiki-point-in-polygon|Winding number algorithm]." },
+    { "when": "Many points against one convex polygon", "use": "convex-binary-search", "why": "O(log n) per query after checking convexity once [@cp-point-in-convex-polygon]." },
+    { "when": "Many points against a map of many regions", "use": null, "why": "Build a point location structure. Slab decomposition answers each query in O(log n) with two binary searches, at a cost of up to O(n²) space; persistent search trees cut the space to O(n) [@wiki-point-location|Slab decomposition]." },
+    { "when": "In everyday JavaScript", "use": null, "why": "d3.polygonContains from d3-polygon tests one point against one polygon [@d3-polygon]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "queries", "text": "How many points will you test against the same shapes?", "options": [
+        { "value": "few", "label": "One or a handful" },
+        { "value": "many", "label": "Thousands or more" }
+      ] },
+      { "id": "shape", "text": "What are the shapes like?", "options": [
+        { "value": "convex", "label": "Convex polygons" },
+        { "value": "simple", "label": "Any polygon that does not cross itself" },
+        { "value": "crossing", "label": "Outlines that may cross themselves" },
+        { "value": "map", "label": "A map divided into many regions" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "shape": "crossing" }, "use": "winding-number", "reason": "Ray casting uses the even-odd rule and leaves holes where the outline overlaps itself; the winding number does not [@wiki-point-in-polygon|Implementations]." },
+      { "if": { "queries": "many", "shape": "convex" }, "use": "convex-binary-search", "reason": "O(log n) orientation tests per query [@cp-point-in-convex-polygon]." },
+      { "if": { "queries": "many", "shape": "map" }, "use": null, "reason": "Use a point location structure such as slab decomposition or a trapezoidal map: O(log n) per query [@wiki-point-location|Slab decomposition]." },
+      { "if": { "shape": "map" }, "use": "ray-casting", "reason": "With few queries, testing each region in turn is fine, though it gets slow for detailed maps [@wiki-point-location|Planar case]." },
+      { "if": {}, "use": "ray-casting", "reason": "The standard test: one pass, no trigonometry [@erickson-polygons|1.3]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Kd-Trees", "note": "Listed as related by Skiena's repository [@skiena-repo-point-location]." },
+    { "type": "related", "target": "Nearest_Neighbor_Search", "note": "Listed as related by Skiena's repository [@skiena-repo-point-location]." },
+    { "type": "related", "target": "Voronoi_Diagrams", "note": "Listed as related by Skiena's repository [@skiena-repo-point-location]." },
+    { "type": "related", "target": "Range_Search", "note": "When the regions change between queries, point location overlaps with range search [@wiki-point-location]." },
+    { "type": "uses", "target": "Robust_Geometric_Primitives", "note": "Points near an edge can be misclassified with floating-point arithmetic [@wiki-point-in-polygon|Limited precision]." },
+    { "type": "related", "target": "Maintaining_Line_Arrangements", "note": "Listed as related by Skiena's repository [@skiena-repo-point-location]." }
+  ],
+  "libraries": [
+    { "name": "d3-polygon (polygonContains)", "lang": "JavaScript", "source": "d3-polygon", "note": "Returns true if the point is inside the polygon [@d3-polygon]." }
+  ],
+  "workedExample": {
+    "title": "A delivery zone drawn as one stroke",
+    "steps": [
+      "**Situation.** A courier app draws its delivery zone as a polygon and must decide, for each order, whether the address is inside.",
+      "**Recognise.** One polygon and one point at a time: point in polygon, the simplest case of point location [@wiki-point-in-polygon].",
+      "**Simple outline.** [#pocket|Load a concave zone|ray-casting,winding-number]. The address sits in a pocket of the outline. The ray crosses the boundary twice, so both methods say outside.",
+      "**A sloppy outline.** Someone drew the zone as a star in one stroke, so it crosses itself. [#pentagram|Load the star|ray-casting,winding-number]. At the centre, ray casting counts 2 crossings and says outside; the winding number is −2 and says inside. SVG shows the same split: with the evenodd fill rule the centre of a star is a hole, with nonzero it is filled [@wiki-point-in-polygon|Implementations].",
+      "**Choose.** If the outline can cross itself, decide which rule you mean and use the matching method. For thousands of orders against a large map, build a point location structure instead of testing every edge each time [@wiki-point-location]."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-polygons" },
+    { "source": "erickson-winding" },
+    { "source": "wiki-point-location" },
+    { "source": "skiena-adm", "locator": "catalogue entry on point location" },
+    { "source": "deberg-cgaa", "locator": "chapter 6, point location" }
+  ]
+}

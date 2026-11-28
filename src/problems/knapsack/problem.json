@@ -1,0 +1,189 @@
+{
+  "id": "knapsack",
+  "name": "Knapsack problem",
+  "short": "Knapsack",
+  "family": "numerical",
+  "catalogueId": "Knapsack_Problem",
+  "summary": "Choose which items to pack so their total weight stays within a limit and their total value is as large as possible.",
+  "statement": {
+    "input": "n items, each with a weight and a value, and a capacity C.",
+    "output": "A set of items whose weights add up to at most C, with the largest possible total value. Each item is taken whole or not at all (0-1 knapsack)."
+  },
+  "primarySource": "skiena-repo-knapsack",
+  "draftedBy": "ai",
+  "aka": [
+    "0-1 knapsack",
+    "0/1 knapsack",
+    "rucksack problem",
+    "budgeted selection",
+    "subset selection under a budget"
+  ],
+  "phrasings": [
+    "pick projects that fit the budget and give the most benefit",
+    "what to pack in a bag with a weight limit",
+    "choose ads to fill a time slot for the most revenue",
+    "select investments with a fixed amount of money",
+    "fit the most valuable files on a disk"
+  ],
+  "cues": [
+    "Each item has a **cost** (weight, price, time) and a **benefit**, and there is **one budget** for the total cost.",
+    "Items are taken whole or not at all. If you can take a fraction of an item, the simple greedy method is already exact [@skiena-repo-knapsack].",
+    "Several knapsacks, each with its own capacity, or several limits at once (weight and volume) are harder variants with their own methods [@wiki-knapsack|Variations]."
+  ],
+  "intro": [
+    "Skiena describes the knapsack problem as resource allocation under a budget: everything has a cost and a value, and you want the most value for a given cost. It is the all-or-nothing rule that makes it hard, since a simple greedy method is optimal when items can be split [@skiena-repo-knapsack].",
+    "The decision version is NP-complete, so no known algorithm is both exact and fast on every input. Still, a dynamic program runs in time proportional to n times the capacity, and many instances met in practice can be solved exactly [@wiki-knapsack|Computational complexity]."
+  ],
+  "recommendations": [
+    {
+      "when": "Whole-number weights and a moderate capacity",
+      "use": "dynamic-programming",
+      "why": "Exact in O(nC) time [@wiki-knapsack|0-1 knapsack problem]."
+    },
+    {
+      "when": "Very few items, or huge weights",
+      "use": "brute-force",
+      "why": "2ⁿ subsets, whatever the weights; fine up to about 20 items [@wiki-knapsack|Meet-in-the-middle]."
+    },
+    {
+      "when": "A fast answer that is good but not always the best",
+      "use": "greedy-ratio",
+      "why": "O(n log n), and at least half the optimum with the single-item check [@wiki-knapsack|Greedy approximation algorithm]."
+    },
+    {
+      "when": "Larger real problems, or extra constraints",
+      "use": null,
+      "why": "Write it as an integer program and use a solver such as OR-Tools or javascript-lp-solver [@ortools-knapsack] [@jslpsolver]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "whole",
+        "text": "Are the weights (and the capacity) whole numbers of moderate size?",
+        "help": "For example, kilograms up to a few thousand, not prices in fractions of a cent.",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "No, they are large or fractional"
+          }
+        ]
+      },
+      {
+        "id": "count",
+        "text": "How many items?",
+        "options": [
+          {
+            "value": "few",
+            "label": "Up to about 20"
+          },
+          {
+            "value": "many",
+            "label": "More than that"
+          }
+        ]
+      },
+      {
+        "id": "exact",
+        "text": "Must the answer be the best possible?",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "Close is good enough"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "exact": "no"
+        },
+        "use": "greedy-ratio",
+        "reason": "Greedy by value per weight is fast and at least half the optimum; often it is much closer [@wiki-knapsack|Greedy approximation algorithm]."
+      },
+      {
+        "if": {
+          "whole": "yes"
+        },
+        "use": "dynamic-programming",
+        "reason": "With whole-number weights the table method is exact in O(nC) time [@wiki-knapsack|0-1 knapsack problem]."
+      },
+      {
+        "if": {
+          "count": "few"
+        },
+        "use": "brute-force",
+        "reason": "With few items, trying all 2ⁿ subsets is exact and does not care how large the weights are."
+      },
+      {
+        "if": {},
+        "use": "greedy-ratio",
+        "reason": "Many items with large or fractional weights: start with greedy, and move to an integer programming solver if you need the exact optimum [@ortools-knapsack]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "related",
+      "target": "Bin_Packing",
+      "note": "Packing all the items into as few containers as possible [@skiena-repo-knapsack]."
+    },
+    {
+      "type": "special-case-of",
+      "target": "Linear_Programming",
+      "note": "Knapsack is an integer linear program with one constraint; dropping the whole-item rule gives a linear program that greedy solves [@skiena-repo-knapsack] [@wiki-continuous-knapsack]."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "javascript-lp-solver",
+      "lang": "JavaScript",
+      "source": "jslpsolver",
+      "note": "Linear and mixed-integer programming in JSON form. Mark the item variables as binaries to get a 0-1 knapsack [@jslpsolver]."
+    },
+    {
+      "name": "OR-Tools knapsack solver",
+      "lang": "C++, Python, Java, C#",
+      "source": "ortools-knapsack",
+      "note": "Google's guide uses a specialised knapsack solver (branch and bound) from Python, C++, Java and C# [@ortools-knapsack]."
+    }
+  ],
+  "workedExample": {
+    "title": "When the best ratio is the wrong first choice",
+    "steps": [
+      "**Situation.** A knapsack of capacity 10 and three items: A weighs 6 and is worth 9, B and C each weigh 5 and are worth 7.",
+      "**Run.** [#greedy-trap|Load the three items|greedy-ratio,dynamic-programming]. Greedy takes A first, since 9 ÷ 6 = 1.5 is the best ratio. Then neither B nor C fits in the 4 that is left, so it ends with 9.",
+      "**Why.** Ratios would be the whole story if items could be cut, but here the 4 units left over are wasted [@skiena-repo-knapsack].",
+      "**Fix.** The table method considers both choices for every item at every capacity. It finds B and C, worth 14, after filling 44 cells [@wiki-knapsack|0-1 knapsack problem].",
+      "**But the table has a cost.** [#large-weights|Try capacity 10,000|dynamic-programming,brute-force]. The table grows to 130,013 cells for 12 items, while trying all 4,096 subsets is cheaper. The table method's time depends on the capacity, not only on the number of items [@wiki-knapsack|Computational complexity]."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "wiki-knapsack"
+    },
+    {
+      "source": "cp-knapsack"
+    },
+    {
+      "source": "skiena-repo-knapsack"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on the knapsack problem"
+    },
+    {
+      "source": "clrs",
+      "locator": "section 16.2"
+    }
+  ]
+}

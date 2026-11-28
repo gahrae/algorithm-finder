@@ -1,0 +1,204 @@
+{
+  "id": "set-cover",
+  "name": "Set cover",
+  "short": "Set cover",
+  "family": "sets-strings",
+  "catalogueId": "Set_Cover",
+  "summary": "Choose the fewest sets from a collection so that together they contain every element.",
+  "statement": {
+    "input": "A collection of m sets S₁, …, Sₘ. The elements to cover are all those that appear in at least one set (n of them).",
+    "output": "A smallest group of sets whose union contains every element."
+  },
+  "primarySource": "skiena-repo-set-cover",
+  "draftedBy": "ai",
+  "aka": [
+    "set covering",
+    "minimum set cover",
+    "hitting set (the same problem seen from the elements)",
+    "covering problem"
+  ],
+  "phrasings": [
+    "hire the fewest people who between them have every skill",
+    "pick the fewest radio towers that reach every town",
+    "choose the fewest test cases that exercise every line of code",
+    "buy the fewest product bundles that include everything I need",
+    "smallest number of shifts that covers every hour"
+  ],
+  "cues": [
+    "Every element must be covered at least once, and **overlaps are allowed**. If the chosen sets may not overlap, see set packing.",
+    "You want to **minimise the number of sets** (or their total cost), not the number of elements.",
+    "If every set has exactly two elements, it is edge cover [@wiki-set-cover|Related problems]. If every element is in exactly two sets, it is vertex cover [@erickson-approx|J.4]."
+  ],
+  "intro": [
+    "Skiena describes set cover as buying lots: you need every item, items come only in fixed bundles, and you want to buy as few bundles as possible. Finding some cover is easy, since you can buy one of each [@skiena-repo-set-cover].",
+    "Finding the smallest cover is NP-hard, and set cover was one of Karp's 21 NP-complete problems [@wiki-set-cover]. The greedy method gets within a factor of about ln n of the best, and no polynomial-time algorithm can do much better unless P = NP [@wiki-set-cover|Inapproximability results]. For small inputs, exact search is practical."
+  ],
+  "recommendations": [
+    {
+      "when": "A good cover, fast, for any size",
+      "use": "greedy",
+      "why": "At most H(s) ≤ ln s + 1 times the smallest cover, which is essentially the best guarantee possible [@wiki-set-cover|Greedy algorithm]."
+    },
+    {
+      "when": "Each element is in only a few sets (f small)",
+      "use": "primal-dual",
+      "why": "Guaranteed within a factor f of the best, for example 2 for vertex cover [@wiki-set-cover|Weighted set cover]."
+    },
+    {
+      "when": "A small instance and you need the true optimum",
+      "use": "exact",
+      "why": "Branch and bound explores every cover that could beat the best so far, so it is exact but exponential."
+    },
+    {
+      "when": "Large instances where the optimum matters",
+      "use": null,
+      "why": "Write it as an integer linear program (one 0/1 variable per set, one constraint per element) and use a solver [@wiki-set-cover|Linear program formulation]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "size",
+        "text": "How many sets are there?",
+        "options": [
+          {
+            "value": "small",
+            "label": "Up to about 30"
+          },
+          {
+            "value": "large",
+            "label": "More than that"
+          }
+        ]
+      },
+      {
+        "id": "need",
+        "text": "Do you need the smallest cover, or a good one?",
+        "options": [
+          {
+            "value": "best",
+            "label": "The smallest"
+          },
+          {
+            "value": "good",
+            "label": "A good one is fine"
+          }
+        ]
+      },
+      {
+        "id": "freq",
+        "text": "What is the largest number of sets any one element appears in?",
+        "help": "For vertex cover, written as set cover, it is 2.",
+        "options": [
+          {
+            "value": "low",
+            "label": "2 or 3"
+          },
+          {
+            "value": "high",
+            "label": "More, or not sure"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "size": "small",
+          "need": "best"
+        },
+        "use": "exact",
+        "reason": "For small inputs exact search finishes quickly and gives the true optimum."
+      },
+      {
+        "if": {
+          "freq": "low",
+          "need": "good"
+        },
+        "use": "primal-dual",
+        "reason": "With every element in at most f sets, the primal-dual method is within a factor f of the best [@wiki-set-cover|Weighted set cover]."
+      },
+      {
+        "if": {
+          "size": "large",
+          "need": "best"
+        },
+        "use": "greedy",
+        "reason": "Exact search is exponential. Start from greedy's answer, and use an integer programming solver if you must have the optimum [@wiki-set-cover|Linear program formulation]."
+      },
+      {
+        "if": {},
+        "use": "greedy",
+        "reason": "Greedy is simple, fast, and within about ln n of the best, which is close to the best any fast method can promise [@wiki-set-cover|Greedy algorithm]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "confused-with",
+      "target": "Set_Packing",
+      "note": "Packing picks as many sets as possible that do not overlap; covering picks as few as possible that together contain everything [@wiki-set-cover|Related problems]."
+    },
+    {
+      "type": "special-case",
+      "target": "Vertex_Cover",
+      "note": "Vertex cover is set cover where the elements are edges and each vertex is the set of edges touching it [@erickson-approx|J.4]."
+    },
+    {
+      "type": "related",
+      "target": "Set_Data_Structures",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-set-cover]."
+    },
+    {
+      "type": "related",
+      "target": "Linear_Programming",
+      "note": "Set cover is a 0/1 integer linear program; its relaxation is the basis of the rounding and primal-dual methods [@wiki-set-cover|Linear program formulation]."
+    },
+    {
+      "type": "related",
+      "target": "Polygon_Partitioning",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-set-cover]."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "javascript-lp-solver",
+      "lang": "JavaScript",
+      "source": "js-lp-solver",
+      "note": "A linear and mixed-integer programming solver with no dependencies. Write set cover as the 0/1 program on Wikipedia: minimise the number of sets, with one 'at least 1' constraint per element [@wiki-set-cover|Linear program formulation]."
+    },
+    {
+      "name": "Google OR-Tools",
+      "lang": "Python, C++, Java, C#",
+      "source": "ortools-mip",
+      "note": "Mixed-integer solvers (SCIP, CP-SAT) for larger instances, using the same 0/1 formulation."
+    }
+  ],
+  "workedExample": {
+    "title": "When greedy grabs the biggest set",
+    "steps": [
+      "**Situation.** 62 elements. Five disjoint sets of sizes 2, 4, 8, 16 and 32, plus two sets T0 and T1 that each contain half of every one of them. This is the standard bad example for greedy [@wiki-set-cover|Greedy algorithm].",
+      "**Run.** [#greedy-trap|Load the greedy trap|greedy,exact]. Greedy takes the set of 32 first, since T0 and T1 only have 31 each, then 16, 8, 4 and 2: five sets. Exact search finds T0 and T1.",
+      "**Why.** After the first choice, each Sᵢ still covers more new elements than either T set, by one. Greedy's choices are locally best but never look back.",
+      "**How bad can it get?** The gap grows with the number of sets, but never beyond H(s) ≤ ln s + 1 times the optimum [@wiki-set-cover|Greedy algorithm]. Here s = 32, so the bound is about 4.1 × 2 = 8.1 sets; greedy used 5.",
+      "**A different trade-off.** [#greedy-trap|Compare with primal-dual|greedy,primal-dual]. Every element here is in exactly two sets, so the primal-dual method is guaranteed to be within a factor 2. It takes 4 sets. But [#popular-element|when one element is in every set|greedy,primal-dual], it takes all 7 sets and greedy wins with 2."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "erickson-approx",
+      "locator": "J.4, set cover and hitting set"
+    },
+    {
+      "source": "wiki-set-cover"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on set cover"
+    },
+    {
+      "source": "clrs",
+      "locator": "section 35.3"
+    }
+  ]
+}

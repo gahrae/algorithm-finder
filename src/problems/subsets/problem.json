@@ -1,0 +1,79 @@
+{
+  "id": "subsets",
+  "name": "Generating Subsets",
+  "short": "Subsets",
+  "family": "combinatorial",
+  "catalogueId": "Generating_Subsets",
+  "summary": "List every subset of n items, from the empty set to the whole set, each exactly once.",
+  "statement": {
+    "input": "A whole number n (here the items are 1 to n).",
+    "output": "All 2ⁿ subsets of the items, each listed once, in some order."
+  },
+  "primarySource": "skiena-repo-subsets",
+  "draftedBy": "ai",
+  "aka": ["power set", "all combinations", "subset enumeration", "bitmask enumeration", "Gray code", "include or exclude"],
+  "phrasings": [
+    "try every combination of these options",
+    "list all subsets of a set",
+    "brute force over every selection of items",
+    "loop over all bitmasks",
+    "every possible group of people from a team"
+  ],
+  "cues": [
+    "Order inside the answer does not matter: {1, 3} and {3, 1} are the same subset. If order matters you want permutations.",
+    "Each item is simply in or out, so a subset is a string of n bits.",
+    "You will look at every subset, so n has to be small: 2ⁿ doubles with each extra item."
+  ],
+  "intro": [
+    "A set of n items has 2ⁿ subsets, counting the empty set and the whole set [@wiki-power-set|Properties]. Skiena notes that this is far fewer than the n! permutations: 2²⁰ is about a million, so brute force over 20 items is easy, while by n = 30 there are over a billion subsets [@skiena-repo-subsets].",
+    "Each subset matches an n-bit number, bit j saying whether item j + 1 is in [@wiki-power-set|Representing subsets as functions]. So listing subsets is counting, and the choice is which order to count in. We count how many items are added or removed in total."
+  ],
+  "recommendations": [
+    { "when": "In JavaScript", "use": null, "why": "js-combinatorics has a PowerSet class; its README lists the subsets of 'abc' in binary counting order [@js-combinatorics]. For small n a plain loop over m from 0 to 2ⁿ − 1 with bit tests is just as good." },
+    { "when": "Simplest, or you need to jump to subset number m", "use": "binary-counting", "why": "Subset m is just the bits of m, so any subset can be found from its number without listing the earlier ones [@wiki-power-set|Representing subsets as functions]." },
+    { "when": "Each step should change only one item", "use": "gray-code", "why": "Consecutive Gray codes differ in exactly one bit, so each subset differs from the last by adding or removing one item [@cp-gray-code]." },
+    { "when": "You want to prune whole groups of subsets", "use": "backtracking", "why": "Deciding items one at a time lets a search abandon a partial choice early, as in Erickson's backtracking chapter [@erickson-backtracking|Subset Sum]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "prune", "text": "Can you rule out a partial choice early?", "help": "For example, the chosen items already weigh too much, so no superset can work.", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No, I need them all" }
+      ] },
+      { "id": "change", "text": "Is updating your work for one added or removed item much cheaper than starting over?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No, or not sure" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "prune": "yes" }, "use": "backtracking", "reason": "Deciding items one by one is the shape of a backtracking search, which can skip every subset that extends a hopeless partial choice [@erickson-backtracking|Subset Sum]." },
+      { "if": { "change": "yes" }, "use": "gray-code", "reason": "Gray code order changes exactly one item per step, 2ⁿ − 1 changes in all [@wiki-gray-code|Constructing an n-bit Gray code]." },
+      { "if": {}, "use": "binary-counting", "reason": "A loop from 0 to 2ⁿ − 1 is the simplest correct method, and subset m is just the bits of m [@wiki-power-set|Representing subsets as functions]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Generating_Permutations", "note": "When order matters there are n! arrangements instead of 2ⁿ subsets [@skiena-repo-subsets]." },
+    { "type": "related", "target": "Generating_Partitions", "note": "Listed as related by Skiena's repository [@skiena-repo-subsets]." },
+    { "type": "related", "target": "Set_Data_Structures", "note": "Listed as related by Skiena's repository [@skiena-repo-subsets]. A bitmask is the usual way to store a subset of a small universe." },
+    { "type": "used-inside", "target": "Knapsack_Problem", "note": "Skiena gives knapsack, vertex cover and set packing as problems that seek the best subset of a group of things [@skiena-repo-subsets]." }
+  ],
+  "libraries": [
+    { "name": "js-combinatorics PowerSet", "lang": "JavaScript", "source": "js-combinatorics", "note": "An iterable over all subsets, with .length and .at(i) for the i-th subset [@js-combinatorics]." },
+    { "name": "itertools powerset recipe", "lang": "Python (standard library docs)", "source": "python-itertools", "note": "A short recipe built from combinations() that yields subsets from shortest to longest [@python-itertools]." }
+  ],
+  "workedExample": {
+    "title": "Counting in a smarter order",
+    "steps": [
+      "**Situation.** A test rig has 10 switches and you must try every on/off setting. Flipping a switch is slow, so you want as few flips as possible.",
+      "**Run.** [#n-10|Load n = 10|binary-counting,gray-code]. Both list all 1,024 settings. Binary counting flips 2,036 switches in total; Gray code order flips 1,023, one per new setting.",
+      "**Why.** Counting up in binary can change many bits at once: going from 0111111111 to 1000000000 flips all ten. In Gray code order each code differs from the previous one in exactly one bit [@cp-gray-code]. Wikipedia gives this very use: testing a piping system for all combinations of its valve settings [@wiki-gray-code|Cycling through states with minimal effort].",
+      "**How.** At step m, flip the bit at the position of the lowest 1 in m: bit positions 0, 1, 0, 2, 0, 1, 0, 3, and so on [@wiki-gray-code|Constructing an n-bit Gray code]. [#n-4|Step through n = 4|gray-code,binary-counting] to watch one orange box per step."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-gray-code", "locator": "Constructing an n-bit Gray code" },
+    { "source": "cp-gray-code" },
+    { "source": "erickson-backtracking", "locator": "Subset Sum" },
+    { "source": "skiena-adm", "locator": "catalogue entry on generating subsets" }
+  ]
+}

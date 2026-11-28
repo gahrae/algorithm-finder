@@ -1,0 +1,55 @@
+{
+  "skiena-repo-vertex-coloring": {
+    "title": "Vertex Coloring",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Vertex_Coloring.html",
+    "free": true,
+    "kind": "web"
+  },
+  "erickson-nphard": {
+    "title": "Chapter 12: NP-Hardness",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/12-nphard.pdf",
+    "free": true,
+    "kind": "book-chapter"
+  },
+  "wiki-graph-coloring": {
+    "title": "Graph coloring",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Graph_coloring",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-greedy-coloring": {
+    "title": "Greedy coloring",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Greedy_coloring",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-dsatur": {
+    "title": "DSatur",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/DSatur",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "networkx-greedy-color": {
+    "title": "greedy_color",
+    "authors": "NetworkX developers",
+    "in": "NetworkX documentation",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.coloring.greedy_color.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "wiki-edge-coloring": {
+    "title": "Edge coloring",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Edge_coloring",
+    "free": true,
+    "kind": "encyclopedia"
+  }
+}

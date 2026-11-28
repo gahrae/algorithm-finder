@@ -1,0 +1,36 @@
+{
+  "id": "ford-fulkerson",
+  "problem": "network-flow",
+  "name": "Ford–Fulkerson (depth-first paths)",
+  "primarySource": "erickson-maxflow",
+  "draftedBy": "ai",
+  "summary": "Start with no flow. While some path from s to t has room on every arc, push as much as the tightest arc allows. This version finds each path by depth-first search.",
+  "intuition": [
+    "Ford and Fulkerson's proof of the maxflow-mincut theorem suggests the algorithm directly: start from zero flow and keep augmenting along any path from s to t in the residual graph until none is left [@erickson-maxflow|Ford and Fulkerson's augmenting-path algorithm].",
+    "The residual graph matters because an early path can be a poor choice. An arc that already carries flow can be used backwards, which takes that flow away and sends it somewhere better."
+  ],
+  "complexity": {
+    "time": "O(E·|f*|)",
+    "space": "O(V + E)",
+    "reasoning": "With integer capacities each augmentation adds at least 1, so there are at most |f*| of them, and each search costs O(E) [@erickson-maxflow|Ford and Fulkerson's augmenting-path algorithm]. That bound depends on the size of the answer, not of the network, so it is exponential in the number of bits of the input [@erickson-maxflow|Ford and Fulkerson's augmenting-path algorithm]."
+  },
+  "guarantee": "Exact for integer capacities, with a flow that is a whole number on every edge. With irrational capacities the method may never stop [@erickson-maxflow|Irrational Capacities].",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Capacities are small whole numbers, so the total flow is small.",
+  "worksWell": [
+    { "text": "Unit capacities, as in matching: the flow is at most 5 here, so at most 5 searches are needed, and it scans the fewest arcs of the three (61, against 105 for Edmonds-Karp).", "preset": "matching", "compare": ["edmonds-karp"] },
+    { "text": "On the small pipe network it reaches the maximum of 19 in 6 augmenting paths.", "preset": "pipes" }
+  ],
+  "fallsShort": [
+    { "text": "A depth-first search happily takes long paths through thin pipes. On this network it needs 11 augmenting paths and 115 arc scans, against 4 paths and 37 scans for Edmonds-Karp.", "preset": "mixed", "compare": ["edmonds-karp"] },
+    { "text": "Erickson describes a network where an unlucky choice of paths alternates through a thin pipe of capacity 1, taking 2X augmentations for a flow of 2X [@erickson-maxflow|Ford and Fulkerson's augmenting-path algorithm]. Our depth-first search tries arcs in a fixed order and does not fall into that exact trap here (4 paths), but nothing in the method prevents it.", "preset": "thin-pipe", "compare": ["edmonds-karp"] }
+  ],
+  "correctness": "When no augmenting path is left, let S be the set of vertices still reachable from s in the residual graph. Every edge from S to the rest is full and every edge into S is empty, so the flow equals the capacity of the cut (S, V − S). No flow can exceed the capacity of any cut, so this flow is maximum [@erickson-maxflow|The Maxflow-Mincut Theorem].",
+  "history": "Lester Ford and Delbert Fulkerson published the method in 1956 [@wiki-ford-fulkerson]. Erickson tells the earlier story of Harris and Ross's classified study of the Soviet rail network, which looked for both the largest flow and the cheapest way to cut it [@erickson-maxflow].",
+  "learnMore": [
+    { "source": "erickson-maxflow", "locator": "Ford and Fulkerson's augmenting-path algorithm" },
+    { "source": "cp-edmonds-karp" },
+    { "source": "wiki-ford-fulkerson" }
+  ]
+}

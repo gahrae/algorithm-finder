@@ -1,0 +1,35 @@
+{
+  "id": "flow-vertex",
+  "problem": "connectivity",
+  "name": "Vertex connectivity by maximum flow",
+  "primarySource": "erickson-maxflowapps",
+  "draftedBy": "ai",
+  "summary": "Split every vertex into an entrance and an exit joined by a link of capacity 1, so a path can use it only once. For every pair of vertices that are not neighbours, the maximum flow counts paths that share no vertex. The smallest such count is the vertex connectivity.",
+  "intuition": [
+    "Replacing each vertex v by v_in → v_out with capacity c(v) turns vertex capacities into edge capacities; with every c(v) = 1 the maximum flow is the most vertex-disjoint paths [@erickson-maxflowapps|Vertex Capacities and Vertex-Disjoint Paths].",
+    "By the vertex form of Menger's theorem, for two non-adjacent vertices that number equals the fewest other vertices whose removal separates them [@wiki-menger]. Except for complete graphs, the vertex connectivity is the minimum of this over non-adjacent pairs [@wiki-connectivity]."
+  ],
+  "complexity": {
+    "time": "O(V² · V · E)",
+    "space": "O(V + E)",
+    "reasoning": "Up to V²/2 pairs, each a unit-capacity flow costing O(VE) [@erickson-maxflowapps|Vertex Capacities and Vertex-Disjoint Paths]. Cleverer methods test far fewer pairs; this one keeps it simple."
+  },
+  "guarantee": "Exact, with a smallest set of vertices to remove. A complete graph has no such set, and its vertex connectivity is V − 1 by convention [@wiki-connectivity].",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Nodes, not links, fail, and you need to know how many can fail.",
+  "worksWell": [
+    { "text": "Two triangles sharing C: vertex connectivity 1 (remove C), while the edge connectivity is 2.", "preset": "bowtie", "compare": ["flow-edge"] },
+    { "text": "The cube: 3, equal to its degree, the largest possible [@skiena-repo-connectivity].", "preset": "cube" }
+  ],
+  "fallsShort": [
+    { "text": "Trying every non-adjacent pair is slow: 201 flow runs and 19,316 edge looks on the ladder, just to report what the low-link search shows in 60 (a cut vertex exists).", "preset": "ladder", "compare": ["dfs-lowlink"] }
+  ],
+  "correctness": "Each split-graph flow from u_out to v_in is the number of internally disjoint u–v paths [@erickson-maxflowapps|Vertex Capacities and Vertex-Disjoint Paths], which equals the smallest vertex cut between u and v [@wiki-menger]. The minimum over non-adjacent pairs is the vertex connectivity [@wiki-connectivity]. The reported vertices are those whose entrance is on the source side of the final cut and whose exit is not.",
+  "history": "Erickson credits Ford and Fulkerson with the vertex-splitting reduction [@erickson-maxflowapps|Vertex Capacities and Vertex-Disjoint Paths]; the theorem behind it is Menger's, from 1927 [@wiki-menger].",
+  "learnMore": [
+    { "source": "erickson-maxflowapps", "locator": "Vertex Capacities and Vertex-Disjoint Paths" },
+    { "source": "wiki-connectivity", "locator": "Computational aspects" },
+    { "source": "wiki-menger" }
+  ]
+}

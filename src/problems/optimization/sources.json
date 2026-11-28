@@ -1,0 +1,20 @@
+{
+  "skiena-repo-optimization": {
+    "title": "Constrained and Unconstrained Optimization",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Constrained_and_Unconstrained_Optimization.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-gradient-descent": { "title": "Gradient descent", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Gradient_descent", "free": true, "kind": "encyclopedia" },
+  "wiki-newton-optimization": { "title": "Newton's method in optimization", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Newton%27s_method_in_optimization", "free": true, "kind": "encyclopedia" },
+  "wiki-nelder-mead": { "title": "Nelder–Mead method", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Nelder%E2%80%93Mead_method", "free": true, "kind": "encyclopedia" },
+  "wiki-coordinate-descent": { "title": "Coordinate descent", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Coordinate_descent", "free": true, "kind": "encyclopedia" },
+  "wiki-golden-section": { "title": "Golden-section search", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Golden-section_search", "free": true, "kind": "encyclopedia" },
+  "wiki-rosenbrock": { "title": "Rosenbrock function", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Rosenbrock_function", "free": true, "kind": "encyclopedia" },
+  "wiki-himmelblau": { "title": "Himmelblau's function", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Himmelblau%27s_function", "free": true, "kind": "encyclopedia" },
+  "wiki-optimization": { "title": "Mathematical optimization", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Mathematical_optimization", "free": true, "kind": "encyclopedia" },
+  "fmin-js": { "title": "fmin: unconstrained function minimization in JavaScript", "authors": "Ben Frederickson", "url": "https://github.com/benfred/fmin", "free": true, "kind": "software" },
+  "scipy-minimize": { "title": "scipy.optimize.minimize", "authors": "SciPy developers", "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html", "free": true, "kind": "docs" }
+}

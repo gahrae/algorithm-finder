@@ -1,0 +1,35 @@
+{
+  "id": "first-fit",
+  "problem": "bin-packing",
+  "name": "First fit",
+  "primarySource": "wiki-first-fit-bin-packing",
+  "draftedBy": "ai",
+  "summary": "Keep every bin open. Put each item in the oldest bin that still has room, and open a new bin only when none has.",
+  "intuition": [
+    "Next fit wastes the space it leaves behind. First fit keeps every bin available, so a small item that arrives late can still fill a gap in an early bin [@wiki-first-fit-bin-packing].",
+    "Its weakness is order. If the small items come first, they fill the early bins, and each large item that follows needs a bin of its own."
+  ],
+  "complexity": {
+    "time": "O(n log n) with a good data structure; O(n²) as written here",
+    "space": "O(n)",
+    "reasoning": "Wikipedia gives Θ(n log n) time for first fit [@wiki-bin-packing-problem]. The version on this page scans the bins from the oldest each time, which is up to n checks per item. The Fit checks column counts those scans."
+  },
+  "guarantee": "At most floor(1.7 OPT) bins, and some inputs reach that bound [@wiki-first-fit-bin-packing|Approximation ratio].",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "Items arrive one at a time and you can keep every bin open.",
+  "worksWell": [
+    { "text": "Alternating halves and tenths: it goes back and drops the tenths into the earlier bins, using 6 bins (the optimum) where next fit uses 10.", "preset": "next-fit-worst", "compare": ["next-fit"] },
+    { "text": "On 40 random items it uses 14 bins, the same as the lower bound, so that packing is optimal.", "preset": "random-40" }
+  ],
+  "fallsShort": [
+    { "text": "Small items first, big ones last: the small items fill the first bin, so each big item needs its own. 7 bins, against 6 for first fit decreasing.", "preset": "small-first", "compare": ["first-fit-decreasing"] },
+    { "text": "On these 16 random items it uses 9 bins. Sorting first gets 8, and the exact search proves 7 is possible.", "preset": "random-16", "compare": ["first-fit-decreasing", "exact"] }
+  ],
+  "correctness": "An item goes into an existing bin only after checking it fits, and otherwise into a new bin, where it fits because no item is larger than a bin. At any moment, at most one bin is no more than half full: an item that would fit in a half-empty bin goes there rather than opening a new one. That alone gives at most 2 OPT + 1 bins; the sharper 1.7 bound needs a weighting argument [@wiki-first-fit-bin-packing|Asymptotic ratio at most 2].",
+  "history": "Ullman proved the first bound, 1.7 OPT + 3, in 1971. After several improvements, Dósa and Sgall proved the tight bound floor(1.7 OPT) in 2013 [@wiki-first-fit-bin-packing|Approximation ratio].",
+  "learnMore": [
+    { "source": "wiki-first-fit-bin-packing" },
+    { "source": "erickson-approx", "locator": "exercise 14(b)" }
+  ]
+}

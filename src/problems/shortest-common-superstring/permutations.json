@@ -1,0 +1,34 @@
+{
+  "id": "permutations",
+  "problem": "shortest-common-superstring",
+  "name": "Try every order (exact)",
+  "primarySource": "wiki-shortest-common-supersequence",
+  "draftedBy": "ai",
+  "summary": "Once no string is inside another, a shortest superstring is some order of the strings with each one overlapping the next as much as possible. Try every order and keep the shortest.",
+  "intuition": [
+    "If no string is inside another, the strings appear in a shortest superstring in some order of their starting positions, and between neighbours the overlap might as well be as large as possible. So the only real choice is the order.",
+    "Trying every order is simple and obviously right, but n strings have n! orders."
+  ],
+  "complexity": {
+    "time": "O(n! · n) after O(n² m²) for the overlaps",
+    "space": "O(n²) for the overlap table",
+    "reasoning": "Each of the n! orders is merged in O(n) using the precomputed overlaps. The problem is NP-hard [@wiki-shortest-common-supersequence|Shortest common superstring], so some exponential cost is expected for an exact answer. This page refuses more than 8 strings."
+  },
+  "guarantee": "Exact: always finds a shortest superstring.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "A handful of strings, or to check a faster method on small cases.",
+  "worksWell": [
+    { "text": "Finds the length-12 answer cabababababc that greedy misses, after trying all 6 orders.", "preset": "greedy-bad", "compare": ["greedy-merge"] },
+    { "text": "On Wikipedia's example abc, cde, fab it finds fabcde.", "preset": "wikipedia" }
+  ],
+  "fallsShort": [
+    { "text": "Eight DNA reads already mean 40,320 orders; the subset method fills 1,024 table entries for the same answer.", "preset": "dna-reads", "compare": ["subset-dp"] },
+    { "text": "Ten words would mean 3,628,800 orders, so this page refuses.", "preset": "words", "compare": ["subset-dp"] }
+  ],
+  "correctness": "Strings contained in another are dropped first, since any superstring of the rest contains them. For the rest, take a shortest superstring and list the strings by where they start; replacing each gap between neighbours with their largest overlap can only shorten it while still containing every string. That order is among those tried, so the shortest result found is optimal.",
+  "history": "Shortest common superstring is NP-hard and APX-complete, so exact methods are exponential in the worst case [@wiki-shortest-common-supersequence|Shortest common superstring].",
+  "learnMore": [
+    { "source": "wiki-shortest-common-supersequence", "locator": "Shortest common superstring" }
+  ]
+}

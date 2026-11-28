@@ -1,0 +1,36 @@
+{
+  "skiena-repo-mst": {
+    "title": "Minimum Spanning Tree",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Minimum_Spanning_Tree.html",
+    "free": true,
+    "kind": "web"
+  },
+  "algs4-mst": {
+    "title": "4.3 Minimum Spanning Trees",
+    "authors": "Robert Sedgewick and Kevin Wayne",
+    "in": "Algorithms, 4th edition (book website)",
+    "url": "https://algs4.cs.princeton.edu/43mst/",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-mst": { "title": "Minimum spanning tree", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Minimum_spanning_tree", "free": true, "kind": "encyclopedia" },
+  "wiki-kruskal": { "title": "Kruskal's algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Kruskal%27s_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-prim": { "title": "Prim's algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Prim%27s_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-boruvka": { "title": "Borůvka's algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Bor%C5%AFvka%27s_algorithm", "free": true, "kind": "encyclopedia" },
+  "cytoscape-js": {
+    "title": "Cytoscape.js documentation",
+    "authors": "Cytoscape Consortium",
+    "url": "https://js.cytoscape.org/",
+    "free": true,
+    "kind": "docs"
+  },
+  "networkx-mst": {
+    "title": "minimum_spanning_tree (NetworkX reference)",
+    "authors": "NetworkX developers",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.tree.mst.minimum_spanning_tree.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

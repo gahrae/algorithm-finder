@@ -1,0 +1,90 @@
+{
+  "skiena-repo-medial-axis": {
+    "title": "Medial-Axis Transform",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Medial-Axis_Transform.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-medial-axis": {
+    "title": "Medial axis",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Medial_axis",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-grassfire-transform": {
+    "title": "Grassfire transform",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Grassfire_transform",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-distance-transform": {
+    "title": "Distance transform",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Distance_transform",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-topological-skeleton": {
+    "title": "Topological skeleton",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Topological_skeleton",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-straight-skeleton": {
+    "title": "Straight skeleton",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Straight_skeleton",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-voronoi-diagram": {
+    "title": "Voronoi diagram",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Voronoi_diagram",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-bowyer-watson-algorithm": {
+    "title": "Bowyer–Watson algorithm",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bowyer%E2%80%93Watson_algorithm",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "amenta-power-crust": {
+    "title": "The Power Crust",
+    "authors": "Nina Amenta, Sunghee Choi and Ravi Krishna Kolluri",
+    "url": "https://web.cs.ucdavis.edu/~amenta/pubs/sm.pdf",
+    "free": true,
+    "kind": "paper",
+    "note": "Section 2 and Figure 2 describe approximating the medial axis by Voronoi vertices of boundary samples."
+  },
+  "skimage-morphology": {
+    "title": "skimage.morphology (medial_axis, skeletonize)",
+    "authors": "scikit-image team",
+    "url": "https://scikit-image.org/docs/stable/api/skimage.morphology.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "d3-delaunay-voronoi": {
+    "title": "d3-delaunay: Voronoi diagrams",
+    "authors": "Mike Bostock and Observable",
+    "url": "https://d3js.org/d3-delaunay/voronoi",
+    "free": true,
+    "kind": "docs"
+  },
+  "orourke-cgc": {
+    "title": "Computational Geometry in C, 2nd edition",
+    "authors": "Joseph O'Rourke",
+    "year": 1998,
+    "in": "Cambridge University Press",
+    "free": false,
+    "kind": "book",
+    "note": "Not free. Cited for further reading; nothing on this site is copied from it."
+  }
+}

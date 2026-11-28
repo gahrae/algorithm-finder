@@ -1,0 +1,53 @@
+{
+  "id": "vigenere",
+  "problem": "cryptography",
+  "name": "Vigenère cipher",
+  "primarySource": "wiki-vigenere-cipher",
+  "draftedBy": "ai",
+  "summary": "Write a keyword over and over under the message. Shift each letter by its key letter (A = 0, B = 1, …). Decrypt by shifting back.",
+  "intuition": [
+    "It is a Caesar cipher whose shift changes at every letter, following a repeated keyword [@wiki-caesar-cipher|History and usage]. With the key KEY, helloworld becomes rijvsuyvjn [@wiki-vigenere-cipher|Tabula recta].",
+    "The same plaintext letter turns into different ciphertext letters depending on its position, which flattens the letter counts that break a Caesar cipher."
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)",
+    "reasoning": "One addition modulo 26 per letter, with the key position advancing on each letter."
+  },
+  "guarantee": "Decrypts exactly with the right keyword. Broken since the 19th century [@wiki-vigenere-cipher|Kasiski examination].",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Learning why a repeating key is weak. Never for real secrets.",
+  "worksWell": [
+    {
+      "text": "Short messages: ATTACK AT DAWN with key LEMON resists the frequency attack on this page, which guesses HEBKW. The same message under a Caesar shift is broken.",
+      "preset": "attack-at-dawn",
+      "compare": [
+        "vigenere-break"
+      ]
+    },
+    {
+      "text": "A long keyword: our attack tries key lengths up to 12, so an 18-letter keyword defeats it here. With a key as long as the message, the Kasiski and Friedman tests stop working altogether [@wiki-vigenere-cipher|Running key].",
+      "preset": "long-key",
+      "compare": [
+        "vigenere-break"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "The repeating key is its main weakness [@wiki-vigenere-cipher|Cryptanalysis]: on a 250-letter paragraph the attack finds the key length, then the keyword LEMON, and reads the whole message.",
+      "preset": "paragraph",
+      "compare": [
+        "vigenere-break"
+      ]
+    }
+  ],
+  "correctness": "Each letter is shifted by its key letter and shifted back by the same key letter, with the key advancing in the same way both times, so decryption gives back the plaintext.",
+  "history": "First described by Giovan Battista Bellaso in 1553 and later misattributed to Blaise de Vigenère. It was called the indecipherable cipher until Friedrich Kasiski published a general attack in 1863; Charles Babbage had found the same method earlier but never published it [@wiki-vigenere-cipher].",
+  "learnMore": [
+    {
+      "source": "wiki-vigenere-cipher"
+    }
+  ]
+}

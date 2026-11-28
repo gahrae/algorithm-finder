@@ -1,0 +1,31 @@
+{
+  "skiena-repo-graph-isomorphism": {
+    "title": "Graph Isomorphism",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Graph_Isomorphism.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-gi-problem": { "title": "Graph isomorphism problem", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Graph_isomorphism_problem", "free": true, "kind": "encyclopedia" },
+  "wiki-graph-isomorphism": { "title": "Graph isomorphism", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Graph_isomorphism", "free": true, "kind": "encyclopedia" },
+  "wiki-colour-refinement": { "title": "Colour refinement algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Colour_refinement_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-wl-test": { "title": "Weisfeiler Leman graph isomorphism test", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Weisfeiler_Leman_graph_isomorphism_test", "free": true, "kind": "encyclopedia" },
+  "wiki-shrikhande": { "title": "Shrikhande graph", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Shrikhande_graph", "free": true, "kind": "encyclopedia" },
+  "networkx-is-isomorphic": {
+    "title": "is_isomorphic",
+    "authors": "NetworkX developers",
+    "in": "NetworkX documentation",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.isomorphism.is_isomorphic.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "networkx-wl-hash": {
+    "title": "weisfeiler_lehman_graph_hash",
+    "authors": "NetworkX developers",
+    "in": "NetworkX documentation",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.graph_hashing.weisfeiler_lehman_graph_hash.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

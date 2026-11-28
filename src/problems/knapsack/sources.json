@@ -1,0 +1,15 @@
+{
+  "skiena-repo-knapsack": {
+    "title": "Knapsack Problem",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Knapsack_Problem.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-knapsack": { "title": "Knapsack problem", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Knapsack_problem", "free": true, "kind": "encyclopedia" },
+  "wiki-continuous-knapsack": { "title": "Continuous knapsack problem", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Continuous_knapsack_problem", "free": true, "kind": "encyclopedia" },
+  "cp-knapsack": { "title": "Knapsack Problem", "authors": "cp-algorithms", "url": "https://cp-algorithms.com/dynamic_programming/knapsack.html", "free": true, "kind": "web" },
+  "jslpsolver": { "title": "javascript-lp-solver", "authors": "Justin Wolcott and contributors", "url": "https://github.com/JWally/jsLPSolver", "free": true, "kind": "software" },
+  "ortools-knapsack": { "title": "The Knapsack Problem (OR-Tools guide)", "authors": "Google", "url": "https://developers.google.com/optimization/pack/knapsack", "free": true, "kind": "docs" }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "schoolbook",
+  "problem": "big-numbers",
+  "name": "Schoolbook (long) multiplication",
+  "primarySource": "erickson-intro",
+  "draftedBy": "ai",
+  "summary": "Multiply the first number by each digit of the second, shift each partial product one more place, and add them up: the method taught in school.",
+  "intuition": [
+    "Long multiplication multiplies the multiplicand by each digit of the multiplier and adds up the shifted results [@wiki-multiplication-algorithm|Long multiplication]. Adding each partial product into the result as you go, instead of writing them all down first, needs only O(n) extra space [@erickson-intro].",
+    "Every digit of one number meets every digit of the other exactly once, so the number of single-digit multiplications is simply n × m."
+  ],
+  "complexity": {
+    "time": "O(nm)",
+    "space": "O(n + m)",
+    "reasoning": "Erickson notes that every variant of the lattice algorithm multiplies an m-digit number by an n-digit number in O(mn) time, dominated by the single-digit multiplications [@erickson-intro]. Here each of the n·m steps is one digit multiplication and two additions (the product, the digit already in the result, and the carry)."
+  },
+  "guarantee": "Exact.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Numbers up to a few dozen digits, or when one number is much shorter than the other.",
+  "worksWell": [
+    {
+      "text": "Short numbers: 1234 × 5678 takes 16 digit multiplications and 48 digit operations in all, against 85 for Karatsuba carried down to single digits.",
+      "preset": "four-digits",
+      "compare": [
+        "karatsuba"
+      ]
+    },
+    {
+      "text": "One short factor: 64 digits × 4 digits takes 768 digit operations, against 2,551 for Karatsuba and 1,555 for Karatsuba with a schoolbook base case.",
+      "preset": "unbalanced",
+      "compare": [
+        "karatsuba",
+        "karatsuba-hybrid"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Long numbers: 256 digits × 256 digits takes 65,536 digit multiplications, against 5,242 for Karatsuba. Doubling the length multiplies the work by four.",
+      "preset": "two-fifty-six-digits",
+      "compare": [
+        "karatsuba"
+      ]
+    }
+  ],
+  "correctness": "Writing y = Σ yⱼ·10^j, the product x·y is the sum of x·yⱼ·10^j. Row j adds exactly x·yⱼ shifted j places into the result, and carries keep each position a single digit, so after the last row the result holds x·y.",
+  "history": "Erickson traces the lattice method back through Fibonacci's Liber Abaci to Arabic and Indian sources [@erickson-intro]. At a seminar in 1960, Kolmogorov stated his conjecture that no method could do fundamentally better than n² operations; Karatsuba disproved it within a week [@wiki-karatsuba|History].",
+  "learnMore": [
+    {
+      "source": "erickson-intro",
+      "locator": "Lattice Multiplication"
+    },
+    {
+      "source": "wiki-multiplication-algorithm",
+      "locator": "Long multiplication"
+    },
+    {
+      "source": "cp-big-integer",
+      "locator": "Multiplication by long integer"
+    }
+  ]
+}

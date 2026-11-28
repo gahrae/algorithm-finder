@@ -1,0 +1,37 @@
+{
+  "id": "edge-merge",
+  "problem": "minkowski-sum",
+  "name": "Edge merge (linear)",
+  "primarySource": "cp-minkowski",
+  "draftedBy": "ai",
+  "summary": "Walk round both convex polygons counterclockwise, starting from the corner with the smallest y. Their edges are already sorted by direction, so merge the two edge lists like the merge step of merge sort, and chain the edges into the answer.",
+  "intuition": [
+    "Going counterclockwise round a convex polygon, the edge directions turn steadily through one full turn. The sum's edges are exactly the edges of both polygons, sorted by direction [@wiki-minkowski-addition|Two convex polygons in the plane].",
+    "Start from the corners with the smallest y; their sum is the answer's corner with the smallest y. At each step compare the next edge of each polygon with a cross product and take the one that turns less. When two edges point the same way, take both at once, so the answer gets one longer edge [@cp-minkowski|Algorithm]."
+  ],
+  "complexity": {
+    "time": "O(n + m) for convex polygons",
+    "space": "O(n + m)",
+    "reasoning": "Each step moves past at least one edge, so there are at most n + m steps, and the sum has at most n + m corners [@cp-minkowski]. On this page the input is points, so the two hulls are built first, which costs O(n log n + m log m)."
+  },
+  "guarantee": "Exact for convex polygons. Comparing directions by the sign of a cross product keeps it exact on integer coordinates [@cp-minkowski|Implementation].",
+  "exact": true,
+  "ease": "Moderate (start corners and parallel edges need care)",
+  "chooseWhen": "Both shapes are convex polygons. This is the standard method.",
+  "worksWell": [
+    { "text": "Convex polygons with many corners: 28 sums and 98 orientation tests for a 16-gon plus a 12-gon, against 192 sums and 734 tests for the all-pairs method.", "preset": "polygons-16-12", "compare": ["brute-force"] },
+    { "text": "Parallel edges merge into one: two squares give a sum with 4 corners, fewer than the 4 + 4 limit [@cp-minkowski|Algorithm].", "preset": "two-squares" }
+  ],
+  "fallsShort": [
+    { "text": "The linear time assumes the input is already a convex polygon in order. Given raw points it must build hulls first, and those dominate: on the two clouds, 147 of its 164 orientation tests are spent on the hulls.", "preset": "point-clouds" },
+    { "text": "It only works for convex polygons. For a non-convex shape, one standard approach splits it into convex pieces, sums each pair of pieces and takes the union [@cgal-minkowski-2|Decomposition]. This page always uses the convex hull of each shape, as the obstacle-plus-robot example does.", "preset": "robot-obstacle" }
+  ],
+  "correctness": "A supporting line of the sum in a given direction touches A + B at the sum of the points (or edges) where the parallel supporting lines touch A and B. Sweeping the direction once round the circle visits the edges of A and B in direction order, and each one appears once in the sum, which is what the merge produces [@lozano-perez-1983|Theorem 2].",
+  "history": "Lozano-Pérez gave this linear-time construction in 1983, as the way to compute configuration space obstacles for a convex robot that moves without turning among convex obstacles [@lozano-perez-1983|Theorem 2].",
+  "learnMore": [
+    { "source": "cp-minkowski" },
+    { "source": "lozano-perez-1983", "locator": "section on convex polygons, Theorem 2" },
+    { "source": "cgal-minkowski-2" },
+    { "source": "de-berg-cgaa", "locator": "chapter 13, Robot Motion Planning" }
+  ]
+}

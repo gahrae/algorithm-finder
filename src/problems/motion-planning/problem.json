@@ -1,0 +1,90 @@
+{
+  "id": "motion-planning",
+  "name": "Motion Planning",
+  "short": "Motion Planning",
+  "family": "geometry",
+  "catalogueId": "Motion_Planning",
+  "inputKind": "points",
+  "summary": "Find a path that takes a robot from a start position to a goal without passing through any obstacle, ideally the shortest one.",
+  "statement": {
+    "input": "A start, a goal and a set of polygon obstacles in the plane. Here the robot is a single point.",
+    "output": "A path from start to goal that never enters an obstacle (as short as possible), or a report that there is none."
+  },
+  "primarySource": "skiena-repo-motion-planning",
+  "draftedBy": "ai",
+  "aka": ["path planning", "piano mover's problem", "navigation problem", "robot path finding", "obstacle avoidance", "shortest path among obstacles", "Euclidean shortest path"],
+  "phrasings": [
+    "route a robot around obstacles",
+    "shortest way to walk across a room full of furniture",
+    "move a game character to where the player clicked",
+    "plan a drone flight around buildings",
+    "get a robot arm from one pose to another without hitting anything",
+    "can this piece of furniture get through the door"
+  ],
+  "cues": [
+    "There is a **continuous space** to move through, not a road network that is already a graph.",
+    "Some regions are **forbidden** (walls, obstacles, other machines) and the path must avoid them.",
+    "You care about getting from one position to another, not about visiting many places (that is the traveling salesman problem).",
+    "If the moving thing has a size or can rotate, the problem is about its positions (its configuration space), not just its centre point."
+  ],
+  "intro": [
+    "Skiena describes the input as a robot in a room of polygon obstacles with a start and a target position, and the task as finding the shortest path that avoids the obstacles. He points to uses in robotics, molecular docking (can a drug molecule reach a binding site?) and computer animation [@skiena-repo-motion-planning].",
+    "For a point robot among polygons in the plane, the problem is solved exactly by building a visibility graph and running Dijkstra's algorithm on it [@wiki-euclidean-shortest-path|Two dimensions]. Once the robot has many joints, exact methods become hopeless: the general problem is PSPACE-complete [@lavalle-planning-ch6|6.5.1]. That is where grids and random sampling come in. They trade the exact answer, and the ability to prove that no path exists, for speed and simplicity [@wiki-motion-planning|Algorithms]."
+  ],
+  "recommendations": [
+    { "when": "A point or small robot in the plane, polygon obstacles", "use": "visibility-graph", "why": "Gives the true shortest path, or proves there is none [@lavalle-planning-ch6|6.2.4]." },
+    { "when": "The map is already a grid of free and blocked cells", "use": "grid-astar", "why": "Grids are easy to work with; A* searches them quickly, at the cost of paths that only turn in 45 degree steps [@redblob-astar] [@wiki-any-angle-path-planning|Background]." },
+    { "when": "Many degrees of freedom (a robot arm, a molecule)", "use": "prm", "why": "Sampling only needs a collision test, and its running time does not grow exponentially with the dimension [@wiki-motion-planning|Sampling-based algorithms]." },
+    { "when": "A real robot", "use": null, "why": "Use a maintained library such as OMPL, which is built from sampling-based planners and leaves collision checking to you [@ompl]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "dof", "text": "What moves?", "options": [
+        { "value": "point", "label": "A point, or a small robot that only slides" },
+        { "value": "many", "label": "Something with joints or rotation (several numbers per position)" }
+      ] },
+      { "id": "map", "text": "How is the map stored?", "options": [
+        { "value": "polygons", "label": "As polygons" },
+        { "value": "grid", "label": "As a grid of free and blocked cells" }
+      ] },
+      { "id": "need", "text": "What matters most?", "options": [
+        { "value": "shortest", "label": "The truly shortest path, or proof there is none" },
+        { "value": "fast", "label": "A reasonable path, simply" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "dof": "many" }, "use": "prm", "reason": "Exact methods blow up with the number of joints; sampling-based roadmaps are the usual choice for high-dimensional problems [@wiki-motion-planning|Sampling-based algorithms]." },
+      { "if": { "map": "grid" }, "use": "grid-astar", "reason": "Search the grid you already have with A* [@wiki-motion-planning|Grid-based search]. Expect jagged paths; any-angle methods such as Theta* straighten them [@wiki-any-angle-path-planning]." },
+      { "if": { "need": "shortest" }, "use": "visibility-graph", "reason": "For polygons in the plane, the shortest path only turns at corners, so the visibility graph contains it [@wiki-visibility-graph|Applications]." },
+      { "if": {}, "use": "visibility-graph", "reason": "For a point among polygons in the plane this is exact, and it can also tell you when no path exists [@lavalle-planning-ch6|6.1]." }
+    ]
+  },
+  "related": [
+    { "type": "uses", "target": "Shortest_Path", "note": "Every method here ends with a shortest-path search in a graph: Dijkstra or A* [@wiki-visibility-graph|Applications]." },
+    { "type": "uses", "target": "Minkowski_Sum", "note": "To plan for a robot with a size, grow each obstacle by the robot's shape, then plan for a point [@wiki-motion-planning|Geometric algorithms]. Listed as related by Skiena's repository [@skiena-repo-motion-planning]." },
+    { "type": "uses", "target": "Intersection_Detection", "note": "Collision checks (does this segment cross an obstacle?) are most of the work [@wiki-motion-planning|Free space]. Listed as related by Skiena's repository [@skiena-repo-motion-planning]." },
+    { "type": "related", "target": "Voronoi_Diagrams", "note": "A Voronoi-based roadmap keeps as far from obstacles as possible, the opposite trade-off to the shortest path [@wiki-motion-planning|Geometric algorithms] [@lavalle-planning-ch6|6.2.3]." },
+    { "type": "confused-with", "target": "Traveling_Salesman_Problem", "note": "Motion planning goes from one place to another; TSP must visit every place." }
+  ],
+  "libraries": [
+    { "name": "PathFinding.js", "lang": "JavaScript", "source": "pathfinding-js", "note": "Grid path finding for the browser or Node.js (npm install pathfinding), with A*, Dijkstra, jump point search and others [@pathfinding-js]." },
+    { "name": "OMPL", "lang": "C++ with Python bindings", "source": "ompl", "note": "Sampling-based planners for real robots; the default planning library in MoveIt [@ompl]. Skiena's repository also lists it [@skiena-repo-motion-planning]." }
+  ],
+  "workedExample": {
+    "title": "Getting out of a dead end",
+    "steps": [
+      "**Situation.** A floor-cleaning robot sits inside a U-shaped alcove that opens away from its charging dock. The straight line to the dock runs through the back wall.",
+      "**Recognise.** The robot must move through open floor space while avoiding walls. That is motion planning. Treat the robot as a point for now; to allow for its size, grow the walls by its radius first [@wiki-visibility-graph|Applications].",
+      "**Run.** [#u-trap|Load the U-shaped alcove|visibility-graph,grid-astar]. The visibility graph leaves by the open side, wraps tightly round three corners and heads for the dock: length 526.3. The grid path takes the same way out but is 22.9% longer because it can only turn in 45 degree steps.",
+      "**Compare with sampling.** [#u-trap|Add the roadmap|visibility-graph,prm]. The roadmap also escapes, but zig-zags between its random samples: 24.8% longer than the shortest path.",
+      "**Check.** Every method's results row says how far it is above the visibility graph's length, which is the true shortest path for a point among polygons [@lavalle-planning-ch6|6.2.4]."
+    ]
+  },
+  "learnMore": [
+    { "source": "lavalle-planning-ch6", "locator": "section 6.2" },
+    { "source": "lavalle-planning-ch5", "locator": "section 5.6" },
+    { "source": "wiki-motion-planning" },
+    { "source": "redblob-astar" },
+    { "source": "skiena-adm", "locator": "catalogue entry on motion planning" }
+  ]
+}

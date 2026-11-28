@@ -1,0 +1,52 @@
+{
+  "skiena-repo-matching": {
+    "title": "Matching",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Matching.html",
+    "free": true,
+    "kind": "web"
+  },
+  "erickson-maxflowapps": {
+    "title": "Chapter 11: Applications of Flows and Cuts",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/11-maxflowapps.pdf",
+    "free": true,
+    "kind": "book-chapter",
+    "note": "Includes bipartite matching by maximum flow."
+  },
+  "wiki-matching": { "title": "Matching (graph theory)", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Matching_(graph_theory)", "free": true, "kind": "encyclopedia" },
+  "wiki-max-cardinality-matching": { "title": "Maximum cardinality matching", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Maximum-cardinality_matching", "free": true, "kind": "encyclopedia" },
+  "wiki-hopcroft-karp": { "title": "Hopcroft–Karp algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Hopcroft%E2%80%93Karp_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-blossom": { "title": "Blossom algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Blossom_algorithm", "free": true, "kind": "encyclopedia" },
+  "cp-kuhn": {
+    "title": "Kuhn's Algorithm for Maximum Bipartite Matching",
+    "authors": "cp-algorithms",
+    "url": "https://cp-algorithms.com/graph/kuhn_maximum_bipartite_matching.html",
+    "free": true,
+    "kind": "web"
+  },
+  "networkx-hopcroft-karp": {
+    "title": "hopcroft_karp_matching",
+    "authors": "NetworkX developers",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.bipartite.matching.hopcroft_karp_matching.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "networkx-max-weight-matching": {
+    "title": "max_weight_matching",
+    "authors": "NetworkX developers",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.matching.max_weight_matching.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "networkx-maximal-matching": {
+    "title": "maximal_matching",
+    "authors": "NetworkX developers",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.matching.maximal_matching.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

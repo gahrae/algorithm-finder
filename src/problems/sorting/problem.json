@@ -1,0 +1,92 @@
+{
+  "id": "sorting",
+  "name": "Sorting",
+  "short": "Sorting",
+  "family": "combinatorial",
+  "catalogueId": "Sorting",
+  "summary": "Put a list of items in increasing order.",
+  "statement": {
+    "input": "A list of n items that can be compared (here, numbers).",
+    "output": "The same items, rearranged into increasing order."
+  },
+  "primarySource": "skiena-repo-sorting",
+  "aka": ["sort", "ordering", "arrange in order", "rank", "comparison sort"],
+  "phrasings": [
+    "put these numbers in order",
+    "rank results from best to worst",
+    "order records by date",
+    "find duplicates by sorting first",
+    "arrange names alphabetically"
+  ],
+  "cues": [
+    "The answer is the **same items**, just in a different order.",
+    "You need everything in order, not just the smallest or the k-th item (that's selection).",
+    "Sorting first often makes the real problem easy: duplicates sit next to each other, and binary search becomes possible."
+  ],
+  "intro": [
+    "Skiena calls sorting the fundamental algorithmic problem in computer science, and notes that \"when in doubt, sort\" is one of the first rules of algorithm design [@skiena-repo-sorting].",
+    "Any method that sorts only by comparing items needs about n log₂ n comparisons in the worst case, and mergesort reaches that bound [@algs4-mergesort|Propositions on compare-based sorting]. The practical differences are in the constant factors, the extra memory, how the method behaves on input that is already partly sorted, and whether equal items keep their original order (stability)."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "Use Array.prototype.sort with a comparison function such as (a, b) => a − b. Without one, it compares items as strings. It has been stable since ECMAScript 2019 [@mdn-array-sort]." },
+    { "when": "Small or nearly sorted input", "use": "insertion-sort", "why": "Its work is proportional to the number of out-of-order pairs, so it is fast when there are few [@algs4-elementary]." },
+    { "when": "You need a guaranteed n log n, or stability", "use": "merge-sort", "why": "Never more than about n log₂ n comparisons, and stable [@algs4-mergesort] [@wiki-merge-sort]." },
+    { "when": "General purpose, in place", "use": "randomized-quicksort", "why": "About 2n ln n comparisons on average, and a random pivot protects against the quadratic worst case [@algs4-quicksort]." },
+    { "when": "n log n in place, without randomness", "use": "heapsort", "why": "About 2n log₂ n comparisons even in the worst case, using no extra array [@algs4-pq]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "size", "text": "How many items?", "options": [
+        { "value": "small", "label": "A few dozen" },
+        { "value": "large", "label": "Thousands or more" }
+      ] },
+      { "id": "order", "text": "Is the input already mostly in order?", "options": [
+        { "value": "nearly", "label": "Yes, nearly sorted" },
+        { "value": "random", "label": "No, or not sure" }
+      ] },
+      { "id": "stable", "text": "Must equal items keep their original order?", "help": "For example, sorting by date while keeping an earlier sort by name.", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No" }
+      ] },
+      { "id": "memory", "text": "Is extra memory a problem?", "options": [
+        { "value": "tight", "label": "Yes, sort in place" },
+        { "value": "fine", "label": "No" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "order": "nearly" }, "use": "insertion-sort", "reason": "Insertion sort does one exchange per out-of-order pair, so nearly sorted input is cheap [@algs4-elementary]." },
+      { "if": { "size": "small" }, "use": "insertion-sort", "reason": "For small inputs the simple method is fast and stable [@wiki-insertion-sort]." },
+      { "if": { "stable": "yes" }, "use": "merge-sort", "reason": "Merge sort is stable and guarantees about n log₂ n comparisons [@wiki-merge-sort] [@algs4-mergesort]." },
+      { "if": { "memory": "tight" }, "use": "heapsort", "reason": "Heapsort sorts in place, with about 2n log₂ n comparisons even in the worst case [@algs4-pq]." },
+      { "if": {}, "use": "randomized-quicksort", "reason": "About 2n ln n comparisons on average and in place; the random pivot avoids the bad cases [@algs4-quicksort]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Median_and_Selection", "note": "Finding the k-th smallest item doesn't need a full sort [@skiena-repo-sorting]." },
+    { "type": "related", "target": "Searching", "note": "Sorted data can be searched with binary search [@skiena-repo-sorting]." },
+    { "type": "used-inside", "target": "Priority_Queues", "note": "Heapsort is built on the binary heap priority queue [@algs4-pq]." },
+    { "type": "related", "target": "Topological_Sorting", "note": "Ordering items by dependencies rather than by value [@skiena-repo-sorting]." },
+    { "type": "related", "target": "Convex_Hull", "note": "Listed as related by Skiena's repository [@skiena-repo-sorting]." }
+  ],
+  "libraries": [
+    { "name": "Array.prototype.sort", "lang": "JavaScript (built in)", "source": "mdn-array-sort", "note": "Stable since ECMAScript 2019. Pass a comparison function for numbers; the default compares as strings [@mdn-array-sort]." }
+  ],
+  "workedExample": {
+    "title": "Why the default pivot matters",
+    "steps": [
+      "**Situation.** A list arrives already sorted, which happens often in practice: data exported in order, or re-sorted after a small change.",
+      "**Run.** [#sorted|Load 24 sorted numbers|quicksort,randomized-quicksort]. The quicksort that uses the last item as its pivot makes 276 comparisons, which is n(n−1)/2, its worst case.",
+      "**Why.** The last item of a sorted list is the largest, so every partition puts everything on one side. Erickson shows the recurrence becomes T(n) = T(n − 1) + O(n), which is O(n²) [@erickson-recursion|Quicksort].",
+      "**Fix.** Choosing the pivot at random gives O(n log n) time with high probability, whatever the input [@erickson-recursion|Quicksort]. On the same list the random-pivot version makes 81 comparisons.",
+      "**And the simple method wins here.** [#sorted|Compare with insertion sort|insertion-sort,quicksort]: 23 comparisons and no moves, since nothing is out of order [@algs4-elementary]."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-recursion", "locator": "sections on mergesort and quicksort" },
+    { "source": "algs4-elementary" },
+    { "source": "algs4-mergesort" },
+    { "source": "algs4-quicksort" },
+    { "source": "skiena-adm", "locator": "catalogue entry on sorting" },
+    { "source": "clrs", "locator": "part II" }
+  ]
+}

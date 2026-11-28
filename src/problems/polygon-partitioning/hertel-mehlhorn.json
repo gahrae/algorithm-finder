@@ -1,0 +1,71 @@
+{
+  "id": "hertel-mehlhorn",
+  "problem": "polygon-partitioning",
+  "name": "Hertel–Mehlhorn convex partition",
+  "primarySource": "cgal-partition-2",
+  "draftedBy": "ai",
+  "summary": "Triangulate the polygon, then throw away every diagonal that is not needed: if the two pieces on either side of it join into a convex piece, remove it.",
+  "intuition": [
+    "A triangulation is already a partition into convex pieces, just too many of them. Most diagonals are only there because triangles have three sides.",
+    "Removing a diagonal joins its two pieces. The joined piece can only fail to be convex at the diagonal's two ends, so each test looks at just two angles. A diagonal is kept only when removing it would leave a reflex angle at one of its ends [@cgal-partition-2|Convex Partitioning]."
+  ],
+  "complexity": {
+    "time": "O(n) after triangulation; here O(n²) overall because of ear clipping",
+    "space": "O(n)",
+    "reasoning": "Given a triangulation, the removal pass takes O(n) time and space [@cgal-partition-2|Convex Partitioning]. The total is dominated by the triangulation; PolyPartition's version runs in O(n²) [@polypartition]. This page's version searches the piece list for each diagonal, which is fine for small inputs."
+  },
+  "guarantee": "At most four times the fewest possible convex pieces [@cgal-partition-2|Convex Partitioning]. PolyPartition's README says that in practice it does much better than that and often finds the optimum [@polypartition].",
+  "exact": false,
+  "ease": "Easy, once you have a triangulation",
+  "chooseWhen": "You want a few convex pieces quickly and can accept a few more than the minimum.",
+  "worksWell": [
+    {
+      "text": "The 3-tooth comb: 4 convex pieces, the same as the exhaustive search, after removing 6 of the 9 diagonals.",
+      "preset": "comb",
+      "compare": [
+        "exact-convex"
+      ]
+    },
+    {
+      "text": "The L-shaped room: 2 pieces, also the minimum. Ear clipping alone gives 4 triangles.",
+      "preset": "room",
+      "compare": [
+        "ear-clipping"
+      ]
+    },
+    {
+      "text": "A convex polygon comes back as a single piece: all 5 diagonals of the octagon are removed.",
+      "preset": "convex"
+    },
+    {
+      "text": "Large shapes: the 24-corner, 6-tooth comb drops from 22 triangles to 7 convex pieces, while the exhaustive search refuses an input this size.",
+      "preset": "comb-big",
+      "compare": [
+        "exact-convex"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It is not optimal: the star needs only 4 convex pieces, but it leaves 5. It can only remove diagonals of the one triangulation it started from.",
+      "preset": "star",
+      "compare": [
+        "exact-convex"
+      ]
+    }
+  ],
+  "correctness": "Each piece starts as a triangle, so it is convex. A diagonal is removed only if the joined piece is convex at both ends of that diagonal; every other angle of the joined piece is an angle of one of the two convex pieces, so the joined piece is convex too. Joining two pieces along their shared edge keeps the pieces from overlapping and still covers the polygon. The bound of four times the minimum is proved in Hertel and Mehlhorn's paper and stated in CGAL's manual [@cgal-partition-2|Convex Partitioning].",
+  "history": "Published by Stefan Hertel and Kurt Mehlhorn in 1983, in a paper on fast triangulation of simple polygons [@cgal-partition-2-refs].",
+  "learnMore": [
+    {
+      "source": "cgal-partition-2",
+      "locator": "Convex Partitioning"
+    },
+    {
+      "source": "polypartition"
+    },
+    {
+      "source": "poly-decomp-js"
+    }
+  ]
+}

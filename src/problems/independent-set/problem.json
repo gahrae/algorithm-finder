@@ -1,0 +1,91 @@
+{
+  "id": "independent-set",
+  "name": "Independent set",
+  "short": "Independent set",
+  "family": "graph-hard",
+  "catalogueId": "Independent_Set",
+  "inputKind": "graph",
+  "summary": "Choose as many vertices as possible so that no two of them are joined by an edge.",
+  "statement": {
+    "input": "An undirected graph.",
+    "output": "A largest set of vertices with no edge between any two of them."
+  },
+  "primarySource": "skiena-repo-independent-set",
+  "draftedBy": "ai",
+  "aka": ["maximum independent set", "stable set", "vertex packing", "anticlique", "coclique", "independence number"],
+  "phrasings": [
+    "pick as many shop locations as possible with no two close enough to compete",
+    "largest group of people where nobody conflicts with anybody else",
+    "schedule as many tasks as possible at the same time when some pairs clash",
+    "choose code words that can't be confused with each other",
+    "most items I can pick with no two incompatible",
+    "spread out points so no two are neighbours"
+  ],
+  "cues": [
+    "You choose **vertices**, and the rule is that **no two chosen vertices may share an edge**. Edges mean conflict, closeness or incompatibility.",
+    "Bigger is better. If you want the fewest vertices that touch every edge, that is vertex cover, its exact complement [@erickson-nphard|Clique and Vertex Cover (from Independent Set)].",
+    "If edges mean compatibility and you want everyone in the group to be compatible with everyone else, that is clique: the same problem on the complement graph [@wiki-independent-set].",
+    "If you need to split all vertices into conflict-free groups rather than pick one group, that is vertex colouring."
+  ],
+  "intro": [
+    "Skiena notes that independent sets arise in dispersion problems: placing franchise outlets so that no two are close enough to compete, or choosing code words that noise can't confuse. Build a graph whose edges join conflicting pairs, and the largest independent set is the most you can choose [@skiena-repo-independent-set].",
+    "Finding the largest one is NP-hard; Erickson proves it by a reduction from 3SAT [@erickson-nphard|Maximum Independent Set (from 3SAT)]. Worse, unlike vertex cover, it can't be approximated within any constant factor in polynomial time unless P = NP [@wiki-independent-set|Approximation algorithms]. A set is independent exactly when the remaining vertices form a vertex cover, so the two problems share exact algorithms but not approximation guarantees [@wiki-vertex-cover|Inapproximability].",
+    "The playground runs an exact search next to two greedy methods, and the results table shows how far each one is from the largest set on graphs of up to 50 vertices."
+  ],
+  "recommendations": [
+    { "when": "Up to a few dozen vertices, or sparse, and you need the largest set", "use": "branch-and-reduce", "why": "Safe moves on low-degree vertices plus branching. The best known exact algorithms take about 1.1996ⁿ steps [@wiki-independent-set|Exact algorithms]." },
+    { "when": "A large set, fast", "use": "greedy-min-degree", "why": "Fewest neighbours first, within (Δ + 2) ÷ 3 of the best when no vertex has more than Δ neighbours [@wiki-independent-set|In bounded degree graphs]." },
+    { "when": "Any set that can't be extended", "use": "first-fit", "why": "The simplest method; fine as a starting point, but its size depends heavily on the order of the input [@wiki-maximal-independent-set|Sequential algorithm]." },
+    { "when": "The graph is bipartite", "use": null, "why": "Solve it exactly in polynomial time with a bipartite matching algorithm, by Kőnig's theorem [@wiki-independent-set|Exact algorithms]." },
+    { "when": "Large sparse graphs in production", "use": null, "why": "Use KaMIS, which finds maximum independent sets and vertex covers of large sparse graphs [@kamis]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "shape", "text": "What does the graph look like?", "options": [
+        { "value": "bipartite", "label": "Bipartite (two groups, edges only between them)" },
+        { "value": "general", "label": "General, or not sure" }
+      ] },
+      { "id": "n", "text": "How many vertices?", "options": [
+        { "value": "small", "label": "Up to about 50" },
+        { "value": "large", "label": "More" }
+      ] },
+      { "id": "quality", "text": "What do you need?", "options": [
+        { "value": "exact", "label": "The true maximum" },
+        { "value": "good", "label": "A large set, fast" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "shape": "bipartite" }, "use": null, "reason": "Use a maximum bipartite matching; by Kőnig's theorem this gives a largest independent set in polynomial time [@wiki-independent-set|Exact algorithms]." },
+      { "if": { "quality": "exact", "n": "small" }, "use": "branch-and-reduce", "reason": "At this size an exact search is quick, especially on sparse graphs where the safe moves do most of the work." },
+      { "if": { "quality": "exact" }, "use": null, "reason": "Too large for this page's exact search. Try KaMIS, built for large sparse graphs [@kamis], or an integer programming solver." },
+      { "if": {}, "use": "greedy-min-degree", "reason": "Fast and usually close on sparse graphs, with a (Δ + 2) ÷ 3 guarantee when degrees are bounded [@wiki-independent-set|In bounded degree graphs]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Vertex_Cover", "note": "The vertices not in an independent set form a vertex cover, so a largest independent set and a smallest cover always add up to all the vertices [@erickson-nphard|Clique and Vertex Cover (from Independent Set)]." },
+    { "type": "related", "target": "Clique", "note": "An independent set is a clique in the complement graph, so the two problems are the same in general [@erickson-nphard|Clique and Vertex Cover (from Independent Set)]." },
+    { "type": "reduces-from", "target": "Satisfiability", "note": "Erickson proves independent set NP-hard by turning any 3SAT formula into a graph whose largest independent set has one vertex per clause exactly when the formula is satisfiable [@erickson-nphard|Maximum Independent Set (from 3SAT)]." },
+    { "type": "related", "target": "Vertex_Coloring", "note": "Each colour class of a proper colouring is an independent set. Listed as related by Skiena's repository [@skiena-repo-independent-set]." },
+    { "type": "generalises-to", "target": "Set_Packing", "note": "Choosing disjoint sets is independent set on the graph of overlapping sets. Listed as related by Skiena's repository [@skiena-repo-independent-set]." }
+  ],
+  "libraries": [
+    { "name": "KaMIS", "lang": "C++", "source": "kamis", "note": "Maximum independent sets and vertex covers of large sparse graphs. We did not find a maintained JavaScript library for this problem." },
+    { "name": "NetworkX maximum_independent_set", "lang": "Python", "source": "networkx-independent-set", "note": "An approximation with a worst-case ratio of O(n ÷ (log n)²) [@networkx-independent-set]." }
+  ],
+  "workedExample": {
+    "title": "Placing shops that don't compete",
+    "steps": [
+      "**Situation.** A chain has 30 possible sites. Some pairs are close enough that two shops there would take each other's customers. It wants as many shops as possible with no competing pair.",
+      "**Recognise.** Sites are vertices, competing pairs are edges, and the chosen sites must have no edge between them: that is independent set, the dispersion problem Skiena describes [@skiena-repo-independent-set].",
+      "**Run.** [#network|Load 30 sites|branch-and-reduce,greedy-min-degree]. The exact search proves that 14 is the most possible, in 13 search calls. Fewest-neighbours-first also finds 14.",
+      "**Order matters for the naive method.** [#network|Compare with input order|greedy-min-degree,first-fit]. Taking sites in the order listed gives 13.",
+      "**Be careful.** [#decoy|Load the trap graph|greedy-min-degree,branch-and-reduce]. The site with the fewest competitors is not always a good pick: greedy gets 3 where 4 are possible. With a few dozen sites, run the exact search."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-nphard", "locator": "Maximum Independent Set (from 3SAT); Clique and Vertex Cover (from Independent Set)" },
+    { "source": "wiki-independent-set" },
+    { "source": "wiki-maximal-independent-set" },
+    { "source": "skiena-adm", "locator": "catalogue entry on independent set" }
+  ]
+}

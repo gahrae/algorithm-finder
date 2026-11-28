@@ -1,0 +1,34 @@
+{
+  "id": "gray-code",
+  "problem": "subsets",
+  "name": "Gray code order",
+  "primarySource": "cp-gray-code",
+  "draftedBy": "ai",
+  "summary": "List the subsets in binary reflected Gray code order, where each subset differs from the previous one by adding or removing a single item.",
+  "intuition": [
+    "The Gray code list for n bits is the list for n − 1 bits with a 0 in front, followed by the same list reversed with a 1 in front. The join in the middle and every step inside each half change one bit [@wiki-gray-code|Constructing an n-bit Gray code].",
+    "In practice there is a simpler rule: at step m, flip the bit at the position of the lowest 1 in m [@wiki-gray-code|Constructing an n-bit Gray code]. The m-th code itself is m XOR (m >> 1) [@cp-gray-code]."
+  ],
+  "complexity": {
+    "time": "O(2ⁿ), one item changed per step",
+    "space": "O(n)",
+    "reasoning": "2ⁿ − 1 steps after the empty set, each flipping exactly one bit. Finding the lowest 1 bit of m takes two loop steps on average."
+  },
+  "guarantee": "Lists every subset exactly once; consecutive subsets differ by exactly one item. The last subset is also one item away from the first, so the order is a cycle [@wiki-gray-code|Constructing an n-bit Gray code].",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Changing one item is much cheaper than rebuilding the subset, for example when you keep a running total or flip physical switches.",
+  "worksWell": [
+    { "text": "Exactly one change per step: 1,023 changes for the 1,024 subsets of 10 items, against 2,036 for binary counting [@cp-gray-code].", "preset": "n-10", "compare": ["binary-counting"] },
+    { "text": "For n = 4, 15 changes in 15 steps, and the flipped positions follow the pattern 0, 1, 0, 2, 0, 1, 0, 3, … [@wiki-gray-code|Constructing an n-bit Gray code].", "preset": "n-4", "compare": ["binary-counting"] }
+  ],
+  "fallsShort": [
+    { "text": "The order is not by size or by number: for n = 3 it is { }, {1}, {1, 2}, {2}, {2, 3}, {1, 2, 3}, {1, 3}, {3}, so it is harder to read than counting order.", "preset": "n-3", "compare": ["binary-counting"] }
+  ],
+  "correctness": "The reflect-and-prefix construction lists every n-bit string exactly once, and each entry differs from the previous one in one bit [@wiki-gray-code|Constructing an n-bit Gray code]. The lowest-1-bit rule produces that same list, so every subset appears once.",
+  "history": "George Stibitz described such a code in a 1941 patent application. Frank Gray of Bell Labs named it the reflected binary code in his 1947 patent application, because it can be built from ordinary binary by a sort of reflection [@wiki-gray-code|Invention].",
+  "learnMore": [
+    { "source": "cp-gray-code" },
+    { "source": "wiki-gray-code" }
+  ]
+}

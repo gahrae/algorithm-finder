@@ -1,0 +1,83 @@
+{
+  "id": "tree-drawing",
+  "name": "Drawing trees",
+  "short": "Tree drawing",
+  "family": "graph-polynomial",
+  "catalogueId": "Drawing_Trees",
+  "draftedBy": "ai",
+  "summary": "Draw a tree, such as an org chart or a file hierarchy, so that its levels and branches are easy to read.",
+  "statement": {
+    "input": "A tree, rooted at one vertex (here the first, A), with its children in a given order.",
+    "output": "A position for every vertex. Usually: no crossing edges, each level on its own line, the drawing as narrow as possible and each parent centred over its children."
+  },
+  "primarySource": "skiena-repo-trees",
+  "aka": ["tree layout", "tidy tree", "hierarchy diagram", "org chart layout", "dendrogram", "radial tree", "Reingold–Tilford"],
+  "phrasings": [
+    "lay out an organisation chart",
+    "draw a family tree",
+    "show a folder hierarchy as a diagram",
+    "draw a binary search tree for teaching",
+    "visualise a parse tree or a decision tree",
+    "draw a call tree from a profiler"
+  ],
+  "cues": [
+    "The graph is a **tree**: connected, with no cycles.",
+    "There is usually a **root**, and the drawing should show the hierarchy below it [@skiena-repo-trees].",
+    "If there is no natural root (a free tree, such as a minimum spanning tree), a hierarchical drawing can mislead; a general graph drawing method may suit better [@skiena-repo-trees]."
+  ],
+  "intro": [
+    "Skiena's repository separates rooted trees, which define a hierarchy that any drawing must show, often with the children in a set order (as in a family tree), from free trees, which have no root [@skiena-repo-trees].",
+    "Bill Mill's article collects the rules most tree drawings try to follow: edges should not cross; vertices at the same depth share a horizontal line; the tree should be as narrow as possible; a parent should be centred over its children; and a subtree should be drawn the same wherever it appears [@mill-trees]. The methods on this page meet different subsets of these.",
+    "Level-based methods are simple and show symmetry clearly, but balanced trees with many vertices come out much wider than they are tall [@rusu-trees|Level-Based Approach]. Bending the levels into rings gives a radial drawing [@rusu-trees|Level-Based Approach]."
+  ],
+  "recommendations": [
+    { "when": "Most rooted trees", "use": "tidy", "why": "Centred parents, identical subtrees drawn identically, and compact [@mill-trees]." },
+    { "when": "Narrowest possible, and you don't mind lopsided parents", "use": "level-slots", "why": "Filling each level from the left gives the minimum width under the first three rules [@mill-trees]." },
+    { "when": "Wide, shallow trees", "use": "radial", "why": "Outer rings are longer, so there tends to be more room for the many vertices at deep levels [@wiki-radial-tree]." },
+    { "when": "In the browser", "use": null, "why": "d3.tree implements the Reingold–Tilford tidy algorithm, improved to linear time by Buchheim and others [@d3-tree]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "root", "text": "Does the tree have a natural root?", "options": [
+        { "value": "yes", "label": "Yes (an org chart, folders, a parse tree)" },
+        { "value": "no", "label": "No (a free tree, such as a spanning tree)" }
+      ] },
+      { "id": "shape", "text": "What shape is it?", "options": [
+        { "value": "wide", "label": "Very wide and shallow" },
+        { "value": "normal", "label": "Ordinary" }
+      ] },
+      { "id": "width", "text": "Is horizontal space very tight?", "options": [
+        { "value": "tight", "label": "Yes, narrowest possible" },
+        { "value": "fine", "label": "No" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "root": "no" }, "use": null, "reason": "A hierarchical drawing can mislead for a free tree; draw it like a general graph, or inherit positions from the data it came from [@skiena-repo-trees]." },
+      { "if": { "shape": "wide" }, "use": "radial", "reason": "Rings grow longer with the radius, giving room to the many vertices at outer levels [@wiki-radial-tree]." },
+      { "if": { "width": "tight" }, "use": "level-slots", "reason": "The minimum width that keeps levels on lines and avoids crossings [@mill-trees]." },
+      { "if": {}, "use": "tidy", "reason": "The standard tidy layout: parents centred, subtrees drawn the same wherever they appear [@mill-trees]." }
+    ]
+  },
+  "related": [
+    { "type": "special-case-of", "target": "Drawing_Graphs_Nicely", "note": "Trees are graphs; their extra structure makes guarantees such as no crossings easy [@skiena-repo-trees]." },
+    { "type": "related", "target": "Planarity_Detection_and_Embedding", "note": "Listed as related by Skiena's repository [@skiena-repo-trees]." }
+  ],
+  "libraries": [
+    { "name": "d3-hierarchy (d3.tree)", "lang": "JavaScript", "source": "d3-tree", "note": "Tidy node-link tree diagrams by the Reingold–Tilford algorithm with Buchheim and others' linear-time improvement." }
+  ],
+  "workedExample": {
+    "title": "An org chart with uneven departments",
+    "steps": [
+      "**Situation.** A company of 14 people: one department is four levels deep, the others are shallow. You want a chart where each manager sits above their team.",
+      "**Run.** [#org-chart|Load the company chart|level-slots,tidy]. Filling each level from the left gives a narrow drawing (5 columns), but 6 managers end up off to one side of their teams.",
+      "**Fix.** The tidy method builds the drawing bottom-up, packing whole subtrees side by side and centring each manager: 0 off-centre, for one extra column (6).",
+      "**Wide trees.** [#bushy|Try a wide, shallow tree|tidy,radial]. With 18 leaves in a row, the level drawing puts vertices only 31 pixels apart, barely more than their 28-pixel size. The radial drawing spreads them round a ring: 58 pixels."
+    ]
+  },
+  "learnMore": [
+    { "source": "mill-trees" },
+    { "source": "rusu-trees" },
+    { "source": "wiki-radial-tree" },
+    { "source": "skiena-adm", "locator": "catalogue entry on drawing trees" }
+  ]
+}

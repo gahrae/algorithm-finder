@@ -1,0 +1,53 @@
+{
+  "id": "radial-distance",
+  "problem": "polygon-simplification",
+  "name": "Radial distance",
+  "primarySource": "psimpl-radial-distance",
+  "draftedBy": "ai",
+  "summary": "Walk along the points. Drop every point that is within ε of the last point you kept; keep the first one that is farther away.",
+  "intuition": [
+    "Points that are very close together add almost nothing to the shape. Radial distance merges each cluster of close points into a single key point [@psimpl-radial-distance].",
+    "It only measures the distance between consecutive kept points, so it cannot notice that a long run of points lies on a straight line. That makes it a cheap first pass rather than a full simplification."
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1) beyond the output",
+    "reasoning": "One loop over the points, each compared with the last key point [@psimpl-radial-distance]."
+  },
+  "guarantee": "Every dropped point is within ε of the key point before it. It removes nothing from data whose points are already more than ε apart.",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "Thinning out densely sampled data, such as GPS fixes recorded every second, before a more careful method.",
+  "worksWell": [
+    {
+      "text": "Densely sampled data: the 300-point outline drops to 107 points in one pass with a worst error of 8.6. Simplify.js uses it as a fast first step before Douglas–Peucker [@simplify-js].",
+      "preset": "dense"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "When the points are already more than ε apart it removes nothing: all 40 points of the circle stay, where Ramer–Douglas–Peucker keeps 16.",
+      "preset": "circle",
+      "compare": [
+        "rdp"
+      ]
+    },
+    {
+      "text": "Straight runs are not merged: the coastline keeps 86 of 120 points, against 17 for Ramer–Douglas–Peucker.",
+      "preset": "coastline",
+      "compare": [
+        "rdp"
+      ]
+    }
+  ],
+  "correctness": "Each point is either within ε of the current key point and dropped, or farther away and made the new key. The kept points are therefore in their original order and no two consecutive keys are within ε of each other.",
+  "history": "psimpl describes it as a brute-force O(n) method, and runs it before Douglas–Peucker to make that faster [@psimpl-radial-distance] [@psimpl-douglas-peucker].",
+  "learnMore": [
+    {
+      "source": "psimpl-radial-distance"
+    },
+    {
+      "source": "simplify-js"
+    }
+  ]
+}

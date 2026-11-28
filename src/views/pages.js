@@ -1,10 +1,10 @@
 // Home, catalogue, search, review dashboard and about pages.
 import { h } from '../lib/dom.js';
-import { problems, algorithmIndex, catalogue } from '../content/index.js';
+import { problems, catalogue, loadSearchIndex } from '../content/index.js';
 import { navigate } from '../lib/router.js';
 import { MIT_TEXT } from '../lib/licence.js';
 import { search } from '../lib/search.js';
-import { allStatuses } from '../lib/review.js';
+import { allStatuses, loadStatuses } from '../lib/review.js';
 import { statusLabel } from '../lib/review-core.js';
 import { sourceLine } from '../lib/markup.js';
 
@@ -57,7 +57,7 @@ export function homeView() {
               { href: `/problem/${p.id}/` },
               h('h3', p.name),
               h('p', p.summary),
-              h('p.small.muted', `${algorithmIndex.filter((a) => a.problem === p.id).length} algorithms`),
+              h('p.small.muted', `${p.algorithmCount} algorithms`),
             ),
           ),
         ),
@@ -110,9 +110,9 @@ export function browseView(route) {
   };
 }
 
-export function searchView(params) {
+export async function searchView(params) {
   const q = params.get('q') ?? '';
-  const results = search(q);
+  const results = q ? search(await loadSearchIndex(), q) : [];
   return {
     title: q ? `Search: ${q}` : 'Search',
     el: h(
@@ -135,7 +135,8 @@ export function searchView(params) {
   };
 }
 
-export function reviewView() {
+export async function reviewView() {
+  await loadStatuses();
   const rows = allStatuses();
   const counts = {};
   for (const r of rows) counts[r.status] = (counts[r.status] ?? 0) + 1;

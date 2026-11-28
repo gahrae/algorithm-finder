@@ -1,0 +1,36 @@
+{
+  "id": "warshall",
+  "problem": "transitive-closure",
+  "name": "Warshall's algorithm",
+  "primarySource": "erickson-apsp",
+  "draftedBy": "ai",
+  "summary": "Keep a yes/no table of who reaches whom. Take the vertices one at a time and let paths pass through each: if u reaches k and k reaches v, then u reaches v.",
+  "intuition": [
+    "Number the vertices. Instead of limiting how long a path may be, limit which vertices it may pass through: first none, then only the first vertex, then the first two, and so on. A path allowed to use vertex k either avoids it or goes u to k and then k to v [@erickson-apsp|(Kleene-Roy-)Floyd-Warshall(-Ingerman)].",
+    "This is the Floyd–Warshall shortest-path algorithm on a Boolean matrix, with AND in place of addition and OR in place of minimum [@wiki-floyd-warshall|Applications and generalizations]."
+  ],
+  "complexity": {
+    "time": "O(n³)",
+    "space": "O(n²)",
+    "reasoning": "Three nested loops over the n vertices [@wiki-transitive-closure|Algorithms]. The table has n² entries. This version skips rows that cannot reach k, so it can do fewer than n³ updates, but the bound does not depend on the number of edges."
+  },
+  "guarantee": "Exact, for any directed graph, with or without cycles.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "The graph is small or dense and you want the simplest correct code.",
+  "worksWell": [
+    { "text": "Small or dense graphs, where n³ is affordable anyway. The whole method is three loops over a matrix, with no adjacency lists or stacks.", "preset": "dense" },
+    { "text": "Cycles need no special care: on the graph with a loop, A, B and C each end up reaching themselves.", "preset": "cycle" }
+  ],
+  "fallsShort": [
+    { "text": "Sparse graphs. On a chain of 10 vertices it makes 450 cell updates, while a search from every vertex scans 45 edges in total.", "preset": "chain", "compare": ["dfs-each"] },
+    { "text": "It only builds the closure. It cannot tell which edges are redundant; the DAG reduction method does that.", "preset": "prerequisites", "compare": ["dag-reduction"] }
+  ],
+  "correctness": "After round k, reach[u][v] is true exactly when some path from u to v passes only through the first k vertices. Before round 1 that means direct edges. In round k, a path that may now use vertex k either does not, and was already found, or splits at k into two parts that use only earlier vertices, which reach[u][k] and reach[k][v] already record [@erickson-apsp|(Kleene-Roy-)Floyd-Warshall(-Ingerman)]. After the last round every path is allowed.",
+  "history": "Stephen Warshall published it in 1962 to find the transitive closure; Bernard Roy had published essentially the same algorithm in 1959, and Robert Floyd's shortest-path version appeared in 1962 too [@wiki-floyd-warshall]. Erickson notes that the underlying recursion pattern goes back to Stephen Kleene [@erickson-apsp|(Kleene-Roy-)Floyd-Warshall(-Ingerman)].",
+  "learnMore": [
+    { "source": "erickson-apsp", "locator": "(Kleene-Roy-)Floyd-Warshall(-Ingerman)" },
+    { "source": "wiki-floyd-warshall" },
+    { "source": "clrs", "locator": "section 25.2" }
+  ]
+}

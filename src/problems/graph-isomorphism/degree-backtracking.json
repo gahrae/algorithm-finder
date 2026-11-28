@@ -1,0 +1,57 @@
+{
+  "id": "degree-backtracking",
+  "problem": "graph-isomorphism",
+  "name": "Backtracking with degree pruning",
+  "primarySource": "wiki-gi-problem",
+  "draftedBy": "ai",
+  "summary": "Build the mapping one vertex at a time. A vertex may only map to one with the same degree, and only if all its links to vertices already mapped match up. When stuck, undo the last choice.",
+  "intuition": [
+    "An isomorphism keeps degrees, so a vertex with 3 neighbours can only go to a vertex with 3 neighbours. That alone removes most candidates when degrees vary.",
+    "Checking each new pair against the vertices already mapped catches a wrong choice right away, instead of after the whole mapping is built."
+  ],
+  "complexity": {
+    "time": "Exponential in the worst case",
+    "space": "O(n²)",
+    "reasoning": "Practical backtracking algorithms of this kind tend to do well on random graphs, but their worst case is exponential [@wiki-gi-problem|State of the art]. This page stops after 1,000,000 search steps."
+  },
+  "guarantee": "Exact: always the right answer when it finishes.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "A simple exact method for graphs up to a few dozen vertices.",
+  "worksWell": [
+    {
+      "text": "Finds the cube mapping in 12 search steps, where trying every mapping needed 170.",
+      "preset": "cube",
+      "compare": [
+        "brute-force"
+      ]
+    },
+    {
+      "text": "When the degrees differ, it fails at the first vertex: 1 search step to answer no.",
+      "preset": "different-degrees",
+      "compare": [
+        "brute-force"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "When every vertex has the same degree, degrees tell it nothing. The 4 × 4 rook's graph and the Shrikhande graph both have degree 6 everywhere [@wiki-shrikhande]; proving they differ takes 4,096 search steps.",
+      "preset": "rook-shrikhande",
+      "compare": [
+        "colour-refinement"
+      ]
+    }
+  ],
+  "correctness": "Each vertex of G is tried against every unused vertex of H with the same degree, which every isomorphism must respect. A branch is cut only when a pair already mapped would break, and no completion could repair that. So if an isomorphism exists, the search reaches it; if the search ends without one, none exists.",
+  "history": "Several practical algorithms for graph isomorphism date from the 1970s and 1980s, including those of Ullman (1976), Schmidt and Druffel (1976) and McKay (1981) [@wiki-gi-problem|State of the art]. NetworkX's is_isomorphic uses a later one, VF2 [@networkx-is-isomorphic].",
+  "learnMore": [
+    {
+      "source": "wiki-gi-problem",
+      "locator": "State of the art"
+    },
+    {
+      "source": "networkx-is-isomorphic"
+    }
+  ]
+}

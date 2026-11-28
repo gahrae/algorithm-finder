@@ -1,0 +1,39 @@
+{
+  "skiena-repo-selection": {
+    "title": "Median and Selection",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Median_and_Selection.html",
+    "free": true,
+    "kind": "web"
+  },
+  "erickson-recursion": {
+    "title": "Chapter 1: Recursion",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/01-recursion.pdf",
+    "free": true,
+    "kind": "book-chapter",
+    "note": "Covers mergesort and quicksort, with their analysis."
+  },
+  "algs4-applications": {
+    "title": "2.5 Sorting Applications",
+    "authors": "Robert Sedgewick and Kevin Wayne",
+    "in": "Algorithms, 4th edition (book website)",
+    "url": "https://algs4.cs.princeton.edu/25applications/",
+    "free": true,
+    "kind": "web",
+    "note": "Includes selection with quicksort partitioning."
+  },
+  "wiki-selection-algorithm": { "title": "Selection algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Selection_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-quickselect": { "title": "Quickselect", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Quickselect", "free": true, "kind": "encyclopedia" },
+  "wiki-median-of-medians": { "title": "Median of medians", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Median_of_medians", "free": true, "kind": "encyclopedia" },
+  "d3-quickselect": {
+    "title": "d3-array: Sorting data (quickselect)",
+    "authors": "D3 (Observable)",
+    "url": "https://d3js.org/d3-array/sort#quickselect",
+    "free": true,
+    "kind": "docs"
+  }
+}

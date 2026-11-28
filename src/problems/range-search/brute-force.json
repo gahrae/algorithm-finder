@@ -1,0 +1,40 @@
+{
+  "id": "brute-force",
+  "problem": "range-search",
+  "name": "Check every point",
+  "primarySource": "algs4-geometric-search",
+  "draftedBy": "ai",
+  "summary": "Test every point against the rectangle and keep the ones inside.",
+  "intuition": [
+    "Two comparisons in x and two in y decide each point. There is nothing to build and nothing to keep up to date when points move.",
+    "Any method must at least list the k points it reports, so when the box holds most of the points, checking everything costs little extra."
+  ],
+  "complexity": {
+    "time": "O(n) per query",
+    "space": "O(1) extra",
+    "reasoning": "One constant-time test per point."
+  },
+  "guarantee": "Exact.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "One query, a few hundred points, points that change between queries, or boxes that cover most of the data.",
+  "worksWell": [
+    {
+      "text": "Big boxes: 268 of the 300 points are inside, so its 300 checks are close to what the indexes do (295 for the 2-d tree, 276 for the x-sorted list).",
+      "preset": "big-box",
+      "compare": ["kd-tree"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Small boxes: it checks all 300 points to report 4, where the grid checks 11.",
+      "preset": "small-box",
+      "compare": ["grid"]
+    }
+  ],
+  "correctness": "Every point is tested, so every point inside is reported.",
+  "history": "The baseline that every range searching structure is measured against. Sedgewick and Wayne's motivating example is a database query on several numeric fields at once [@algs4-geometric-search].",
+  "learnMore": [
+    { "source": "algs4-geometric-search" }
+  ]
+}

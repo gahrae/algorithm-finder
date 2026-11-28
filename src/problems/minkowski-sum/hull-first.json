@@ -1,0 +1,33 @@
+{
+  "id": "hull-first",
+  "problem": "minkowski-sum",
+  "name": "Hulls first, then all pairs",
+  "primarySource": "wiki-minkowski-addition",
+  "draftedBy": "ai",
+  "summary": "Throw away the points inside each shape by taking both convex hulls, then add every corner of one hull to every corner of the other and take the hull of those sums.",
+  "intuition": [
+    "The hull of a Minkowski sum is the Minkowski sum of the hulls [@wiki-minkowski-addition|Convex hulls of Minkowski sums]. So only the corners of each hull can produce corners of the answer.",
+    "If the shapes are given as clouds of points, most of the points are inside and can be dropped before the expensive all-pairs step."
+  ],
+  "complexity": {
+    "time": "O(n log n + m log m + hk log(hk))",
+    "space": "O(n + m + hk)",
+    "reasoning": "Two hulls cost O(n log n + m log m). If they have h and k corners, the all-pairs step makes h × k sums and hulls them."
+  },
+  "guarantee": "Exact, the same answer as the plain all-pairs method.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Shapes given as many points with few hull corners, when you do not want to write the edge merge.",
+  "worksWell": [
+    { "text": "Point clouds with few hull corners: 72 sums and 408 orientation tests on clouds of 30 and 15 points, against 450 sums and 1,749 tests for the plain all-pairs method.", "preset": "point-clouds", "compare": ["brute-force"] }
+  ],
+  "fallsShort": [
+    { "text": "When every point is already a corner, taking hulls first only adds work: 804 orientation tests on the 16-gon plus 12-gon, against 734 for the plain all-pairs method.", "preset": "polygons-16-12", "compare": ["brute-force"] },
+    { "text": "It still forms h × k sums. The edge merge needs only h + k: 17 sums on the two clouds, against 72.", "preset": "point-clouds", "compare": ["edge-merge"] }
+  ],
+  "correctness": "Every corner of the hull of A + B is a sum of a corner of the hull of A and a corner of the hull of B, because conv(A + B) = conv(A) + conv(B) [@wiki-minkowski-addition|Convex hulls of Minkowski sums]. So the hull of the corner sums is the whole answer.",
+  "history": "It applies the convex hull identity for Minkowski sums, for which Wikipedia cites Krein and Šmulian (1940) [@wiki-minkowski-addition|Convex hulls of Minkowski sums].",
+  "learnMore": [
+    { "source": "wiki-minkowski-addition", "locator": "Convex hulls of Minkowski sums" }
+  ]
+}

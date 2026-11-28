@@ -1,0 +1,40 @@
+{
+  "id": "delaunay-dual",
+  "problem": "voronoi-diagrams",
+  "name": "From the Delaunay triangulation",
+  "primarySource": "wiki-voronoi-diagram",
+  "draftedBy": "ai",
+  "summary": "Build the Delaunay triangulation of the sites first. Two cells share an edge only if their sites are joined in that triangulation, so each cell needs cutting only by the bisectors with its Delaunay neighbours.",
+  "intuition": [
+    "The Voronoi diagram and the Delaunay triangulation are duals: each Delaunay edge joins two sites whose cells touch [@wiki-voronoi-diagram|Properties].",
+    "A site has about six Delaunay neighbours on average, so each cell needs a handful of cuts instead of n − 1. Libraries such as d3-delaunay build the Voronoi diagram from the Delaunay triangulation in the same spirit [@d3-delaunay]."
+  ],
+  "complexity": {
+    "time": "The triangulation's cost, plus O(n) cuts",
+    "space": "O(n)",
+    "reasoning": "Bowyer–Watson takes O(n log n) to O(n²) [@wiki-voronoi-diagram|Algorithms]; this page uses the simple O(n²) version from the triangulation page. The cuts total about 6n, since the triangulation has fewer than 3n edges."
+  },
+  "guarantee": "Exact cells (up to floating-point rounding of the corner coordinates).",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Many sites, or you need the Delaunay triangulation as well.",
+  "worksWell": [
+    {
+      "text": "Only 570 bisector cuts for 100 sites, against 9,900 when every pair is cut.",
+      "preset": "random-100",
+      "compare": ["half-plane"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It is only as fast as the triangulation underneath. The simple Bowyer–Watson used here makes 10,000 in-circle tests for 100 sites; a library triangulation or Fortune's O(n log n) sweep avoids that [@wiki-fortune].",
+      "preset": "random-100"
+    }
+  ],
+  "correctness": "The cell of s is the intersection of the half-planes for all other sites, but only the half-planes of sites whose cells touch it can cut anything away, and those are its Delaunay neighbours [@wiki-voronoi-diagram|Properties]. With every site on one line there are no triangles; then consecutive sites along the line are the neighbours.",
+  "history": "Bowyer's 1981 paper on the algorithm that bears his name was titled 'Computing Dirichlet tessellations', another name for Voronoi diagrams [@wiki-voronoi-diagram|References].",
+  "learnMore": [
+    { "source": "wiki-delaunay-triangulation", "locator": "Relationship with the Voronoi diagram" },
+    { "source": "d3-delaunay-voronoi" }
+  ]
+}

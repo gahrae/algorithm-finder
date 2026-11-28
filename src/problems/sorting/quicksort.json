@@ -1,0 +1,34 @@
+{
+  "id": "quicksort",
+  "problem": "sorting",
+  "name": "Quicksort (last item as pivot)",
+  "primarySource": "erickson-recursion",
+  "summary": "Pick a pivot, move smaller items to its left and larger ones to its right, then sort each side. This version always uses the last item as the pivot.",
+  "intuition": [
+    "The hard work is in splitting the list around the pivot; after that, the two sides never need merging [@erickson-recursion|Quicksort].",
+    "If the pivot lands near the middle, each split halves the problem. If it lands at an end, a split only removes one item."
+  ],
+  "complexity": {
+    "time": "O(n²) worst, O(n log n) typical",
+    "space": "O(log n) to O(n) for the recursion",
+    "reasoning": "With balanced splits T(n) = 2T(n/2) + O(n) = O(n log n); with the most unbalanced splits T(n) = T(n − 1) + O(n) = O(n²) [@erickson-recursion|Quicksort]. Partitioning itself is a single pass."
+  },
+  "guarantee": "Exact. Not stable. Uses about n²/2 comparisons in the worst case [@algs4-quicksort].",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "For teaching why pivot choice matters; in practice use the random-pivot version.",
+  "worksWell": [
+    { "text": "Random input, where the last item is as good a pivot as any: 64 comparisons for 16 items.", "preset": "random-16", "compare": ["merge-sort"] }
+  ],
+  "fallsShort": [
+    { "text": "Already sorted input is its worst case: the last item is always the largest, so 24 items take 276 comparisons, which is n(n−1)/2 [@erickson-recursion|Quicksort].", "preset": "sorted", "compare": ["randomized-quicksort"] },
+    { "text": "Many equal values also unbalance this simple partitioning; algs4 recommends three-way partitioning for that case [@algs4-quicksort].", "preset": "few-distinct", "compare": ["merge-sort"] }
+  ],
+  "correctness": "After partitioning, the pivot is in its final position: everything before it is smaller and everything after it is at least as large. Sorting each side then sorts the whole list, by induction on its length [@erickson-recursion|Quicksort].",
+  "history": "Developed by Tony Hoare in 1959 and published in 1961 [@wiki-quicksort]. This version uses the simpler partitioning scheme that scans once and keeps the pivot at the end.",
+  "learnMore": [
+    { "source": "erickson-recursion", "locator": "Quicksort" },
+    { "source": "algs4-quicksort" },
+    { "source": "wiki-quicksort" }
+  ]
+}

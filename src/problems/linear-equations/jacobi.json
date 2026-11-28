@@ -1,0 +1,34 @@
+{
+  "id": "jacobi",
+  "problem": "linear-equations",
+  "name": "Jacobi iteration",
+  "primarySource": "wiki-jacobi-method",
+  "draftedBy": "ai",
+  "summary": "Start from a guess. Solve every equation i for x[i] using only the previous guess, replace the whole guess at once, and repeat.",
+  "intuition": [
+    "Each diagonal element is solved for, an approximate value is plugged in, and the process is repeated until it converges [@wiki-jacobi-method].",
+    "Because every update reads only the old vector, the n updates of a sweep do not depend on each other. Gauss–Seidel uses values from the same sweep, which makes it much harder to run in parallel [@wiki-gauss-seidel|Discussion]."
+  ],
+  "complexity": {
+    "time": "O(n²) per sweep",
+    "space": "O(n)",
+    "reasoning": "One sweep costs n² multiplications and divisions on a dense matrix, one per non-zero on a sparse one. It keeps two vectors, the old and the new."
+  },
+  "guarantee": "Converges if A is strictly or irreducibly diagonally dominant (a sufficient condition, not a necessary one) [@wiki-jacobi-method|Convergence].",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "Diagonally dominant systems on parallel hardware.",
+  "worksWell": [
+    { "text": "Converges on the diagonally dominant 4 × 4 example, to (1, 2, −1, 1) [@wiki-jacobi-method|Convergence].", "preset": "diagonally-dominant" }
+  ],
+  "fallsShort": [
+    { "text": "Slower than Gauss–Seidel here: 28 sweeps against 11 on the 4 × 4 example, and 24 against 14 on the 8 × 8.", "preset": "diagonally-dominant", "compare": ["gauss-seidel"] },
+    { "text": "Without diagonal dominance there is no guarantee. On the textbook 3 × 3 example the iterates blow up, while elimination solves it with 17 operations.", "preset": "textbook-3x3", "compare": ["gauss-partial-pivoting"] }
+  ],
+  "correctness": "A fixed point of the update, where the new vector equals the old, satisfies every equation. The method reaches it when the spectral radius of D⁻¹(L + U) is less than 1, which strict diagonal dominance ensures [@wiki-jacobi-method|Convergence].",
+  "history": "Named after Carl Gustav Jacob Jacobi. It is a stripped-down version of Jacobi's transformation method for diagonalising matrices [@wiki-jacobi-method].",
+  "learnMore": [
+    { "source": "wiki-jacobi-method" },
+    { "source": "wiki-gauss-seidel" }
+  ]
+}

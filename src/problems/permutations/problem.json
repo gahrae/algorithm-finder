@@ -1,0 +1,78 @@
+{
+  "id": "permutations",
+  "name": "Generating Permutations",
+  "short": "Permutations",
+  "family": "combinatorial",
+  "catalogueId": "Generating_Permutations",
+  "summary": "List every ordering of n items, each exactly once.",
+  "statement": {
+    "input": "A whole number n (here the items are 1 to n).",
+    "output": "All n! arrangements of the items, each listed once, in some order."
+  },
+  "primarySource": "skiena-repo-permutations",
+  "draftedBy": "ai",
+  "aka": ["all orderings", "arrangements", "anagrams", "next permutation", "permutation enumeration", "plain changes"],
+  "phrasings": [
+    "try every order of these items",
+    "list all anagrams of a word",
+    "brute force over every ordering",
+    "what comes after this arrangement in sorted order",
+    "every possible seating plan"
+  ],
+  "cues": [
+    "Order matters: (1, 2, 3) and (3, 2, 1) count as different answers. If order does not matter, you want subsets instead.",
+    "You will visit every arrangement, so n has to be small. n! passes a million at n = 10.",
+    "You care about the order of generation: sorted order, or the smallest possible change between consecutive arrangements."
+  ],
+  "intro": [
+    "There are n! permutations of n distinct items, the product of the first n positive integers [@wiki-permutation]. So any method that lists them all takes at least n! steps, and the only real choices are the order they come out in and the work between one and the next.",
+    "The most natural order is lexicographic, the order you would get by sorting them: for n = 3 that is 123, 132, 213, 231, 312, 321. Skiena points out that there is often no reason to need that order, and that other orders allow faster and simpler generators [@skiena-repo-permutations]. This page compares one lexicographic method with two that change as little as possible each step, and counts swaps."
+  ],
+  "recommendations": [
+    { "when": "In JavaScript", "use": null, "why": "js-combinatorics provides a Permutation class you can iterate, with a length and random access by index; its README lists the permutations of 'abcd' in lexicographic order [@js-combinatorics]." },
+    { "when": "You need sorted (dictionary) order, or the next arrangement after a given one", "use": "lexicographic", "why": "It steps from any permutation to the next in sorted order, handles repeated values, and uses about 3 comparisons and 1.5 swaps per permutation [@wiki-permutation|Generation in lexicographic order]." },
+    { "when": "Fastest way to visit them all, order does not matter", "use": "heap", "why": "One swap per permutation; Sedgewick's 1977 review found it the most effective method of its time [@wiki-heaps-algorithm]." },
+    { "when": "Consecutive arrangements must differ by swapping neighbours", "use": "sjt", "why": "Each step swaps two adjacent items, which lets later work on each permutation reuse the previous result [@wiki-sjt]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "order", "text": "Do you need the permutations in sorted (dictionary) order?", "options": [
+        { "value": "sorted", "label": "Yes" },
+        { "value": "any", "label": "No, any order" }
+      ] },
+      { "id": "adjacent", "text": "Must each permutation differ from the last by swapping two neighbouring items?", "help": "For example, when updating a running total is cheap only for a neighbour swap.", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "order": "sorted" }, "use": "lexicographic", "reason": "The next-permutation rule produces exactly the sorted order, starting from 1 2 … n [@wiki-permutation|Generation in lexicographic order]." },
+      { "if": { "adjacent": "yes" }, "use": "sjt", "reason": "Plain changes: consecutive permutations always differ by swapping two adjacent items [@wiki-sjt]." },
+      { "if": {}, "use": "heap", "reason": "Each permutation comes from the previous one by a single swap, n! − 1 swaps in all [@wiki-heaps-algorithm]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Generating_Subsets", "note": "Subsets ignore order; there are 2ⁿ of them, far fewer than n! [@skiena-repo-permutations]." },
+    { "type": "related", "target": "Generating_Partitions", "note": "Listed as related by Skiena's repository [@skiena-repo-permutations]." },
+    { "type": "related", "target": "Random_Number_Generation", "note": "One random permutation (a shuffle) can be made directly with the Fisher–Yates method, one random choice per position, without listing them all [@wiki-permutation|Random generation of permutations]." }
+  ],
+  "libraries": [
+    { "name": "js-combinatorics Permutation", "lang": "JavaScript", "source": "js-combinatorics", "note": "An iterable over all permutations of a seed, with .length, .at(i) and .sample() [@js-combinatorics]. Rated 8 by Skiena's repository [@skiena-repo-permutations]." },
+    { "name": "itertools.permutations", "lang": "Python (standard library)", "source": "python-itertools", "note": "Emits permutations in lexicographic order of the input, so sorted input gives sorted output [@python-itertools]." }
+  ],
+  "workedExample": {
+    "title": "Sorted order costs extra swaps",
+    "steps": [
+      "**Situation.** You want to try every ordering of 8 tasks, and you only need to see each one once.",
+      "**Run.** [#n-8|Load n = 8|lexicographic,heap]. Both list all 40,320 permutations. The lexicographic method makes 62,212 swaps; Heap's algorithm makes 40,319, one per permutation after the first.",
+      "**Why.** Moving to the next permutation in sorted order sometimes means reversing a long tail, for example going from 1 8 7 6 5 4 3 2 to 2 1 3 4 5 6 7 8. Wikipedia gives about 1.5 swaps per permutation on average for this method [@wiki-permutation|Generation in lexicographic order]; here it is 62,212 / 40,320 ≈ 1.54.",
+      "**Choice.** If the order does not matter, Heap's single swap per step is the lighter option [@wiki-heaps-algorithm]. If you also want each swap to be between neighbours, [#n-4|compare with plain changes|heap,sjt]: both use 23 swaps for n = 4, but only plain changes keeps every swap adjacent [@wiki-sjt]."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-permutation", "locator": "Algorithms to generate permutations" },
+    { "source": "wiki-heaps-algorithm" },
+    { "source": "wiki-sjt" },
+    { "source": "skiena-adm", "locator": "catalogue entry on generating permutations" }
+  ]
+}

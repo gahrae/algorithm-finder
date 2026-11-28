@@ -1,0 +1,34 @@
+{
+  "id": "strassen-hybrid",
+  "problem": "matrix-multiplication",
+  "name": "Strassen with a cutoff (4 × 4)",
+  "primarySource": "wiki-strassen",
+  "draftedBy": "ai",
+  "summary": "Strassen's seven-product split for large blocks, and the ordinary triple loop once blocks are 4 × 4 or smaller.",
+  "intuition": [
+    "Strassen saves a multiplication of blocks but pays with extra additions of blocks. For big blocks that is a good trade; for tiny ones it is not. So practical implementations switch to the ordinary method for small enough submatrices [@wiki-strassen|Algorithm].",
+    "The cutoff here is fixed at 4 × 4 so the effect is visible on small examples. Real libraries tune it to the hardware."
+  ],
+  "complexity": {
+    "time": "O(n^2.807)",
+    "space": "O(n²)",
+    "reasoning": "The recursion is Strassen's, so the exponent is the same; the cutoff only changes the constant. Counting multiplications and additions, it needs 1,072 operations on 8 × 8 and 8,656 on 16 × 16 against 960 and 7,936 for the triple loop. On 64 × 64 it needs fewer than the loop."
+  },
+  "guarantee": "Exact for integers. Slightly less numerically stable than the ordinary method in floating point [@wiki-strassen|Asymptotic complexity].",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Large square matrices, with the cutoff tuned for your machine.",
+  "worksWell": [
+    { "text": "Far fewer additions than pure Strassen: 5,520 against 12,870 on 16 × 16, so 8,656 operations in all instead of 15,271.", "preset": "sixteen", "compare": ["strassen"] },
+    { "text": "Still saves multiplications: 3,136 against 4,096 for the triple loop on 16 × 16.", "preset": "sixteen", "compare": ["naive"] }
+  ],
+  "fallsShort": [
+    { "text": "Still a little behind the triple loop in total operations at 16 × 16 (8,656 against 7,936). Earlier estimates put the crossover for tuned code at widths from 32 to 128 [@wiki-strassen|Algorithm].", "preset": "sixteen", "compare": ["naive"] },
+    { "text": "Padding still hurts: 5 × 5 becomes 8 × 8 and needs 1,072 operations against 225.", "preset": "five", "compare": ["naive"] }
+  ],
+  "correctness": "The same as Strassen's algorithm: the block identities are exact, and the base case uses the definition.",
+  "history": "Switching to the conventional method below a threshold is standard practice; Wikipedia notes for example that a 1600 × 1600 product can be split down to 25 × 25 blocks instead of being padded to 2048 × 2048 [@wiki-strassen|Implementation considerations].",
+  "learnMore": [
+    { "source": "wiki-strassen", "locator": "Implementation considerations" }
+  ]
+}

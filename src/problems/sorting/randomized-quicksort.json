@@ -1,0 +1,33 @@
+{
+  "id": "randomized-quicksort",
+  "problem": "sorting",
+  "name": "Quicksort (random pivot)",
+  "primarySource": "erickson-recursion",
+  "summary": "Quicksort with the pivot chosen at random. No particular input order can make it slow.",
+  "intuition": [
+    "A fixed pivot rule can be defeated by a fixed kind of input, such as sorted data. A random pivot depends on chance, not on the input, so every input behaves like a random one [@erickson-recursion|Quicksort].",
+    "This page seeds the random choice from the input, so a shared link reproduces the same run."
+  ],
+  "complexity": {
+    "time": "O(n log n) with high probability",
+    "space": "O(log n) expected for the recursion",
+    "reasoning": "With a uniformly random pivot, quicksort runs in O(n log n) time with high probability for every input array [@erickson-recursion|Quicksort]. On average it makes about 2n ln n comparisons [@algs4-quicksort]."
+  },
+  "guarantee": "Exact. Not stable. The quadratic worst case is still possible, but extremely unlikely [@algs4-quicksort].",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "A fast general-purpose sort in place.",
+  "worksWell": [
+    { "text": "Sorted input no longer hurts: 81 comparisons for 24 items, against 276 with the last-item pivot.", "preset": "sorted", "compare": ["quicksort"] },
+    { "text": "Reversed input too.", "preset": "reversed", "compare": ["quicksort"] }
+  ],
+  "fallsShort": [
+    { "text": "Many equal values still cost extra with this two-way partitioning: 135 comparisons here, against 79 for merge sort. Three-way partitioning fixes this [@algs4-quicksort].", "preset": "few-distinct", "compare": ["merge-sort"] }
+  ],
+  "correctness": "Exactly as for quicksort with a fixed pivot: any pivot choice gives a correct partition. Randomness only affects the running time [@erickson-recursion|Quicksort].",
+  "history": "Hoare's 1961 quicksort [@wiki-quicksort]. Sedgewick and Wayne shuffle the array first, which has the same protective effect as random pivots [@algs4-quicksort].",
+  "learnMore": [
+    { "source": "erickson-recursion", "locator": "Quicksort" },
+    { "source": "algs4-quicksort" }
+  ]
+}

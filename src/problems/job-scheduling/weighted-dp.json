@@ -1,0 +1,63 @@
+{
+  "id": "weighted-dp",
+  "problem": "job-scheduling",
+  "name": "Weighted interval scheduling (dynamic programming)",
+  "primarySource": "wiki-activity-selection",
+  "draftedBy": "ai",
+  "summary": "Sort the jobs by finish time. For each job, the best total so far is either the best without it, or its weight plus the best among the jobs that end before it starts.",
+  "intuition": [
+    "Look at the last job (by finish time). Either the best schedule leaves it out, and the answer is the best for the other jobs, or it keeps it, and the rest of the schedule must come from jobs that end before it starts. Trying both and taking the larger gives a short recurrence [@wiki-activity-selection|Weighted activity selection problem].",
+    "Filling in a table of these best totals from the first job to the last, then walking back through it, recovers the chosen jobs [@wiki-interval-scheduling|Weighted]."
+  ],
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)",
+    "reasoning": "Sorting costs O(n log n). For each job a binary search finds the last job that ends before it starts, then the table entry takes constant time [@wiki-activity-selection|Weighted activity selection problem]. The walk back is linear."
+  },
+  "guarantee": "Optimal: the largest possible total weight [@wiki-interval-scheduling|Weighted]. With all weights equal it also gives the largest number of jobs.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Jobs have different values, priorities or profits.",
+  "worksWell": [
+    {
+      "text": "One job worth 10 against three worth 1 each: it picks the valuable one, total 10, where earliest finish gets 3.",
+      "preset": "one-heavy",
+      "compare": [
+        "earliest-finish"
+      ]
+    },
+    {
+      "text": "14 random weighted jobs: total weight 29, against 16 for earliest finish and 21 for earliest start.",
+      "preset": "random-14",
+      "compare": [
+        "earliest-finish",
+        "earliest-start"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It maximises weight, not the number of jobs: on the 14 random jobs it keeps 4 jobs where 6 fit. If what you want is the most jobs, use earliest finish.",
+      "preset": "random-14",
+      "compare": [
+        "earliest-finish"
+      ]
+    }
+  ],
+  "correctness": "Let best(j) be the largest weight using only the first j jobs in finish order. The best such schedule either skips job j, giving best(j − 1), or keeps it, in which case every other job in it ends by the time j starts, giving w(j) + best(p(j)). So best(j) is the larger of the two, and best(n) is the answer [@wiki-activity-selection|Weighted activity selection problem].",
+  "history": "Unlike the unweighted version, the weighted problem has no greedy solution [@wiki-activity-selection|Weighted activity selection problem]. Erickson poses it as an exercise with the hint that the answer is not greedy [@erickson-greedy|Exercises].",
+  "learnMore": [
+    {
+      "source": "wiki-interval-scheduling",
+      "locator": "Weighted"
+    },
+    {
+      "source": "wiki-activity-selection",
+      "locator": "Weighted activity selection problem"
+    },
+    {
+      "source": "erickson-greedy",
+      "locator": "Exercises"
+    }
+  ]
+}

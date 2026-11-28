@@ -1,0 +1,44 @@
+{
+  "id": "epsilon",
+  "problem": "geometric-primitives",
+  "name": "Floating point with a tolerance (ε = 10⁻⁹)",
+  "primarySource": "kettner-classroom",
+  "draftedBy": "ai",
+  "summary": "Compute the determinant in floating point as before, but treat any value smaller than a fixed tolerance ε as zero: 'close enough to the line counts as on it'.",
+  "intuition": [
+    "A very common fix. For example, cp-algorithms' segment intersection code compares cross products against EPS = 1e-9 [@cp-intersecting-segments|Implementation].",
+    "It does not remove the problem. It makes the band of 'on the line' answers wider, but the edge of that band is just as ragged as before [@kettner-classroom|6]."
+  ],
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(1)",
+    "reasoning": "One extra comparison after the plain test."
+  },
+  "guarantee": "None. Points within the tolerance are called collinear even when they are not, and the right ε depends on the size of the coordinates.",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "Inputs come from measurement and 'nearly on the line' really should count as on it, and you have checked that the algorithm copes with the inconsistencies that follow.",
+  "worksWell": [
+    {
+      "text": "Points far from the line: the determinant is much larger than ε, so it answers like the plain test, correctly.",
+      "preset": "clear"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "A point a trillionth of a unit off the line is reported as on it, although plain floating point gets this one right.",
+      "preset": "hair-off",
+      "compare": ["float-naive"]
+    },
+    {
+      "text": "Near Kettner's nearly collinear example it says 'on the line' for 240 of the 256 nearby positions, all wrong: tweaking epsilon only turns more answers into rounding to zero [@kettner-classroom|6].",
+      "preset": "kettner-a",
+      "compare": ["float-naive"]
+    }
+  ],
+  "correctness": "Not guaranteed. The tolerance hides small rounding errors but also hides small true values, and it cannot know which is which.",
+  "history": "Kettner and colleagues list epsilon-tweaking as one of two frequently suggested fixes that do not work [@kettner-classroom|6].",
+  "learnMore": [
+    { "source": "kettner-classroom", "locator": "section 6, Non-Solutions" }
+  ]
+}

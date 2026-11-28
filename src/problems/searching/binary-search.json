@@ -1,0 +1,36 @@
+{
+  "id": "binary-search",
+  "problem": "searching",
+  "name": "Binary search",
+  "primarySource": "wiki-binary-search",
+  "draftedBy": "ai",
+  "summary": "On a sorted list, compare the target with the middle item and keep only the half that could hold it. Repeat until found or the range is empty.",
+  "intuition": [
+    "Every probe halves the part of the list that is still in play, so even a million items need only about 20 probes [@wiki-binary-search].",
+    "It only compares values, so it works for anything with an order: numbers, strings, dates. It never needs to know how the values are spread."
+  ],
+  "complexity": {
+    "time": "O(log n)",
+    "space": "O(1)",
+    "reasoning": "The range shrinks to at most half its size with each probe, so the search ends within ⌊log₂ n⌋ + 1 iterations [@wiki-binary-search|Performance]. algs4 states the same bound as lg N + 1 compares [@algs4-st|Proposition B]."
+  },
+  "guarantee": "Exact on a sorted list. With duplicates it returns one of the matching positions, not necessarily the first.",
+  "exact": true,
+  "ease": "Easy to state, easy to get wrong",
+  "chooseWhen": "The default for a sorted array.",
+  "worksWell": [
+    { "text": "5 probes to find an item among 32 sorted numbers, against 23 for linear search.", "preset": "sorted-32", "compare": ["linear-search"] },
+    { "text": "It ignores how the values are spread, so outliers do not hurt it: 4 probes on the list that ends in one huge value, where interpolation search needs 31.", "preset": "outlier", "compare": ["interpolation-search"] },
+    { "text": "Missing targets cost no more than present ones: 5 probes to report that the value is not among 32 numbers.", "preset": "missing", "compare": ["linear-search"] }
+  ],
+  "fallsShort": [
+    { "text": "It needs sorted input and refuses this unsorted list. Only linear search can answer here [@wiki-binary-search].", "preset": "unsorted", "compare": ["linear-search"] },
+    { "text": "It does not get faster when the target is near the front: 6 probes for the item at position 2 of 64, where exponential search needs 4 [@wiki-exponential-search].", "preset": "near-start", "compare": ["exponential-search"] }
+  ],
+  "correctness": "Invariant: if the target is in the list, it lies between lo and hi. Comparing with the middle item and moving lo or hi past it keeps that true, because the list is sorted. The range shrinks every iteration, so the loop ends, either at the target or with an empty range, which proves the target is absent.",
+  "history": "John Mauchly first mentioned binary search in the 1946 Moore School Lectures. Early versions only worked for lengths one less than a power of two, until Derrick Henry Lehmer published one for all lengths in 1960 [@wiki-binary-search|History]. It is famously easy to get wrong: Jon Bentley found that about ninety percent of professional programmers in his course could not write a correct one, and the Java library's version carried an overflow bug for more than nine years [@wiki-binary-search|Implementation issues]. Computing the middle as lo + ⌊(hi − lo)/2⌋, as here, avoids that overflow.",
+  "learnMore": [
+    { "source": "wiki-binary-search" },
+    { "source": "algs4-st", "locator": "Binary search in an ordered array" }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "edmonds-karp",
+  "problem": "network-flow",
+  "name": "Edmonds–Karp (shortest paths)",
+  "primarySource": "erickson-maxflow",
+  "draftedBy": "ai",
+  "summary": "Ford–Fulkerson, but always augment along a path with the fewest arcs, found by breadth-first search. That one rule makes the number of augmentations independent of the capacities.",
+  "intuition": [
+    "Choose the augmenting path with the smallest number of edges; breadth-first search in the residual graph finds it in O(E) [@erickson-maxflow|Edmonds and Karp's Algorithms].",
+    "The distance from s to each vertex in the residual graph never goes down. Each augmentation removes at least one arc (the bottleneck), and an arc can only come back after its start has moved further from s, so the paths cannot go round in circles [@erickson-maxflow|Edmonds and Karp's Algorithms]."
+  ],
+  "complexity": {
+    "time": "O(V·E²)",
+    "space": "O(V + E)",
+    "reasoning": "Each arc disappears from the residual graph at most V/2 times, so there are at most EV/2 augmentations, each costing O(E) [@erickson-maxflow|Edmonds and Karp's Algorithms]."
+  },
+  "guarantee": "Exact. The bound holds for any capacities, including large ones.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "You want a simple method whose running time does not depend on the capacities.",
+  "worksWell": [
+    { "text": "Big pipes with one thin cross pipe: 2 augmenting paths for a flow of 200, and it would still be 2 if the big capacities were a million.", "preset": "thin-pipe" },
+    { "text": "Mixed capacities: 4 short augmenting paths and 37 arc scans, where depth-first paths need 11 and 115.", "preset": "mixed", "compare": ["ford-fulkerson"] }
+  ],
+  "fallsShort": [
+    { "text": "When the flow is small anyway, the breadth-first searches cost more than depth-first ones: 105 arc scans on the matching network, against 61.", "preset": "matching", "compare": ["ford-fulkerson"] },
+    { "text": "Each search starts again from scratch. Dinitz's algorithm reuses one breadth-first search for many paths and has the better worst case, O(V²E) [@erickson-maxflow|Edmonds and Karp's Algorithms].", "preset": "grid", "compare": ["dinic"] }
+  ],
+  "correctness": "It is Ford–Fulkerson with a particular choice of path, so when it stops the vertices reachable from s give a cut with the same capacity as the flow, which proves the flow maximum [@erickson-maxflow|The Maxflow-Mincut Theorem]. The shortest-path rule only adds the guarantee that it stops after at most EV/2 augmentations [@erickson-maxflow|Edmonds and Karp's Algorithms].",
+  "history": "First published by Yefim Dinitz in 1970 and independently by Jack Edmonds and Richard Karp in 1972 [@wiki-edmonds-karp]. Erickson notes that Ford and Fulkerson had already proposed the shortest-path rule as a practical heuristic [@erickson-maxflow|Edmonds and Karp's Algorithms].",
+  "learnMore": [
+    { "source": "erickson-maxflow", "locator": "Edmonds and Karp's Algorithms" },
+    { "source": "cp-edmonds-karp" },
+    { "source": "wiki-edmonds-karp" }
+  ]
+}

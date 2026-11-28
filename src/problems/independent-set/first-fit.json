@@ -1,0 +1,55 @@
+{
+  "id": "first-fit",
+  "problem": "independent-set",
+  "name": "Any maximal set (input order)",
+  "primarySource": "wiki-maximal-independent-set",
+  "draftedBy": "ai",
+  "summary": "Go through the vertices in the order given. Take each one that has no neighbour already taken. The result can't be extended, but it may be much smaller than the largest set.",
+  "intuition": [
+    "This is the simple sequential algorithm for a maximal independent set: choose a vertex, add it, remove it and its neighbours, repeat [@wiki-maximal-independent-set|Sequential algorithm].",
+    "Maximal is not maximum. A set is maximal when nothing can be added; a maximum set is the largest possible. Every maximum set is maximal, but not the other way round [@wiki-independent-set]."
+  ],
+  "complexity": {
+    "time": "O(n + m)",
+    "space": "O(n)",
+    "reasoning": "Each vertex is looked at once, and each edge once when its end is taken."
+  },
+  "guarantee": "Maximal (nothing can be added), but no bound on how far it is from the largest set.",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "You only need some set that can't be extended, for example as a starting point, or the input order already reflects a sensible priority.",
+  "worksWell": [
+    {
+      "text": "On a grid listed row by row it picks every other vertex in a chessboard pattern, which is the largest set, 10 of 20.",
+      "preset": "grid",
+      "compare": [
+        "branch-and-reduce"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Order matters enormously. On the star the hub is listed first, so it takes the hub and rules out everything else: 1 vertex where 6 are possible.",
+      "preset": "star",
+      "compare": [
+        "greedy-min-degree"
+      ]
+    },
+    {
+      "text": "On the 50-vertex network it finds 16; the largest set has 21.",
+      "preset": "network-50",
+      "compare": [
+        "greedy-min-degree",
+        "branch-and-reduce"
+      ]
+    }
+  ],
+  "correctness": "A vertex is taken only if none of its neighbours were taken before, and taking it rules out all its neighbours later, so the set is independent. Every vertex not taken has a taken neighbour, so the set is maximal.",
+  "history": "Wikipedia gives this as the basic sequential algorithm for a maximal independent set, and describes Luby's randomised algorithm as a way to find one in parallel [@wiki-maximal-independent-set|Random-selection parallel algorithm].",
+  "learnMore": [
+    {
+      "source": "wiki-maximal-independent-set",
+      "locator": "Finding a single maximal independent set"
+    }
+  ]
+}

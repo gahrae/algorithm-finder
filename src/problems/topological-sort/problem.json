@@ -1,0 +1,92 @@
+{
+  "id": "topological-sort",
+  "name": "Topological sorting",
+  "short": "Topological sort",
+  "family": "graph-polynomial",
+  "catalogueId": "Topological_Sorting",
+  "inputKind": "graph",
+  "summary": "Put tasks in an order that respects their dependencies: whenever one task must come before another, it does.",
+  "statement": {
+    "input": "A directed graph. An edge u → v means u must come before v.",
+    "output": "A list of all the vertices in which every edge points forwards, or a report that the graph has a cycle, in which case no such list exists."
+  },
+  "primarySource": "skiena-repo-topo",
+  "draftedBy": "ai",
+  "aka": ["topological order", "toposort", "dependency order", "dependency resolution", "linear extension", "precedence order", "DAG ordering", "cycle detection"],
+  "phrasings": [
+    "order tasks so each one comes after the tasks it depends on",
+    "which order should I take courses in, given prerequisites",
+    "build order for packages with dependencies",
+    "evaluate spreadsheet cells after the cells they use",
+    "detect a circular dependency",
+    "schedule jobs with precedence constraints"
+  ],
+  "cues": [
+    "There are **before/after** rules between pairs of items, and you need one order that obeys all of them.",
+    "The rules have a direction: 'A before B' is not the same as 'B before A'.",
+    "If the rules loop back on themselves (A before B before C before A), no order exists, and finding that loop is often the real task.",
+    "Usually many orders are valid. If you need one particular order (say, by earliest deadline), you need extra tie-breaking or a scheduling method."
+  ],
+  "intro": [
+    "Skiena's repository describes topological sorting as ordering the vertices of a directed acyclic graph so that every edge goes from left to right. Its main use is scheduling tasks under precedence constraints: any topological order is a valid order to do the tasks in [@skiena-repo-topo].",
+    "An order exists exactly when the graph has no directed cycle, and the usual algorithms take O(V + E) time [@wiki-topological-sorting|Algorithms]. One removes tasks that have nothing left before them; the other lists vertices in reverse order of when a depth-first search finishes with them [@erickson-dfs|Topological Sort]."
+  ],
+  "recommendations": [
+    { "when": "You want tasks in rounds that could run in parallel", "use": "kahn", "why": "Repeatedly takes everything with no remaining prerequisites; the number of rounds is the longest chain [@wiki-topological-sorting|Parallel algorithms]." },
+    { "when": "You need to show the user the circular dependency", "use": "dfs", "why": "An edge back to a vertex still on the search path is a cycle, and the path gives its vertices [@erickson-dfs|Detecting Cycles]." },
+    { "when": "General use", "use": "kahn", "why": "O(V + E), simple, and easy to write without recursion [@wiki-topological-sorting|Kahn's algorithm]." },
+    { "when": "In JavaScript with graphology", "use": null, "why": "topologicalSort, topologicalGenerations and hasCycle from graphology-dag [@graphology-dag]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "cycles", "text": "Might the dependencies contain a loop that you need to report?", "options": [
+        { "value": "report", "label": "Yes, and I need to say which items form the loop" },
+        { "value": "detect", "label": "Maybe; just knowing is enough" },
+        { "value": "no", "label": "No, it is known to have no cycles" }
+      ] },
+      { "id": "parallel", "text": "Could independent tasks run at the same time?", "options": [
+        { "value": "yes", "label": "Yes, I want them grouped in rounds" },
+        { "value": "no", "label": "No, one order is enough" }
+      ] },
+      { "id": "deep", "text": "Could there be very long chains of dependencies (thousands deep)?", "help": "A recursive depth-first search needs one stack frame per vertex on the longest chain.", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "cycles": "report" }, "use": "dfs", "reason": "Depth-first search finds an edge back to a vertex on its current path, and that path is the loop [@erickson-dfs|Detecting Cycles]." },
+      { "if": { "parallel": "yes" }, "use": "kahn", "reason": "Kahn's method takes tasks in rounds; everything in one round can run together, and there are as many rounds as the longest chain has vertices [@wiki-topological-sorting|Parallel algorithms]." },
+      { "if": { "deep": "yes" }, "use": "kahn", "reason": "Kahn's method only keeps a queue of ready tasks, so long chains need no deep recursion." },
+      { "if": {}, "use": "kahn", "reason": "Both methods take O(V + E) [@wiki-topological-sorting|Algorithms]. Kahn's is the simplest to write without recursion, and it still tells you when a cycle exists." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Job_Scheduling", "note": "Topological order gives a valid order for tasks with precedence constraints; scheduling adds machines and durations. Listed as related by Skiena's repository [@skiena-repo-topo]." },
+    { "type": "related", "target": "Feedback_Edge_Vertex_Set", "note": "When there is a cycle, the fewest edges or vertices to remove so an order exists [@skiena-repo-topo]." },
+    { "type": "used-inside", "target": "Shortest_Path", "note": "In a DAG, relaxing edges in topological order gives shortest paths in O(V + E), even with negative weights [@wiki-topological-sorting|Application to shortest path finding]." },
+    { "type": "related", "target": "Connected_Components", "note": "Shrinking each strong component to one vertex leaves a DAG, which can then be sorted [@erickson-dfs|Strong Connectivity]." },
+    { "type": "confused-with", "target": "Sorting", "note": "Sorting orders items by value. Topological sorting orders them by dependencies, and many answers can be right [@skiena-repo-topo]." },
+    { "type": "related", "target": "Bandwidth_Reduction", "note": "Listed as related by Skiena's repository [@skiena-repo-topo]." }
+  ],
+  "libraries": [
+    { "name": "graphology-dag", "lang": "JavaScript", "source": "graphology-dag", "note": "topologicalSort, topologicalGenerations (the rounds), hasCycle and willCreateCycle. topologicalSort throws if the graph has a cycle [@graphology-dag]." }
+  ],
+  "workedExample": {
+    "title": "Finding a circular dependency",
+    "steps": [
+      "**Situation.** A build tool refuses to run: somebody added a dependency that loops back. Which steps are involved?",
+      "**Recognise.** Steps and 'needs' relations form a directed graph. A valid build order is a topological order, and none exists when there is a cycle.",
+      "**Run.** [#cycle|Load the build with a loop|kahn,dfs]. Kahn's method takes A and F, then stops: 5 steps still wait for something. That proves there is a loop but does not say where it is.",
+      "**Find the loop.** Depth-first search follows B → C → D and then meets the edge D → B while B is still on its path. The loop is B, C, D. E and G were only stuck because they come after it.",
+      "**Fix and re-run.** Remove D → B and both methods give a valid order. Many orders can be right; the check only asks that every edge points forwards [@wiki-topological-sorting]."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-dfs", "locator": "Detecting Cycles; Topological Sort" },
+    { "source": "algs4-digraph" },
+    { "source": "wiki-topological-sorting" },
+    { "source": "cp-topological-sort" },
+    { "source": "skiena-adm", "locator": "catalogue entry on topological sorting" },
+    { "source": "clrs", "locator": "section 22.4" }
+  ]
+}

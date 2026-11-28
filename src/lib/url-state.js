@@ -18,7 +18,8 @@ export function decodePoints(text) {
 const safeLabel = (l) => String(l ?? '').replace(/[^A-Za-z0-9]/g, '');
 
 export function encodeGraph(g) {
-  const nodes = g.nodes.map((n) => `${Math.round(n.x)}.${Math.round(n.y)}.${safeLabel(n.label)}`).join('_');
+  // A fourth field carries per-node flags: t = terminal (Steiner tree).
+  const nodes = g.nodes.map((n) => `${Math.round(n.x)}.${Math.round(n.y)}.${safeLabel(n.label)}${n.terminal ? '.t' : ''}`).join('_');
   const edges = g.edges.map((e) => `${e.u}.${e.v}.${e.w}`).join('_');
   return [g.directed ? 1 : 0, g.scale ?? 0, nodes, edges].join('|');
 }
@@ -29,8 +30,8 @@ export function decodeGraph(text) {
   if (nodesText === undefined) return null;
   const nodes = nodesText
     ? nodesText.split('_').map((n) => {
-        const [x, y, label] = n.split('.');
-        return { x: Number(x), y: Number(y), ...(label ? { label } : {}) };
+        const [x, y, label, flags] = n.split('.');
+        return { x: Number(x), y: Number(y), ...(label ? { label } : {}), ...(flags?.includes('t') ? { terminal: true } : {}) };
       })
     : [];
   const edges = edgesText

@@ -1,0 +1,61 @@
+{
+  "id": "greedy",
+  "problem": "vertex-coloring",
+  "name": "Greedy colouring (input order)",
+  "primarySource": "wiki-greedy-coloring",
+  "draftedBy": "ai",
+  "summary": "Go through the vertices in the order given. Give each one the lowest-numbered colour that none of its already coloured neighbours has.",
+  "intuition": [
+    "Each vertex only has to avoid the colours of its neighbours, so there is always a free colour among the first d + 1, where d is its degree. That is why greedy colouring never needs more than Δ + 1 colours, with Δ the largest degree [@wiki-graph-coloring|Upper bounds on the chromatic number].",
+    "The result depends entirely on the order. For every graph some order gives the minimum, but finding that order is as hard as the colouring problem itself [@wiki-greedy-coloring|Good orders]."
+  ],
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V)",
+    "reasoning": "Each edge is looked at once, from whichever end is coloured later, and the first free colour can be found with a small counting array, so the total work is linear in the size of the graph [@wiki-greedy-coloring|Algorithm]."
+  },
+  "guarantee": "Always a proper colouring, with at most Δ + 1 colours. No guarantee of the minimum.",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "You need a valid colouring fast, or colours must be given out as vertices arrive (online).",
+  "worksWell": [
+    {
+      "text": "On this 7-vertex graph the input order happens to be a good one: 3 colours, the minimum, where DSatur uses 4.",
+      "preset": "dsatur-trap",
+      "compare": [
+        "dsatur"
+      ]
+    },
+    {
+      "text": "It is the fastest method here: one pass, 354 neighbour checks on the 45-mast graph, which is twice its 177 edges.",
+      "preset": "masts-45"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "A crown graph listed in the order a1, b1, a2, b2, ... makes greedy colouring use one colour per pair, n/2 in all, although two colours are enough [@wiki-greedy-coloring|Choice of ordering]. Here: 4 colours for 8 vertices, where DSatur uses 2.",
+      "preset": "crown",
+      "compare": [
+        "dsatur"
+      ]
+    },
+    {
+      "text": "On the 45-mast graph the input order costs 9 colours; DSatur needs 6.",
+      "preset": "masts-45",
+      "compare": [
+        "dsatur"
+      ]
+    }
+  ],
+  "correctness": "When a vertex is coloured it takes a colour none of its coloured neighbours has, and its later neighbours will in turn avoid its colour. So no edge ever joins two vertices of the same colour. A vertex of degree d has at most d coloured neighbours, so one of the colours 1 to d + 1 is free, which gives the Δ + 1 bound.",
+  "history": "Greedy (sequential) colouring is the basis of most colouring heuristics, which differ only in the order they pick. It has been used for scheduling and for register allocation in compilers [@wiki-greedy-coloring].",
+  "learnMore": [
+    {
+      "source": "wiki-greedy-coloring"
+    },
+    {
+      "source": "wiki-graph-coloring",
+      "locator": "Greedy coloring"
+    }
+  ]
+}

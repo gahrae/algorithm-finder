@@ -1,0 +1,34 @@
+{
+  "id": "caesar-break",
+  "problem": "cryptography",
+  "name": "Breaking Caesar by letter frequency",
+  "primarySource": "wiki-caesar-cipher",
+  "draftedBy": "ai",
+  "summary": "Without the key, try all 26 shifts on the ciphertext and keep the one whose letter counts look most like English.",
+  "intuition": [
+    "English letters have a distinctive, predictable distribution, with E and T common and Q and Z rare. A Caesar shift only rotates that distribution, so the shift shows up when you compare the two [@wiki-caesar-cipher|Breaking the cipher].",
+    "This version scores each shift with the chi-squared distance between the decrypted letter counts and English letter frequencies [@wiki-letter-frequency], and keeps the lowest."
+  ],
+  "complexity": {
+    "time": "O(n + 26²)",
+    "space": "O(1)",
+    "reasoning": "Count the letters once, then score each of the 26 shifts over the 26 letters."
+  },
+  "guarantee": "Usually right for a sentence or more of English. Can be wrong on very short or unusual text.",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "You have a Caesar ciphertext and no key, or you want to see why frequency analysis works.",
+  "worksWell": [
+    { "text": "A 250-letter paragraph: shift 3 is found from the ciphertext alone.", "preset": "paragraph" },
+    { "text": "Even 12 letters are enough here: ATTACK AT DAWN is recovered. The same message under the Vigenère cipher resists the attack on keywords.", "preset": "attack-at-dawn", "compare": ["vigenere-break"] }
+  ],
+  "fallsShort": [
+    { "text": "With a single letter there is nothing to count. Given D, it guesses the most English-looking letter, E (shift 25), instead of A.", "preset": "rsa-example" }
+  ],
+  "correctness": "If the text is typical English, the correct shift makes the counts match English closely while wrong shifts misalign the common and rare letters. This is a statistical argument, not a proof, so short texts can fool it.",
+  "history": "The first known written explanation of frequency analysis was given by Al-Kindi in the 9th century [@wiki-frequency-analysis|History and usage].",
+  "learnMore": [
+    { "source": "wiki-frequency-analysis" },
+    { "source": "wiki-letter-frequency" }
+  ]
+}

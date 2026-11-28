@@ -1,0 +1,41 @@
+{
+  "id": "angle-summation",
+  "problem": "point-location",
+  "name": "Angle summation",
+  "primarySource": "wiki-point-in-polygon",
+  "draftedBy": "ai",
+  "summary": "Stand at the query point and add up the angle each edge sweeps through. A total of 360° (or a multiple) means the outline goes around you; 0 means it does not.",
+  "intuition": [
+    "This is the definition of the winding number: the sum of the signed angles that the edges make at the point, divided by a full turn [@erickson-winding|2.3].",
+    "It is easy to explain, but each edge needs an inverse trigonometric function, which is slow next to counting ray crossings [@wiki-point-in-polygon|Winding number algorithm]."
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)",
+    "reasoning": "One angle per edge, so n calls to atan2. The total is rounded to the nearest whole number of turns, which absorbs small rounding errors."
+  },
+  "guarantee": "Gives the winding number (nonzero rule). Floating point, but rounding the total to whole turns makes it reliable unless the point is extremely close to the boundary, which is checked separately here.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Teaching or checking. In real code the signed-crossing version gives the same answer without trigonometry.",
+  "worksWell": [
+    {
+      "text": "Gives the winding number directly, so it handles the self-crossing star the same way as the signed-crossing method: −2, inside.",
+      "preset": "pentagram",
+      "compare": ["winding-number"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "One inverse-trig call per edge: 64 on the 64-corner polygon, where the signed-crossing method only needs comparisons and orientation tests [@wiki-point-in-polygon|Winding number algorithm].",
+      "preset": "convex-64",
+      "compare": ["winding-number"]
+    }
+  ],
+  "correctness": "As the eye follows the boundary once around, its direction from the query point turns through a whole number of full turns: the winding number. Summing each edge's signed angle adds up those turns [@erickson-winding|2.3]. Rounding to the nearest whole turn removes floating-point error.",
+  "history": "Wikipedia notes that ray casting and angle summation were both described for computer graphics as early as 1974 [@wiki-point-in-polygon].",
+  "learnMore": [
+    { "source": "erickson-winding", "locator": "2.3" },
+    { "source": "wiki-point-in-polygon", "locator": "Winding number algorithm" }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "id": "big-numbers",
+  "name": "Arbitrary-precision arithmetic",
+  "short": "Big numbers",
+  "family": "numerical",
+  "catalogueId": "Arbitrary-Precision_Arithmetic",
+  "summary": "Do exact arithmetic on whole numbers too large for the computer's built-in number types. This page compares ways to multiply them.",
+  "statement": {
+    "input": "Two non-negative whole numbers x and y, written as strings of n and m decimal digits.",
+    "output": "Their exact product x · y, as a string of digits."
+  },
+  "primarySource": "skiena-repo-bignum",
+  "draftedBy": "ai",
+  "aka": [
+    "bignum",
+    "big integer",
+    "multiple-precision arithmetic",
+    "infinite-precision arithmetic",
+    "long arithmetic",
+    "BigInt"
+  ],
+  "phrasings": [
+    "multiply numbers with hundreds of digits",
+    "integer overflow when multiplying large numbers",
+    "exact factorial of 100",
+    "numbers bigger than 2^53 in JavaScript",
+    "RSA key arithmetic",
+    "fast multiplication of large integers"
+  ],
+  "cues": [
+    "The numbers have more digits than a 64-bit integer (about 19) or a JavaScript number (exact only up to 2⁵³) can hold, and you need every digit right.",
+    "You need exact integers or fractions, not floating-point approximations.",
+    "The cost is dominated by multiplication: division, powers and square roots are usually built from it."
+  ],
+  "intro": [
+    "Skiena's examples: the US national debt in pennies needs 15 digits, more than a 32-bit integer holds, and RSA cryptography uses integer keys of hundreds of digits or more [@skiena-repo-bignum]. Arbitrary-precision libraries store numbers as variable-length arrays of digits, limited only by memory [@wiki-bignum].",
+    "Addition and subtraction use the column methods taught in school, one pass over the digits [@cp-big-integer]. Multiplication is where algorithms differ: the school method takes O(n²) digit operations, while Karatsuba's method takes O(n^1.585) [@erickson-recursion|Fast Multiplication], and methods based on the Fourier transform are faster still for very large numbers [@wiki-multiplication-algorithm|Schönhage–Strassen]."
+  ],
+  "recommendations": [
+    {
+      "when": "In everyday JavaScript",
+      "use": null,
+      "why": "Use the built-in BigInt (write 123n or BigInt('123')), which represents integers too large for the number type [@mdn-bigint]. For decimals with many digits, use a library such as bignumber.js [@bignumber-js]."
+    },
+    {
+      "when": "Up to a few dozen digits, or one short factor",
+      "use": "schoolbook",
+      "why": "n·m digit multiplications with very little overhead [@erickson-intro]."
+    },
+    {
+      "when": "Long numbers of similar length",
+      "use": "karatsuba-hybrid",
+      "why": "Karatsuba's split with a schoolbook base case: O(n^1.585), and the base case removes most of the overhead [@gmp-mul]."
+    },
+    {
+      "when": "Learning how the speed-up works",
+      "use": "karatsuba",
+      "why": "The pure recursion shows the three-products trick at every level [@erickson-recursion|Fast Multiplication]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "own",
+        "text": "Do you need to write the multiplication yourself?",
+        "help": "For example, for a class, a language without big integers, or a custom digit type.",
+        "options": [
+          {
+            "value": "no",
+            "label": "No, I just need the answer"
+          },
+          {
+            "value": "yes",
+            "label": "Yes"
+          }
+        ]
+      },
+      {
+        "id": "size",
+        "text": "How many digits do the numbers have?",
+        "options": [
+          {
+            "value": "small",
+            "label": "Up to a few dozen"
+          },
+          {
+            "value": "large",
+            "label": "Hundreds or more"
+          }
+        ]
+      },
+      {
+        "id": "balance",
+        "text": "Are the two numbers about the same length?",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "No, one is much shorter"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "own": "no"
+        },
+        "use": null,
+        "reason": "Use a built-in or library type: BigInt in JavaScript [@mdn-bigint], or GMP from C, which switches between methods by size for you [@gmp-mul]."
+      },
+      {
+        "if": {
+          "balance": "no"
+        },
+        "use": "schoolbook",
+        "reason": "With one short factor, schoolbook does n·m digit multiplications with no splitting overhead; Karatsuba's split gains nothing."
+      },
+      {
+        "if": {
+          "size": "small"
+        },
+        "use": "schoolbook",
+        "reason": "For short numbers, Karatsuba's extra additions outweigh the multiplications it saves [@wiki-karatsuba|Time complexity analysis]."
+      },
+      {
+        "if": {},
+        "use": "karatsuba-hybrid",
+        "reason": "Long numbers of similar length: Karatsuba's split down to a cutoff, then schoolbook, as GMP does [@gmp-mul]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "used-inside",
+      "target": "Factoring_and_Primality_Testing",
+      "note": "Primality tests and factoring work with numbers of hundreds of digits [@skiena-repo-bignum]."
+    },
+    {
+      "type": "used-inside",
+      "target": "Cryptography",
+      "note": "RSA keys are integers of hundreds of digits [@skiena-repo-bignum]."
+    },
+    {
+      "type": "related",
+      "target": "Discrete_Fourier_Transform",
+      "note": "Schönhage–Strassen multiplication, much faster for huge numbers, uses a Fourier transform [@wiki-multiplication-algorithm|Schönhage–Strassen]."
+    },
+    {
+      "type": "related",
+      "target": "Calendrical_Calculations",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-bignum]."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "BigInt",
+      "lang": "JavaScript (built in)",
+      "source": "mdn-bigint",
+      "note": "Exact integers of any size; widely available in browsers since September 2020 [@mdn-bigint]."
+    },
+    {
+      "name": "bignumber.js",
+      "lang": "JavaScript",
+      "source": "bignumber-js",
+      "note": "Arbitrary-precision decimal and non-decimal arithmetic; listed by Skiena's repository [@skiena-repo-bignum]."
+    },
+    {
+      "name": "GMP",
+      "lang": "C (bindings for many languages)",
+      "source": "gmp-mul",
+      "note": "Chooses among basecase, Karatsuba, Toom and FFT multiplication by operand size [@gmp-mul]."
+    }
+  ],
+  "workedExample": {
+    "title": "Fewer multiplications is not always less work",
+    "steps": [
+      "**Situation.** You are writing your own big-integer type and want to know whether Karatsuba is worth it.",
+      "**Run.** [#sixteen-digits|Multiply two 16-digit numbers|schoolbook,karatsuba]. Karatsuba makes 62 digit multiplications against schoolbook's 256, yet 947 digit operations in all against 768.",
+      "**Why.** Each split needs extra additions and subtractions to form x₁ − x₀, combine z₂, z₁ and z₀ and shift them into place. For short numbers they cost more than the multiplications saved [@wiki-karatsuba|Time complexity analysis].",
+      "**Fix.** Stop splitting once the pieces are short. [#sixty-four-digits|Try 64 digits|karatsuba,karatsuba-hybrid]: pure Karatsuba takes 9,869 operations, the version with a schoolbook base case 7,158, and schoolbook alone 12,288. GMP works the same way, with a threshold below which it uses its basecase method [@gmp-mul].",
+      "**And it keeps getting better.** [#two-fifty-six-digits|Try 256 digits|schoolbook,karatsuba-hybrid]: 196,608 operations for schoolbook against 68,265. Doubling the length multiplies schoolbook's work by four but Karatsuba's by about three [@erickson-recursion|Fast Multiplication]."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "erickson-recursion",
+      "locator": "Fast Multiplication"
+    },
+    {
+      "source": "erickson-intro",
+      "locator": "Lattice Multiplication"
+    },
+    {
+      "source": "cp-big-integer"
+    },
+    {
+      "source": "wiki-multiplication-algorithm"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on arbitrary-precision arithmetic"
+    }
+  ]
+}

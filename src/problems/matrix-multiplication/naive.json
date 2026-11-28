@@ -1,0 +1,35 @@
+{
+  "id": "naive",
+  "problem": "matrix-multiplication",
+  "name": "Standard triple loop",
+  "primarySource": "wiki-matrix-multiplication-algorithm",
+  "draftedBy": "ai",
+  "summary": "For every row i of A and column j of B, multiply them entry by entry and add up the products to get C[i][j].",
+  "intuition": [
+    "This is the definition of the matrix product turned into code: C[i][j] is the sum over k of A[i][k] × B[k][j] [@wiki-matrix-multiplication-algorithm|Iterative algorithm].",
+    "The three loops can be put in any order without changing the answer. The order does change how the memory is read, which matters for speed on real hardware [@wiki-matrix-multiplication-algorithm|Cache behavior]."
+  ],
+  "complexity": {
+    "time": "Θ(xyz)",
+    "space": "O(xz) for the result",
+    "reasoning": "Each of the x·z entries of C needs y multiplications and y − 1 additions, so Θ(xyz) time [@wiki-matrix-multiplication-algorithm|Iterative algorithm]. For square n × n matrices that is n³ multiplications and about 2n³ operations in all [@wiki-strassen|Asymptotic complexity]."
+  },
+  "guarantee": "Exact for integers. In floating point it is the reference that faster methods are compared against.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Almost always, unless the matrices are very large.",
+  "worksWell": [
+    { "text": "Any shape: a 3 × 6 times 6 × 2 product takes 3 × 6 × 2 = 36 multiplications, with no padding.", "preset": "rectangular", "compare": ["strassen"] },
+    { "text": "Sizes that are not powers of two: 125 multiplications for 5 × 5, where Strassen pads to 8 × 8 and does 343.", "preset": "five", "compare": ["strassen"] },
+    { "text": "Fewest total operations on 16 × 16: 7,936, against 8,656 for the hybrid and 15,271 for pure Strassen.", "preset": "sixteen", "compare": ["strassen-hybrid"] }
+  ],
+  "fallsShort": [
+    { "text": "It uses more multiplications than Strassen on square powers of two: 4,096 against 2,401 on 16 × 16, and the gap grows with n [@wiki-strassen|Asymptotic complexity].", "preset": "sixteen", "compare": ["strassen"] },
+    { "text": "Cubic growth: doubling n multiplies the work by 8. On large matrices the cache misses of the simple loop order, rather than the arithmetic, can dominate the running time [@wiki-matrix-multiplication-algorithm|Cache behavior].", "preset": "eight" }
+  ],
+  "correctness": "It computes each entry of C straight from its definition, the sum over k of A[i][k] × B[k][j].",
+  "history": "The row-by-column rule is the definition of the matrix product. It was assumed to be the best possible until Strassen's 1969 algorithm showed that n³ multiplications are not needed [@wiki-strassen|History].",
+  "learnMore": [
+    { "source": "wiki-matrix-multiplication-algorithm", "locator": "Iterative algorithm" }
+  ]
+}

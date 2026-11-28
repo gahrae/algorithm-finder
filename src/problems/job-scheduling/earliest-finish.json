@@ -1,0 +1,36 @@
+{
+  "id": "earliest-finish",
+  "problem": "job-scheduling",
+  "name": "Earliest finish first",
+  "primarySource": "erickson-greedy",
+  "draftedBy": "ai",
+  "summary": "Sort the jobs by when they end. Go through them in that order and keep each job that does not clash with one already kept.",
+  "intuition": [
+    "The job that ends first frees the resource as early as possible, which leaves the most room for everything after it [@erickson-greedy|Scheduling Classes].",
+    "After sorting, each job only needs to be checked against the last job kept, so the scan is a single pass."
+  ],
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)",
+    "reasoning": "Sorting by finish time takes O(n log n); after that the scan is linear, so the whole algorithm runs in O(n log n) time [@erickson-greedy|Scheduling Classes]."
+  },
+  "guarantee": "Optimal: it always keeps the largest possible number of jobs [@erickson-greedy|Scheduling Classes]. It ignores weights.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "You want as many jobs as possible and every job counts the same.",
+  "worksWell": [
+    { "text": "One long job that starts first does not fool it: it keeps the 4 short jobs, where earliest start keeps only the long one.", "preset": "long-first", "compare": ["earliest-start"] },
+    { "text": "Meeting room requests: 6 meetings fit, against 4 for earliest start.", "preset": "room-bookings", "compare": ["earliest-start"] }
+  ],
+  "fallsShort": [
+    { "text": "It counts jobs and ignores their value. With one job worth 10 and three worth 1 each, it keeps the three small ones for a total of 3; the dynamic program gets 10. Erickson sets this as an exercise: the greedy rule is not optimal once jobs have weights [@erickson-greedy|Exercises].", "preset": "one-heavy", "compare": ["weighted-dp"] },
+    { "text": "On 14 random weighted jobs it keeps the most jobs (6) but only weight 16 of a possible 29.", "preset": "random-14", "compare": ["weighted-dp"] }
+  ],
+  "correctness": "Some largest schedule contains the job f that finishes first: take any largest schedule and swap its first job for f. Since f ends no later, it cannot clash with the rest, and the size stays the same. Then the best schedule containing f is f plus a best schedule of the jobs that start after f ends, which the algorithm builds the same way, by induction [@erickson-greedy|Scheduling Classes].",
+  "history": "The problem is also called activity selection, and is noted for being one where the greedy method always gives an optimal answer [@wiki-activity-selection|Optimal solution]. Erickson presents it as the class scheduling problem, with an exchange-argument proof [@erickson-greedy|Scheduling Classes].",
+  "learnMore": [
+    { "source": "erickson-greedy", "locator": "Scheduling Classes" },
+    { "source": "wiki-activity-selection" },
+    { "source": "wiki-interval-scheduling", "locator": "Unweighted" }
+  ]
+}

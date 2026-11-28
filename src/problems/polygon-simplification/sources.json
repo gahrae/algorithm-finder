@@ -1,0 +1,10 @@
+{
+  "skiena-repo-simplifying-polygons": { "title": "Simplifying Polygons", "authors": "Steven Skiena", "in": "The Stony Brook Algorithm Repository", "url": "https://algorist.com/problems/Simplifying_Polygons.html", "free": true, "kind": "web" },
+  "wiki-ramer-douglas-peucker-algorithm": { "title": "Ramer–Douglas–Peucker algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-visvalingam-whyatt-algorithm": { "title": "Visvalingam–Whyatt algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Visvalingam%E2%80%93Whyatt_algorithm", "free": true, "kind": "encyclopedia" },
+  "psimpl-nth-point": { "title": "psimpl: Nth point", "authors": "Elmar de Koning", "in": "psimpl documentation", "url": "https://psimpl.sourceforge.net/nth-point.html", "free": true, "kind": "docs" },
+  "psimpl-radial-distance": { "title": "psimpl: Radial distance", "authors": "Elmar de Koning", "in": "psimpl documentation", "url": "https://psimpl.sourceforge.net/radial-distance.html", "free": true, "kind": "docs" },
+  "psimpl-douglas-peucker": { "title": "psimpl: Douglas-Peucker", "authors": "Elmar de Koning", "in": "psimpl documentation", "url": "https://psimpl.sourceforge.net/douglas-peucker.html", "free": true, "kind": "docs" },
+  "simplify-js": { "title": "Simplify.js", "authors": "Vladimir Agafonkin", "url": "https://mourner.github.io/simplify-js/", "free": true, "kind": "docs" },
+  "turf-simplify": { "title": "simplify", "authors": "Turf.js", "in": "Turf.js API documentation", "url": "https://turfjs.org/docs/api/simplify", "free": true, "kind": "docs" }
+}

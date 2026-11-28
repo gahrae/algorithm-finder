@@ -1,0 +1,34 @@
+{
+  "id": "insertion-sort",
+  "problem": "sorting",
+  "name": "Insertion sort",
+  "primarySource": "algs4-elementary",
+  "summary": "Keep the left part sorted. Take the next item and slide it left until it sits after a smaller one.",
+  "intuition": [
+    "It is how many people sort a hand of cards: pick up one card at a time and put it where it belongs among the cards already held.",
+    "Each swap fixes exactly one pair of items that were in the wrong order, so the number of swaps equals the number of out-of-order pairs (inversions) in the input [@algs4-elementary]."
+  ],
+  "complexity": {
+    "time": "O(n²)",
+    "space": "O(1)",
+    "reasoning": "About n²/4 comparisons on average and n²/2 in the worst case (reversed input). On sorted input it makes only n − 1 comparisons and no exchanges [@algs4-elementary]."
+  },
+  "guarantee": "Exact. Stable: equal items keep their order [@wiki-insertion-sort].",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Small or nearly sorted lists.",
+  "worksWell": [
+    { "text": "Already sorted input: 23 comparisons and no moves for 24 items.", "preset": "sorted" },
+    { "text": "Nearly sorted input: the cost grows with the number of out-of-order pairs, which is small here [@algs4-elementary].", "preset": "nearly-sorted", "compare": ["merge-sort"] }
+  ],
+  "fallsShort": [
+    { "text": "Reversed input is its worst case: every pair is out of order, so 24 items take 276 comparisons [@algs4-elementary].", "preset": "reversed", "compare": ["merge-sort"] },
+    { "text": "Larger random lists: on 64 items it makes over three times as many comparisons as merge sort.", "preset": "random-64", "compare": ["merge-sort"] }
+  ],
+  "correctness": "Before step i, positions 0 to i − 1 hold the original first i items in sorted order. Sliding item i left past every larger item keeps that true for i + 1 items. When i reaches n, the whole list is sorted.",
+  "history": "Insertion sort is one of the oldest and simplest sorting methods; Wikipedia lists its practical advantages as simplicity, efficiency on small and nearly sorted data, stability and sorting in place [@wiki-insertion-sort].",
+  "learnMore": [
+    { "source": "algs4-elementary" },
+    { "source": "wiki-insertion-sort" }
+  ]
+}

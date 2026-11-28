@@ -82,8 +82,8 @@ async function route() {
     if (parts[0] === 'problem') view = await (await lazy.problem())(parts[1], parts[2]);
     else if (parts[0] === 'author') view = await (await lazy.author())(params);
     else if (parts[0] === 'browse') view = browseView(r);
-    else if (parts[0] === 'search') view = searchView(params);
-    else if (parts[0] === 'review') view = reviewView();
+    else if (parts[0] === 'search') view = await searchView(params);
+    else if (parts[0] === 'review') view = await reviewView();
     else if (parts[0] === 'about') view = aboutView();
     else if (parts[0] === 'licence') view = licenceView();
     else if (!parts.length) view = homeView();

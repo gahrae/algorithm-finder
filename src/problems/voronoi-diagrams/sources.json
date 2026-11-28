@@ -1,0 +1,61 @@
+{
+  "skiena-repo-voronoi": {
+    "title": "Voronoi Diagrams",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Voronoi_Diagrams.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-voronoi-diagram": {
+    "title": "Voronoi diagram",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Voronoi_diagram",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-fortune": {
+    "title": "Fortune's algorithm",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Fortune%27s_algorithm",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "d3-delaunay-voronoi": {
+    "title": "d3-delaunay: Voronoi diagrams",
+    "authors": "Mike Bostock and Observable",
+    "url": "https://d3js.org/d3-delaunay/voronoi",
+    "free": true,
+    "kind": "docs"
+  },
+  "d3-delaunay": {
+    "title": "d3-delaunay",
+    "authors": "Mike Bostock and Observable",
+    "url": "https://d3js.org/d3-delaunay",
+    "free": true,
+    "kind": "docs"
+  },
+  "wiki-delaunay-triangulation": {
+    "title": "Delaunay triangulation",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Delaunay_triangulation",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-bowyer-watson": {
+    "title": "Bowyer–Watson algorithm",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bowyer%E2%80%93Watson_algorithm",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "deberg-cgaa": {
+    "title": "Computational Geometry: Algorithms and Applications, 3rd edition",
+    "authors": "Mark de Berg, Otfried Cheong, Marc van Kreveld and Mark Overmars",
+    "year": 2008,
+    "in": "Springer",
+    "free": false,
+    "kind": "book",
+    "note": "Not free. Cited for further reading; nothing on this site is copied from it."
+  }
+}

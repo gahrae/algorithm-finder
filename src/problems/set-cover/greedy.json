@@ -1,0 +1,36 @@
+{
+  "id": "greedy",
+  "problem": "set-cover",
+  "name": "Greedy (most new elements)",
+  "primarySource": "erickson-approx",
+  "draftedBy": "ai",
+  "summary": "Repeatedly take the set that covers the most elements not yet covered, until everything is covered.",
+  "intuition": [
+    "Each round makes as much progress as one set can. Erickson's analysis for greedy vertex cover carries over: while the smallest cover uses OPT sets, some set always covers at least a 1/OPT share of what is left, so the uncovered part shrinks geometrically [@erickson-approx|J.3–J.4].",
+    "It never reconsiders. A big set taken early can turn out to be useless once later sets are chosen, which is how the standard bad example fools it [@wiki-set-cover|Greedy algorithm]."
+  ],
+  "complexity": {
+    "time": "O(k · Σ|S|) as written here, for k rounds",
+    "space": "O(n + m)",
+    "reasoning": "Each round scans every set and counts its uncovered elements. Wikipedia notes it can be done in time linear in the total size of the sets by keeping the sets in a bucket queue keyed by how many new elements they cover [@wiki-set-cover|Greedy algorithm]."
+  },
+  "guarantee": "Approximate: at most H(s) ≤ ln s + 1 times the smallest cover, where s is the size of the largest set (so also at most ln n + 1 for n elements) [@wiki-set-cover|Greedy algorithm].",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "Almost always the first thing to try: fast, simple, and within a logarithmic factor of the best, which is close to the best any fast algorithm can promise.",
+  "worksWell": [
+    { "text": "On 20 random sets over 30 elements it uses 9 sets, one more than the smallest cover of 8.", "preset": "random-20", "compare": ["exact"] },
+    { "text": "When one element is in every set, it still finds the 2-set cover, while the primal-dual method takes all 7 sets.", "preset": "popular-element", "compare": ["primal-dual"] },
+    { "text": "On the small example from Wikipedia it finds the best cover, {1, 2, 3} and {4, 5}.", "preset": "wikipedia" }
+  ],
+  "fallsShort": [
+    { "text": "On the standard bad example it takes the five disjoint sets of size 32, 16, 8, 4 and 2, while the two halves T0 and T1 cover everything [@wiki-set-cover|Greedy algorithm]. Here even the primal-dual method does better, with 4.", "preset": "greedy-trap", "compare": ["exact", "primal-dual"] }
+  ],
+  "correctness": "It stops only when every element is covered, so the answer is always a cover. For the size: if the best cover uses OPT sets, those sets cover whatever is still uncovered, so one of them covers at least a 1/OPT share of it, and greedy takes a set at least that good. The uncovered part therefore shrinks by a factor of (1 − 1/OPT) per round [@erickson-approx|J.3–J.4]. The careful version of this argument gives the H(s) bound [@wiki-set-cover|Greedy algorithm].",
+  "history": "The approximation ratio of the greedy method was analysed by Johnson (1974), Lovász (1975) and Chvátal (1979), who also covered the weighted version [@wiki-set-cover|Greedy algorithm]. Feige (1998) and Dinur and Steurer (2013) showed that no polynomial-time algorithm can do better than about ln n unless P = NP, so greedy is essentially the best possible [@wiki-set-cover|Inapproximability results].",
+  "learnMore": [
+    { "source": "erickson-approx", "locator": "J.3 and J.4" },
+    { "source": "wiki-set-cover", "locator": "Greedy algorithm" },
+    { "source": "clrs", "locator": "section 35.3" }
+  ]
+}

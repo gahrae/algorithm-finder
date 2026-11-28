@@ -1,0 +1,44 @@
+{
+  "id": "brute-force",
+  "problem": "nearest-neighbor-search",
+  "name": "Linear scan (brute force)",
+  "primarySource": "wiki-nearest-neighbor-search",
+  "draftedBy": "ai",
+  "summary": "Measure the distance from the query to every point and keep the closest.",
+  "intuition": [
+    "The simplest possible method: no index to build or keep up to date, just one pass over the points [@wiki-nearest-neighbor-search|Linear search].",
+    "Comparing squared distances gives the same answer as comparing distances, so no square roots are needed [@wiki-nearest-neighbor-search|Linear search]."
+  ],
+  "complexity": {
+    "time": "O(n) per query",
+    "space": "O(1) extra",
+    "reasoning": "One distance per point. In d dimensions it is O(dn) [@wiki-nearest-neighbor-search|Linear search]."
+  },
+  "guarantee": "Exact.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Few points, few queries, or points that change all the time.",
+  "worksWell": [
+    {
+      "text": "Small inputs: 12 distance computations and nothing to build. An index has little to save here.",
+      "preset": "small-12"
+    },
+    {
+      "text": "When every point is about equally far from the query, nothing can be skipped. On the circle the 2-d tree still measures 99 of the 100 points, so the plain scan loses nothing [@algs4-geometric-search].",
+      "preset": "circle",
+      "compare": ["kd-tree"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Many queries over many points: it measures all 200 points every time, where the 2-d tree measures 14.",
+      "preset": "uniform-200",
+      "compare": ["kd-tree"]
+    }
+  ],
+  "correctness": "Every point is measured, so the smallest distance seen is the smallest there is.",
+  "history": "Knuth called nearest neighbour search the post-office problem in 1973: assign each house to its nearest post office [@wiki-nearest-neighbor-search]. In many dimensions a linear scan can beat space-partitioning indexes on average [@wiki-nearest-neighbor-search|Linear search].",
+  "learnMore": [
+    { "source": "wiki-nearest-neighbor-search", "locator": "Linear search" }
+  ]
+}

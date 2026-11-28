@@ -1,0 +1,51 @@
+{
+  "id": "backtracking",
+  "problem": "edge-coloring",
+  "name": "Exact backtracking",
+  "primarySource": "wiki-edge-coloring",
+  "draftedBy": "ai",
+  "summary": "Try colours edge by edge, undoing choices that clash, and keep only searching for colourings with fewer colours than the best so far. Stop at once if a colouring with Δ colours turns up, since nothing can use fewer.",
+  "intuition": [
+    "Vizing's theorem says the answer is Δ or Δ + 1 [@wiki-edge-coloring|Vizing's theorem]. So the search is really a yes-or-no question: is a Δ-colouring possible? If it finds one, it stops; if not, it must rule out every Δ-colouring.",
+    "Edges at the busiest vertices go first, because they have the fewest choices."
+  ],
+  "complexity": {
+    "time": "Exponential in the worst case",
+    "space": "O(E)",
+    "reasoning": "Deciding whether Δ colours are enough is NP-complete [@wiki-edge-coloring|Vizing's theorem], so no method is known to be fast on every graph. Cleverer exact methods exist, for example O(2.2461^m) time by colouring the line graph [@wiki-edge-coloring|Exact algorithms]. This page stops after 300,000 search steps."
+  },
+  "guarantee": "Exact: the minimum number of colours, when it finishes within the step limit.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Small graphs where one extra colour (an extra round, an extra hour) matters.",
+  "worksWell": [
+    {
+      "text": "Finds the 5-hour interview schedule, one hour shorter than either heuristic, in 33 search steps.",
+      "preset": "interviews",
+      "compare": [
+        "misra-gries"
+      ]
+    },
+    {
+      "text": "Proves the Petersen graph needs 4 colours, not 3, after 97 search steps.",
+      "preset": "petersen"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Proving there is no Δ-colouring is the hard part. On the 9-team round robin it gives up after 300,000 steps, although the answer is 9 and Misra–Gries finds a 9-colouring at once.",
+      "preset": "round-robin-9",
+      "compare": [
+        "misra-gries"
+      ]
+    }
+  ],
+  "correctness": "The search tries every allowed colour for every edge, skipping only colours that are a renaming of one already tried and branches that cannot beat the best colouring found. Stopping at Δ colours is safe because the Δ edges at the busiest vertex all need different colours.",
+  "history": "Exact edge colouring has been tackled with many methods, from integer programming (Nemhauser and Park, 1991) to exponential algorithms with proven bounds [@wiki-edge-coloring|Exact algorithms].",
+  "learnMore": [
+    {
+      "source": "wiki-edge-coloring",
+      "locator": "Exact algorithms"
+    }
+  ]
+}

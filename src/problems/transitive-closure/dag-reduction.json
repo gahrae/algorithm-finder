@@ -1,0 +1,54 @@
+{
+  "id": "dag-reduction",
+  "problem": "transitive-closure",
+  "name": "Closure and reduction of a DAG",
+  "primarySource": "wiki-transitive-reduction",
+  "draftedBy": "ai",
+  "summary": "In a graph with no directed cycles, build each vertex's reach set from those after it in topological order, then drop every edge whose endpoints are also joined by a longer path.",
+  "intuition": [
+    "In a DAG, the transitive reduction is unique and consists of the edges that form the only path between their endpoints [@wiki-transitive-reduction|In directed acyclic graphs].",
+    "Process vertices in reverse topological order, so that when you reach u, the reach sets of all its out-neighbours are already complete. Then an edge u → v is redundant exactly when some other out-neighbour w of u can reach v."
+  ],
+  "complexity": {
+    "time": "O(V · E) here",
+    "space": "O(V²)",
+    "reasoning": "Each edge triggers one union of reach sets of length V, and each edge test looks at u's other out-edges. Wikipedia gives O(nm) for reduction of sparse DAGs by a similar route, matching the cost of building the closure by search [@wiki-transitive-reduction|Computing the reduction in sparse graphs]. There is also an output-sensitive method whose time depends on the size of the reduction rather than the input [@wiki-transitive-reduction|Output-sensitive]."
+  },
+  "guarantee": "Exact for directed acyclic graphs. Refuses graphs with a directed cycle.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "You need the reduction (for example, to draw a dependency graph without implied links) and the graph is a DAG.",
+  "worksWell": [
+    {
+      "text": "Dependency lists with implied links: it keeps 8 of the 12 prerequisite edges and drops 4, with the same 17 reachable pairs.",
+      "preset": "prerequisites"
+    },
+    {
+      "text": "On the dense DAG, where every earlier vertex points to every later one, only the 6 edges of the chain A → B → ... → G survive out of 21.",
+      "preset": "dense"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Graphs with a directed cycle: it refuses. With cycles the reduction need not be unique or use only original edges, and the smallest subgraph with the same reachability is NP-hard [@wiki-transitive-reduction|In graphs with cycles].",
+      "preset": "cycle",
+      "compare": [
+        "warshall"
+      ]
+    }
+  ],
+  "correctness": "If u reaches v by a path other than the edge u → v, that path starts with some other edge u → w, so reach[w][v] is true and the edge is dropped. If no such w exists, the edge is the only path from u to v, so any graph with the same reachability must contain it. Since every dropped edge is replaced by a longer path made of kept edges (by induction on path length in a DAG), the kept edges keep all reachability [@wiki-transitive-reduction|In directed acyclic graphs].",
+  "history": "Transitive reductions were introduced by Aho, Garey and Ullman in 1972. They showed that, measured by the number of vertices, reducing a DAG costs the same as computing its closure, which in turn costs the same as multiplying Boolean matrices [@wiki-transitive-reduction|Computational complexity].",
+  "learnMore": [
+    {
+      "source": "wiki-transitive-reduction"
+    },
+    {
+      "source": "networkx-transitive-reduction"
+    },
+    {
+      "source": "erickson-dfs",
+      "locator": "Topological Sort"
+    }
+  ]
+}

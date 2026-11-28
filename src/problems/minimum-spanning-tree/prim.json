@@ -1,0 +1,53 @@
+{
+  "id": "prim",
+  "problem": "minimum-spanning-tree",
+  "name": "Prim's (Jarník's) algorithm",
+  "primarySource": "erickson-mst",
+  "draftedBy": "ai",
+  "summary": "Grow one tree from a start vertex. At each step, add the lightest edge that leads from the tree to a vertex outside it.",
+  "intuition": [
+    "The tree's lightest outgoing edge is always safe to add, so the tree can grow one vertex at a time until it reaches everything [@erickson-mst|Jarník's (\"Prim's\") Algorithm].",
+    "A priority queue holds the edges that touch the tree. When an edge comes out of the queue with both ends already in the tree, it is simply thrown away [@erickson-mst|Jarník's (\"Prim's\") Algorithm]. It is the same shape as Dijkstra's shortest-path algorithm, but the queue is ordered by edge weight, not distance from the start."
+  ],
+  "complexity": {
+    "time": "O(E log V)",
+    "space": "O(E)",
+    "reasoning": "With a binary heap of edges, each edge goes in and out of the heap at most once, at O(log E) = O(log V) each [@erickson-mst|Jarník's (\"Prim's\") Algorithm]. A Fibonacci heap improves the bound to O(E + V log V), but in practice it is rarely faster unless the graph is very large and dense [@erickson-mst|Jarník's (\"Prim's\") Algorithm]. The simple array version without a heap takes O(V²), which suits dense graphs stored as a matrix [@wiki-prim]."
+  },
+  "guarantee": "Exact. Covers only the start vertex's part of the graph unless restarted, as this version does.",
+  "exact": true,
+  "ease": "Easy (with a heap)",
+  "chooseWhen": "The graph is connected and stored as adjacency lists, or dense enough for the O(V²) array version.",
+  "weights": "Any, including negative",
+  "worksWell": [
+    {
+      "text": "The answer so far is always a single connected tree that spreads out from the start vertex [@algs4-mst]. Step through the cable network to watch it grow.",
+      "preset": "town"
+    },
+    {
+      "text": "Negative weights are fine, unlike for shortest paths. Here two links have negative weight and the tree weighs 15 [@algs4-mst].",
+      "preset": "negative"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "The basic form only reaches the start vertex's part of the graph [@wiki-prim]. On two separate groups this version has to start twice.",
+      "preset": "islands",
+      "compare": ["kruskal"]
+    },
+    {
+      "text": "This lazy version leaves edges that became useless in the queue [@algs4-mst]. On 10 fully joined sites all 45 edges pass through the heap to build a 9-edge tree. The eager version keeps only the best edge for each vertex outside the tree [@algs4-mst].",
+      "preset": "complete",
+      "compare": ["kruskal"]
+    }
+  ],
+  "correctness": "At every step the tree's lightest outgoing edge is the lightest edge across the cut between the tree and the rest of the graph, and the minimum spanning tree contains every such edge [@erickson-mst|The Only Minimum Spanning Tree Algorithm]. Adding V − 1 of them gives the whole tree.",
+  "history": "Vojtěch Jarník described it in 1930. Kruskal rediscovered it in 1956, Robert Prim in 1957 and Edsger Dijkstra in 1959, which is why it also goes by the Prim–Jarník and Prim–Dijkstra names [@wiki-prim].",
+  "variantNote": "Sedgewick and Wayne describe a lazy version, which keeps edges in the queue, and an eager one, which keeps one entry per vertex and lowers it with decrease-key [@algs4-mst]. This page runs the lazy version, as Erickson presents it first [@erickson-mst|Jarník's (\"Prim's\") Algorithm].",
+  "learnMore": [
+    { "source": "erickson-mst", "locator": "Jarník's (\"Prim's\") Algorithm" },
+    { "source": "algs4-mst" },
+    { "source": "wiki-prim" },
+    { "source": "clrs", "locator": "section 23.2" }
+  ]
+}

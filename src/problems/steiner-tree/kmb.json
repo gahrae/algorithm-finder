@@ -1,0 +1,68 @@
+{
+  "id": "kmb",
+  "problem": "steiner-tree",
+  "name": "Shortest-path MST (Kou–Markowsky–Berman)",
+  "primarySource": "wiki-steiner-tree",
+  "draftedBy": "ai",
+  "summary": "Work out the shortest-path distance between every pair of terminals, take a minimum spanning tree of those distances, and turn each of its edges back into the real path. Clean up with one more spanning tree and by trimming leaves that are not terminals.",
+  "intuition": [
+    "Pretend you may only go from terminal to terminal along shortest paths. Then the problem becomes a minimum spanning tree on the terminals, which is easy. This complete graph of shortest-path distances is called the metric closure [@wiki-steiner-tree|Approximating the Steiner tree].",
+    "When the paths share roads, the real tree is even lighter than the spanning tree's total, so the answer can only improve when it is mapped back to the graph."
+  ],
+  "complexity": {
+    "time": "O(t · E log V)",
+    "space": "O(t · V)",
+    "reasoning": "One Dijkstra search per terminal dominates; the spanning trees afterwards are small. Wikipedia quotes O(|S| |V|²) with an all-pairs shortest-path step [@wiki-steiner-tree|Approximating the Steiner tree]."
+  },
+  "guarantee": "Within a factor 2 − 2/t of the optimum, where t is the number of leaves of an optimal tree, so always less than twice the optimum [@wiki-steiner-tree|Approximating the Steiner tree].",
+  "exact": false,
+  "ease": "Moderate",
+  "chooseWhen": "You want a tree fast, with a written guarantee.",
+  "worksWell": [
+    {
+      "text": "With exactly two terminals the minimum Steiner tree is the shortest path between them [@erickson-nphard|Other Useful NP-hard Problems], and this method returns it: weight 59.",
+      "preset": "two-terminals",
+      "compare": [
+        "exact"
+      ]
+    },
+    {
+      "text": "When every vertex is a terminal the answer is a minimum spanning tree [@erickson-nphard|Other Useful NP-hard Problems]; it returns one of weight 119.",
+      "preset": "all-terminals",
+      "compare": [
+        "exact"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Shortest paths can miss a good meeting point. Here each pair of neighbouring sites is 5 apart directly but 6 via the hub, so every shortest path avoids the hub, and the tree weighs 20. The star through the hub weighs 15: 33% less.",
+      "preset": "hub",
+      "compare": [
+        "exact"
+      ]
+    },
+    {
+      "text": "On this 15-site network it returns weight 102, about 6% above the optimum 96, which growing from a terminal happens to find.",
+      "preset": "network-15",
+      "compare": [
+        "shortest-path-heuristic",
+        "exact"
+      ]
+    }
+  ],
+  "correctness": "The result is a tree that contains every terminal: the spanning tree of the terminal distances connects them, each closure edge becomes a real path, and the final spanning tree and leaf trimming keep it connected and acyclic. For the bound, walking around an optimal tree visits every terminal and costs twice its weight; shortcutting that walk gives a tour of the terminals, and dropping its longest leg leaves a spanning tree of the closure no heavier than (2 − 2/t) times the optimum [@wiki-steiner-tree|Approximating the Steiner tree].",
+  "history": "Published by Kou, Markowsky and Berman in 1981 [@wiki-steiner-tree|Approximating the Steiner tree]. Mehlhorn's 1988 variant computes the same kind of tree faster, and is NetworkX's default [@networkx-steiner-tree].",
+  "learnMore": [
+    {
+      "source": "wiki-steiner-tree",
+      "locator": "Approximating the Steiner tree"
+    },
+    {
+      "source": "networkx-steiner-tree"
+    },
+    {
+      "source": "erickson-mst"
+    }
+  ]
+}

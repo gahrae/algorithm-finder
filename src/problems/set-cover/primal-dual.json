@@ -1,0 +1,58 @@
+{
+  "id": "primal-dual",
+  "problem": "set-cover",
+  "name": "Primal-dual (all sets holding one element)",
+  "primarySource": "wiki-set-cover",
+  "draftedBy": "ai",
+  "summary": "Pick any element that is not yet covered and take every set that contains it. Repeat until everything is covered.",
+  "intuition": [
+    "Whatever the best cover is, it must use at least one of the sets that hold this element. Taking all of them is wasteful, but if no element is in more than f sets, each round adds at most f sets while the best cover needs a different set for every element picked this way. Erickson gives the same idea for vertex cover (take both ends of any uncovered edge), and notes it extends to hitting set, which is set cover seen from the other side [@erickson-approx|J.4–J.5].",
+    "This is the unweighted form of the primal-dual method on Wikipedia: raising the dual value of one uncovered element makes every set holding it tight at once, so all of them join the cover [@wiki-set-cover|Weighted set cover]."
+  ],
+  "complexity": {
+    "time": "O(k · Σ|S|) as written here",
+    "space": "O(n + m)",
+    "reasoning": "Each round scans every set once to find the ones holding the chosen element. With an index from elements to the sets holding them, it would touch each set only a few times."
+  },
+  "guarantee": "Approximate: at most f times the smallest cover, where f is the largest number of sets any one element is in [@wiki-set-cover|Weighted set cover].",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "Every element is in only a few sets (small f), for example vertex cover, where every element (an edge) is in exactly two sets (its two ends). Then the factor-f guarantee beats greedy's logarithmic one.",
+  "worksWell": [
+    {
+      "text": "On the greedy trap every element is in two sets, so f = 2; it takes 4 sets where greedy takes 5 and the best is 2.",
+      "preset": "greedy-trap",
+      "compare": [
+        "greedy"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "When one element is in all 7 sets, f = 7 and it takes all of them. Greedy needs only 2.",
+      "preset": "popular-element",
+      "compare": [
+        "greedy"
+      ]
+    },
+    {
+      "text": "The bound can be met exactly. On the edges of a 10-cycle (f = 2) it takes all 10 vertices, twice the smallest cover of 5.",
+      "preset": "cycle",
+      "compare": [
+        "exact"
+      ]
+    }
+  ],
+  "correctness": "It stops only when every element is covered, so the answer is a cover. The elements it picks are never in a common set (each pick is uncovered when chosen, so no earlier set holds it), so the best cover needs a separate set for each pick. Each pick adds at most f sets, so the cover has at most f times as many sets as the best one [@wiki-set-cover|Weighted set cover].",
+  "history": "Wikipedia credits the primal-dual approach for set cover to Bar-Yehuda and Even (1981), and the related LP rounding method with the same factor f to Hochbaum (1982) [@wiki-set-cover|Weighted set cover].",
+  "learnMore": [
+    {
+      "source": "wiki-set-cover",
+      "locator": "Low-frequency systems and Weighted set cover"
+    },
+    {
+      "source": "erickson-approx",
+      "locator": "J.5, vertex cover by taking both ends of an edge"
+    }
+  ]
+}

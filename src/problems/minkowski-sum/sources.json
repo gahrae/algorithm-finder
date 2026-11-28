@@ -1,0 +1,51 @@
+{
+  "skiena-repo-minkowski": {
+    "title": "Minkowski Sum",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Minkowski_Sum.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-minkowski-addition": { "title": "Minkowski addition", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Minkowski_addition", "free": true, "kind": "encyclopedia" },
+  "cp-minkowski": {
+    "title": "Minkowski sum of convex polygons",
+    "authors": "cp-algorithms contributors",
+    "url": "https://cp-algorithms.com/geometry/minkowski.html",
+    "free": true,
+    "kind": "web"
+  },
+  "lozano-perez-1983": {
+    "title": "Spatial Planning: A Configuration Space Approach",
+    "authors": "Tomás Lozano-Pérez",
+    "year": 1983,
+    "in": "IEEE Transactions on Computers, C-32(2)",
+    "url": "https://lis.csail.mit.edu/pubs/tlp/spatial-planning.pdf",
+    "free": true,
+    "kind": "paper"
+  },
+  "cgal-minkowski-2": {
+    "title": "2D Minkowski Sums (user manual)",
+    "authors": "Ron Wein, Alon Baram, Efi Fogel, Eyal Flato, Michael Hemmer and Sebastian Morr",
+    "in": "CGAL documentation",
+    "url": "https://doc.cgal.org/latest/Minkowski_sum_2/index.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "jsclipper-docs": {
+    "title": "Javascript Clipper documentation",
+    "authors": "Timo (jsclipper), port of Angus Johnson's Clipper",
+    "url": "https://sourceforge.net/p/jsclipper/wiki/documentation/",
+    "free": true,
+    "kind": "docs"
+  },
+  "de-berg-cgaa": {
+    "title": "Computational Geometry: Algorithms and Applications, 3rd edition",
+    "authors": "Mark de Berg, Otfried Cheong, Marc van Kreveld and Mark Overmars",
+    "year": 2008,
+    "in": "Springer",
+    "free": false,
+    "kind": "book",
+    "note": "Not free. Cited for further reading; nothing on this site is copied from it."
+  }
+}

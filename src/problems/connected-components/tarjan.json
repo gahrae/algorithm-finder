@@ -1,0 +1,36 @@
+{
+  "id": "tarjan",
+  "problem": "connected-components",
+  "name": "Tarjan's strong components",
+  "primarySource": "erickson-dfs",
+  "draftedBy": "ai",
+  "summary": "One depth-first search. Each vertex gets a visit number and a low number: the earliest visit number it can reach back to. When a vertex finishes with its low equal to its own number, it and everything above it on a side stack form one strong component.",
+  "intuition": [
+    "The first vertex the search visits in a strong component is its root, and the whole component hangs below the root in the search tree [@erickson-dfs|Strong Components in Linear Time].",
+    "Visited vertices wait on a side stack until their component is complete. When a vertex finishes and nothing below it reaches anything earlier, that vertex is a root, and its component is the block on top of the stack [@erickson-dfs|Tarjan's Algorithm]."
+  ],
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V)",
+    "reasoning": "Each vertex is pushed onto and popped off the side stack once, and the rest is an ordinary depth-first search, so O(V + E) [@erickson-dfs|Tarjan's Algorithm]. The test 'is w on the stack?' must take O(1), which a flag per vertex gives [@wiki-tarjan-scc|Complexity]."
+  },
+  "guarantee": "Exact. Finds strong components; on an undirected graph these are the ordinary components.",
+  "exact": true,
+  "ease": "Harder (the low numbers are subtle)",
+  "chooseWhen": "You need strong components in one pass over the edges, without building a reversed copy of the graph.",
+  "worksWell": [
+    { "text": "One pass: 11 edge looks on the one-way streets, half of Kosaraju–Sharir's 22, for the same 4 strong components.", "preset": "one-way", "compare": ["kosaraju"] }
+  ],
+  "fallsShort": [
+    { "text": "The visit and low numbers (shown under each vertex as index/low) are easy to get subtly wrong. Erickson calls it considerably more subtle than the other linear-time method [@erickson-dfs|Tarjan's Algorithm].", "preset": "one-way" },
+    { "text": "On an undirected graph the bookkeeping buys nothing: plain depth-first search finds the same 4 components with the same 24 edge looks.", "preset": "clusters", "compare": ["dfs"] }
+  ],
+  "correctness": "A vertex v is the root of a sink component exactly when its low number equals its own start time and every vertex below it has a low number smaller than its own start time [@erickson-dfs|Tarjan's Algorithm]. The side stack holds visited vertices that have no component yet. When the test succeeds at v, v's component is exactly v and the vertices above it on the stack, and popping them has the same effect as deleting that component and carrying on [@erickson-dfs|Tarjan's Algorithm].",
+  "variantNote": "Some versions update low[v] with low[w] rather than index[w] when w is still on the stack. That no longer computes Tarjan's low numbers exactly, but the test low = index still picks out the roots, so the answer is the same [@wiki-tarjan-scc|The algorithm in pseudocode].",
+  "history": "Published by Robert Tarjan in 1972 [@wiki-scc|DFS-based linear-time algorithms].",
+  "learnMore": [
+    { "source": "erickson-dfs", "locator": "Tarjan's Algorithm" },
+    { "source": "algs4-digraph" },
+    { "source": "wiki-tarjan-scc" }
+  ]
+}

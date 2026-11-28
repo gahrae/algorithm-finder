@@ -1,0 +1,34 @@
+{
+  "id": "mulberry32",
+  "problem": "random-numbers",
+  "name": "Mulberry32",
+  "primarySource": "bryc-prngs",
+  "draftedBy": "ai",
+  "summary": "Add a large odd constant to a 32-bit counter, then scramble the counter with multiply and XOR-shift steps. The counter guarantees a long period; the scrambling makes the outputs look random.",
+  "intuition": [
+    "It splits the job in two. The state only counts upward in steps of 0x6D2B79F5, and because that step is odd, the counter runs through all 2³² values before repeating. All the randomness comes from the output function that scrambles the counter.",
+    "That is the same idea as the counter-based generators Wikipedia describes, where the output is a fixed function of a counter [@wiki-prng|Counter-based RNGs]. This site uses Mulberry32 to make its own example inputs repeatable."
+  ],
+  "complexity": {
+    "time": "O(1) per number",
+    "space": "O(1): one 32-bit number",
+    "reasoning": "One addition and a handful of multiplications, XORs and shifts per output."
+  },
+  "guarantee": "The counter has period 2³². bryc reports that its author says it passes all tests of gjrand, but also that the author later found it skips about a third of all 32-bit output values, and suggested SplitMix32 for serious use [@bryc-prngs|Mulberry32].",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "A small, fast seeded generator in JavaScript, for things like games, demos and repeatable test data.",
+  "worksWell": [
+    { "text": "5,000 die rolls: chi-squared 6.0, and odd/even switches 50.1% of the time.", "preset": "dice-5000", "compare": ["lcg"] },
+    { "text": "bryc lists it with sfc32 as one of the best JavaScript generators for speed and statistical quality [@bryc-prngs|Table of PRNGs]." }
+  ],
+  "fallsShort": [
+    { "text": "Only 2³² states, so a period of about 4 billion, which bryc notes is far less than generators with 128-bit state [@bryc-prngs|Mulberry32]." },
+    { "text": "A good generator can still give an uneven-looking sample: on 1,200 rolls from seed 42 its chi-squared value is 9.31, the highest of the three 32-bit generators, though still under 11.07. One test on one sample says little either way.", "preset": "dice-1200", "compare": ["lcg", "xorshift"] }
+  ],
+  "correctness": "Adding an odd constant mod 2³² is a permutation that cycles through all 2³² counter values, so the state repeats only after 2³² steps. Every output is a 32-bit integer divided by 2³², so it lies in [0, 1).",
+  "history": "Written by Tommy Ettinger in 2017 as a minimal 32-bit generator originally meant for embedded use; bryc's notes give the JavaScript version used here [@bryc-prngs|Mulberry32].",
+  "learnMore": [
+    { "source": "bryc-prngs", "locator": "Mulberry32" }
+  ]
+}

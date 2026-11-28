@@ -1,0 +1,54 @@
+{
+  "id": "greedy",
+  "problem": "edge-coloring",
+  "name": "Greedy edge colouring (input order)",
+  "primarySource": "wiki-edge-coloring",
+  "draftedBy": "ai",
+  "summary": "Take the edges one at a time in the order given, and give each the lowest-numbered colour not already used by an edge at either of its ends.",
+  "intuition": [
+    "An edge uv touches at most Δ − 1 other edges at u and Δ − 1 at v, so one of the first 2Δ − 1 colours is always free. That is the most it can ever need [@wiki-edge-coloring|Algorithms that use more than the optimal number of colors].",
+    "Its strength is that it never looks ahead: each edge is coloured using only the edges seen so far. That makes it usable when edges arrive one by one, where no method can guarantee better than twice the optimum [@wiki-edge-coloring|Algorithms that use more than the optimal number of colors]."
+  ],
+  "complexity": {
+    "time": "O(E · Δ)",
+    "space": "O(E)",
+    "reasoning": "For each edge it looks at the other edges at its two ends, at most 2Δ of them."
+  },
+  "guarantee": "Always a proper colouring, with at most 2Δ − 1 colours, which can be nearly twice the minimum.",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "Edges arrive one at a time (online), or any valid schedule will do.",
+  "worksWell": [
+    {
+      "text": "On the 14-team league it happens to reach Δ = 6 colours, the minimum, while Misra–Gries uses 7.",
+      "preset": "league",
+      "compare": [
+        "misra-gries"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It can use as many as 2Δ − 1 colours [@wiki-edge-coloring|Algorithms that use more than the optimal number of colors], and the round robin for 9 teams, listed pair by pair, reaches exactly that: 15 colours where 9 are enough. Misra–Gries uses 9.",
+      "preset": "round-robin-9",
+      "compare": [
+        "misra-gries"
+      ]
+    },
+    {
+      "text": "Even a path, which needs only 2 colours, gets 3 if its middle edges come last.",
+      "preset": "bad-path",
+      "compare": [
+        "backtracking"
+      ]
+    }
+  ],
+  "correctness": "Each edge takes a colour that no coloured edge at either end has, and later edges avoid its colour in turn, so no two edges at a vertex share a colour. An edge has at most 2Δ − 2 neighbouring edges, so a colour among the first 2Δ − 1 is always free.",
+  "history": "The edge version of greedy colouring. Its online behaviour is well understood: a competitive ratio of 2, and no online method does better [@wiki-edge-coloring|Algorithms that use more than the optimal number of colors].",
+  "learnMore": [
+    {
+      "source": "wiki-edge-coloring",
+      "locator": "Algorithms that use more than the optimal number of colors"
+    }
+  ]
+}

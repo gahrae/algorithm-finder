@@ -1,0 +1,56 @@
+{
+  "id": "bron-kerbosch",
+  "problem": "clique",
+  "name": "Bron–Kerbosch (no pivot)",
+  "primarySource": "wiki-bron-kerbosch",
+  "draftedBy": "ai",
+  "summary": "Backtracking that lists every maximal clique: grow a clique R one vertex at a time from the candidates P that are joined to all of R, and remember in X the vertices already tried so the same clique is not reported twice. The largest clique listed is the answer.",
+  "intuition": [
+    "R is the clique being built, P holds the vertices that could still join it, and X holds vertices that could join but were already explored. When P and X are both empty, R can't grow and hasn't been seen before, so it is a maximal clique [@wiki-bron-kerbosch|Without pivoting].",
+    "Every maximum clique is maximal, so listing all maximal cliques and keeping the largest solves the maximum clique problem [@wiki-clique-problem|Finding maximum cliques in arbitrary graphs].",
+    "Without a pivot it makes one call for every clique in the graph, maximal or not [@wiki-bron-kerbosch|With pivoting]."
+  ],
+  "complexity": {
+    "time": "Exponential: one call per clique in the graph",
+    "space": "O(n²) for the sets along the recursion",
+    "reasoning": "Each call corresponds to a different clique R, so the number of calls equals the number of cliques, which can be far more than the number of maximal ones. On the 12-vertex graph with four groups of three, that is 4⁴ = 256 cliques (counting the empty one), and it makes 256 calls."
+  },
+  "guarantee": "Exact: lists every maximal clique and returns a largest one. Limited here to 50 vertices and 2,000,000 calls.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "For learning, or when you need every maximal clique and the graph is small. Prefer the pivoting version in practice.",
+  "worksWell": [
+    {
+      "text": "Small social graphs: on the twelve friends it lists all 9 maximal cliques in 58 calls and finds the group of five.",
+      "preset": "friends"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It makes a call for every clique, not just the maximal ones: 256 calls on the four groups of three, against 121 with pivoting, for the same 81 maximal cliques.",
+      "preset": "moon-moser",
+      "compare": [
+        "bron-kerbosch-pivot"
+      ]
+    },
+    {
+      "text": "On a random graph with half the pairs joined it makes 234 calls to find 50 maximal cliques; pivoting needs 92.",
+      "preset": "random-20",
+      "compare": [
+        "bron-kerbosch-pivot"
+      ]
+    }
+  ],
+  "correctness": "Each maximal clique is reached by some branch that adds its vertices one at a time, and a vertex moves to X only after every clique through it in that branch has been explored, so no maximal clique is skipped or reported twice. A clique that is not maximal always leaves a vertex in P or X, so it is never reported.",
+  "history": "Designed by Coenraad Bron and Joep Kerbosch and published in 1973. Akkoyunlu published an algorithm the same year that generates the same search tree [@wiki-bron-kerbosch].",
+  "learnMore": [
+    {
+      "source": "wiki-bron-kerbosch",
+      "locator": "Without pivoting"
+    },
+    {
+      "source": "wiki-clique-problem",
+      "locator": "Listing all maximal cliques"
+    }
+  ]
+}

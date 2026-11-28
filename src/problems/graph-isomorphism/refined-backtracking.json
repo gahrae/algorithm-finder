@@ -1,0 +1,57 @@
+{
+  "id": "refined-backtracking",
+  "problem": "graph-isomorphism",
+  "name": "Colour refinement, then backtracking",
+  "primarySource": "wiki-colour-refinement",
+  "draftedBy": "ai",
+  "summary": "Run colour refinement first. If the colour counts differ, answer no. Otherwise backtrack as before, but let each vertex map only to vertices of its own refined colour.",
+  "intuition": [
+    "Refined colours are a much stronger filter than degrees: an isomorphism must keep them, so a vertex can only go to a vertex of the same colour [@wiki-colour-refinement|Graph Isomorphism].",
+    "The search then fixes the cases refinement alone cannot settle, so the answer is always definite."
+  ],
+  "complexity": {
+    "time": "Exponential in the worst case",
+    "space": "O(n²)",
+    "reasoning": "Refinement is cheap [@wiki-colour-refinement|Complexity], but on graphs where it splits nothing, such as regular graphs, the search is no better than plain backtracking. This page stops after 1,000,000 search steps."
+  },
+  "guarantee": "Exact: always the right answer when it finishes.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "The best of the methods here: refinement handles the easy cases, search the rest.",
+  "worksWell": [
+    {
+      "text": "On the random graph each vertex has its own colour, so the search goes straight to the answer: 12 steps, against 26 with degree pruning.",
+      "preset": "random-12",
+      "compare": [
+        "degree-backtracking"
+      ]
+    },
+    {
+      "text": "When colour counts differ it answers no with no search at all.",
+      "preset": "different-degrees",
+      "compare": [
+        "brute-force"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "The rook's graph and the Shrikhande graph are both regular, so refinement gives every vertex the same colour and the search is as long as with degrees alone: 4,096 steps.",
+      "preset": "rook-shrikhande",
+      "compare": [
+        "degree-backtracking"
+      ]
+    }
+  ],
+  "correctness": "Every isomorphism preserves refined colours, so restricting candidates to the same colour never loses one. The rest is the same exhaustive backtracking as with degrees.",
+  "history": "Refinement and search are often combined: colour refinement is used as a subroutine for graph isomorphism testing [@wiki-colour-refinement|Graph Isomorphism], and Skiena's repository rates the tool nauty highest of the implementations it lists [@skiena-repo-graph-isomorphism].",
+  "learnMore": [
+    {
+      "source": "wiki-colour-refinement",
+      "locator": "Graph Isomorphism"
+    },
+    {
+      "source": "skiena-repo-graph-isomorphism"
+    }
+  ]
+}

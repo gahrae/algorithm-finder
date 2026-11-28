@@ -1,0 +1,35 @@
+{
+  "id": "zeller",
+  "problem": "calendar-calculations",
+  "name": "Zeller's congruence",
+  "primarySource": "wiki-zeller",
+  "draftedBy": "ai",
+  "summary": "Treat January and February as months 13 and 14 of the previous year, then add up a few terms for the day, month, year and century and take the remainder mod 7.",
+  "intuition": [
+    "Each term accounts for one way the weekday moves: one day per day of the month, one per year (365 mod 7 = 1), one more per leap year, and a correction per century [@wiki-zeller|Analysis].",
+    "Starting the year in March puts the awkward February at the end, so the month lengths before any date follow a regular pattern that ⌊13(m + 1)/5⌋ captures [@wiki-zeller|Analysis]."
+  ],
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(1)",
+    "reasoning": "A fixed handful of additions, divisions and one remainder, whatever the date."
+  },
+  "guarantee": "Exact for every date in the proleptic Gregorian calendar (a separate version of the formula covers the Julian calendar) [@wiki-zeller|Formula].",
+  "exact": true,
+  "ease": "Easy (once the month shift is understood)",
+  "chooseWhen": "You need one weekday in code with no tables or loops.",
+  "worksWell": [
+    { "text": "Constant work for any date: 31 December 9999 takes the same few operations as any other, while counting days takes 10,009 loop steps.", "preset": "far-future", "compare": ["count-days"] },
+    { "text": "1 January 2000 counts as month 13 of 1999, as in Wikipedia's worked example, and gives Saturday [@wiki-zeller|Examples].", "preset": "y2k" }
+  ],
+  "fallsShort": [
+    { "text": "The textbook formula subtracts 2J, which can make the total negative: −24 for 1 March 2000. Most programming languages, JavaScript included, return a negative remainder (−24 % 7 is −3), giving a wrong weekday unless the formula is rewritten with +5J, as this code does [@wiki-zeller|Basic modification].", "preset": "march-2000" },
+    { "text": "It answers only the weekday. To find the number of days between two dates you need day numbers, which counting days produces (730,120 for 1 January 2000).", "preset": "y2k", "compare": ["count-days"] }
+  ],
+  "correctness": "Each term is the shift in weekday caused by one part of the date: q for the day, ⌊13(m + 1)/5⌋ for the months since March, K + ⌊K/4⌋ for the years and leap years in the century, and ⌊J/4⌋ + 5J for whole centuries (5J ≡ −2J mod 7). Their sum mod 7 is the weekday, with 0 meaning Saturday [@wiki-zeller|Analysis].",
+  "history": "Devised by Christian Zeller in the 19th century, for both the Julian and Gregorian calendars [@wiki-zeller].",
+  "learnMore": [
+    { "source": "wiki-zeller" },
+    { "source": "wiki-day-of-week", "locator": "Zeller's algorithm" }
+  ]
+}

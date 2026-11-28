@@ -1,0 +1,21 @@
+{
+  "skiena-repo-primality": {
+    "title": "Factoring and Primality Testing",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Factoring_and_Primality_Testing.html",
+    "free": true,
+    "kind": "web"
+  },
+  "cp-primality": { "title": "Primality tests", "authors": "cp-algorithms", "url": "https://cp-algorithms.com/algebra/primality_tests.html", "free": true, "kind": "web" },
+  "cp-factorization": { "title": "Integer factorization", "authors": "cp-algorithms", "url": "https://cp-algorithms.com/algebra/factorization.html", "free": true, "kind": "web" },
+  "wiki-trial-division": { "title": "Trial division", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Trial_division", "free": true, "kind": "encyclopedia" },
+  "wiki-fermat-test": { "title": "Fermat primality test", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Fermat_primality_test", "free": true, "kind": "encyclopedia" },
+  "wiki-miller-rabin": { "title": "Miller–Rabin primality test", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test", "free": true, "kind": "encyclopedia" },
+  "wiki-pollard-rho": { "title": "Pollard's rho algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Pollard%27s_rho_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-carmichael": { "title": "Carmichael number", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Carmichael_number", "free": true, "kind": "encyclopedia" },
+  "wiki-primality-test": { "title": "Primality test", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Primality_test", "free": true, "kind": "encyclopedia" },
+  "wiki-integer-factorization": { "title": "Integer factorization", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Integer_factorization", "free": true, "kind": "encyclopedia" },
+  "mdn-bigint": { "title": "BigInt", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt", "free": true, "kind": "docs" },
+  "bigint-crypto-utils": { "title": "bigint-crypto-utils", "authors": "Juan Hernández Serrano", "url": "https://github.com/juanelas/bigint-crypto-utils", "free": true, "kind": "software" }
+}

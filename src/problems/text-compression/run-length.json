@@ -1,0 +1,34 @@
+{
+  "id": "run-length",
+  "problem": "text-compression",
+  "name": "Run-length encoding",
+  "primarySource": "wiki-run-length-encoding",
+  "draftedBy": "ai",
+  "summary": "Replace each run of one repeated character with that character and a count of how many times it repeats.",
+  "intuition": [
+    "A row of a scanned page is mostly white with a few black marks. Instead of storing sixty white pixels, store \"white, 60\" [@wiki-run-length-encoding].",
+    "Here each run costs 16 bits: 8 for the character and 8 for the count, so a run can be up to 255 long. A run of length one therefore costs twice what the character did."
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)",
+    "reasoning": "One pass over the text, looking at each character once. The output has one pair per run, at most n pairs [@wiki-run-length-encoding|Algorithm]."
+  },
+  "guarantee": "Lossless. Compresses only when runs are long on average; otherwise it can double the size.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "The data has long runs of the same value, such as simple images, icons or fax pages.",
+  "worksWell": [
+    { "text": "Long runs: 5 runs cover 180 characters, so the 1,440-bit text shrinks to 80 bits. Huffman needs 199 bits, because it can't spend less than one bit per character.", "preset": "runs", "compare": ["huffman"] }
+  ],
+  "fallsShort": [
+    { "text": "Ordinary text: an 85-character sentence has 82 runs, so the output is 1,312 bits, almost twice the original 680. Huffman coding needs 635. Wikipedia warns that without many runs RLE can increase the file size [@wiki-run-length-encoding].", "preset": "english", "compare": ["huffman"] },
+    { "text": "A repeated phrase has no runs at all, so the size exactly doubles (1,920 bits from 960). Repeats of whole phrases need a dictionary method such as LZ77.", "preset": "repeated", "compare": ["lz77"] }
+  ],
+  "correctness": "Each pair (c, k) stands for exactly k copies of c, and the pairs are written in text order, so writing each run back out in turn rebuilds the text. The page checks this by decoding every answer.",
+  "history": "Run-length schemes were used to transmit analogue television signals as early as 1967, and the method was patented by Hitachi in 1983. Formats such as PackBits (MacPaint), PCX and TGA use it [@wiki-run-length-encoding|History and applications].",
+  "learnMore": [
+    { "source": "wiki-run-length-encoding" },
+    { "source": "algs4-compression", "locator": "Run length encoding" }
+  ]
+}

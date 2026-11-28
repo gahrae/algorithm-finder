@@ -1,0 +1,63 @@
+{
+  "id": "exact-convex",
+  "problem": "polygon-partitioning",
+  "name": "Fewest convex pieces (exhaustive search)",
+  "primarySource": "wiki-polygon-partition",
+  "draftedBy": "ai",
+  "summary": "Try every set of non-crossing diagonals, smallest sets first, and stop at the first set that leaves every piece convex.",
+  "intuition": [
+    "The pieces are convex exactly when no corner of any piece has an angle over 180°. Convex corners of the polygon are fine whatever you do, so only the reflex corners need fixing, and each must have at least one diagonal splitting its angle.",
+    "A diagonal has two ends, so it can fix at most two reflex corners. With r reflex corners you need at least ⌈r / 2⌉ diagonals, and that is where the search starts.",
+    "A diagonal between two convex corners never helps: removing it from a valid partition leaves the angles at both ends below 180°. So only diagonals that touch a reflex corner are tried."
+  ],
+  "complexity": {
+    "time": "Exponential in the number of candidate diagonals",
+    "space": "O(n²)",
+    "reasoning": "The number of sets of non-crossing diagonals grows exponentially with n, so the search is limited to 12 corners. For larger inputs there are exact polynomial methods: Greene's dynamic programming takes O(n⁴) time and O(n³) space [@cgal-partition-2|Convex Partitioning], and Keil and Snoeyink's takes O(n³) [@polypartition]."
+  },
+  "guarantee": "Exact: the fewest convex pieces whose corners are corners of the polygon. Allowing new corners (Steiner points) is a different problem; in related partition problems it can give fewer pieces [@wiki-polygon-partition|Partition a polygon into convex quadrilaterals].",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "The polygon is small and you need the true minimum, or you want to check another method's answer.",
+  "worksWell": [
+    {
+      "text": "The star: it finds 4 convex pieces, one fewer than Hertel–Mehlhorn, after trying 87 sets of diagonals.",
+      "preset": "star",
+      "compare": [
+        "hertel-mehlhorn"
+      ]
+    },
+    {
+      "text": "Simple shapes are quick: the L-shaped room needs 2 sets tried to confirm that 2 pieces is the minimum.",
+      "preset": "room"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It does far more work than it needs to when a quick method is already optimal: 172 sets tried on the comb to reach the same 4 pieces Hertel–Mehlhorn finds in one pass.",
+      "preset": "comb",
+      "compare": [
+        "hertel-mehlhorn"
+      ]
+    },
+    {
+      "text": "It refuses inputs over 12 corners: the 24-corner comb is too large.",
+      "preset": "comb-big"
+    }
+  ],
+  "correctness": "A set of non-crossing diagonals cuts the polygon into pieces whose angles are the angles between consecutive edges and diagonals at each corner. All pieces are convex exactly when each of those angles is at most 180°. The search checks this for every set of k diagonals, for k = ⌈r / 2⌉, ⌈r / 2⌉ + 1, and so on, so the first set it accepts has the fewest diagonals, and k diagonals always give k + 1 pieces.",
+  "history": "Finding the fewest convex pieces using only the polygon's corners is a classic problem with exact and approximate algorithms [@wiki-polygon-partition|Partition a polygon into convex polygons]. Daniel Greene published a dynamic programming solution in 1983 [@cgal-partition-2-refs]. This exhaustive search is a simple checker for small inputs, not a published method.",
+  "learnMore": [
+    {
+      "source": "wiki-polygon-partition",
+      "locator": "Partition a polygon into convex polygons"
+    },
+    {
+      "source": "cgal-partition-2",
+      "locator": "Convex Partitioning"
+    },
+    {
+      "source": "polypartition"
+    }
+  ]
+}

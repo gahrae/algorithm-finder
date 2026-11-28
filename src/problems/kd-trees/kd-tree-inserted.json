@@ -1,0 +1,30 @@
+{
+  "id": "kd-tree-inserted",
+  "problem": "kd-trees",
+  "name": "kd-tree (points inserted one by one)",
+  "primarySource": "wiki-kd-tree",
+  "draftedBy": "ai",
+  "summary": "Build the kd-tree by inserting the points in the order they arrive, as in a plain binary search tree, alternating the split axis by depth. Search it the same way.",
+  "intuition": [
+    "Insertion walks down from the root, going left or right of each split line, and hangs the new point where the walk falls off the tree [@wiki-kd-tree|Adding elements]. No sorting is needed, and points can be added later.",
+    "But like a plain binary search tree, the shape depends on the order. Points that arrive already sorted produce a long thin tree, and searches get slower [@skiena-repo-kd]."
+  ],
+  "complexity": {
+    "time": "Build O(n log n) on average, O(n²) worst; query O(log n) on average, O(n) worst",
+    "space": "O(n)",
+    "reasoning": "Each insertion follows one path. Adding points this way can unbalance the tree and degrade nearest-neighbour searches, which then need rebalancing [@wiki-kd-tree|Adding elements]."
+  },
+  "guarantee": "Exact. Speed depends on the order the points arrive in.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Points arrive over time in no particular order, and rebuilding the tree each time is too costly.",
+  "worksWell": [
+    { "text": "Random order gives a reasonable tree: depth 11 for 80 points, 15 distances for the query, and 474 build comparisons against 1,226 for the median tree.", "preset": "random-80", "compare": ["kd-tree"] }
+  ],
+  "fallsShort": [
+    { "text": "Points that arrive in order along a curve make a tree of depth 29 for 40 points: the query measures 20 distances and the build takes 578 comparisons, against depth 6, 13 distances and 306 comparisons for the median tree.", "preset": "sorted", "compare": ["kd-tree"] }
+  ],
+  "correctness": "Insertion keeps the same rule as the median tree (smaller on the left of each split, the rest on the right), so the same search, with the same safe pruning, finds the nearest point.",
+  "history": "Skiena notes that kd-trees built by inserting points incrementally can become seriously unbalanced [@skiena-repo-kd].",
+  "learnMore": [{ "source": "wiki-kd-tree", "locator": "Adding elements" }]
+}

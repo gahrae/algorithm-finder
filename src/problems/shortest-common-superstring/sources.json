@@ -1,0 +1,33 @@
+{
+  "skiena-repo-shortest-common-superstring": {
+    "title": "Shortest Common Superstring",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Shortest_Common_Superstring.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-shortest-common-supersequence": {
+    "title": "Shortest common supersequence (section: Shortest common superstring)",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Shortest_common_supersequence",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-sequence-assembly": {
+    "title": "Sequence assembly",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Sequence_assembly",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "erickson-dynprog": {
+    "title": "Dynamic Programming",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms, chapter 3 (free textbook)",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf",
+    "free": true,
+    "kind": "book"
+  }
+}

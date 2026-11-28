@@ -1,0 +1,70 @@
+{
+  "skiena-repo-triangulation": {
+    "title": "Triangulation",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Triangulation.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-point-set-triangulation": {
+    "title": "Point-set triangulation",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Point-set_triangulation",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-delaunay-triangulation": {
+    "title": "Delaunay triangulation",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Delaunay_triangulation",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-bowyer-watson": {
+    "title": "Bowyer–Watson algorithm",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bowyer%E2%80%93Watson_algorithm",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-polygon-triangulation": {
+    "title": "Polygon triangulation",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Polygon_triangulation",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "delaunator": {
+    "title": "Delaunator",
+    "authors": "Mapbox (Vladimir Agafonkin and contributors)",
+    "url": "https://github.com/mapbox/delaunator",
+    "free": true,
+    "kind": "code"
+  },
+  "earcut": {
+    "title": "Earcut",
+    "authors": "Mapbox (Vladimir Agafonkin and contributors)",
+    "url": "https://github.com/mapbox/earcut",
+    "free": true,
+    "kind": "code"
+  },
+  "shewchuk-robust": {
+    "title": "Adaptive Precision Floating-Point Arithmetic and Fast Robust Geometric Predicates",
+    "authors": "Jonathan Richard Shewchuk",
+    "year": 1997,
+    "in": "Discrete & Computational Geometry 18(3)",
+    "url": "https://people.eecs.berkeley.edu/~jrs/papers/robustr.pdf",
+    "free": true,
+    "kind": "paper"
+  },
+  "deberg-cgaa": {
+    "title": "Computational Geometry: Algorithms and Applications, 3rd edition",
+    "authors": "Mark de Berg, Otfried Cheong, Marc van Kreveld and Mark Overmars",
+    "year": 2008,
+    "in": "Springer",
+    "free": false,
+    "kind": "book",
+    "note": "Not free. Cited for further reading; nothing on this site is copied from it."
+  }
+}

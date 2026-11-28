@@ -1,0 +1,35 @@
+{
+  "id": "simplex-bland",
+  "problem": "linear-programming",
+  "name": "Simplex (Bland's rule)",
+  "primarySource": "wiki-bland",
+  "draftedBy": "ai",
+  "summary": "The simplex method with Bland's pivot rule: always enter the lowest-numbered variable that improves the objective, and break ties in the ratio test by the lowest-numbered variable.",
+  "intuition": [
+    "On degenerate problems, where several constraints pass through one corner, the ordinary simplex method can change basis without moving and, in rare cases, cycle forever. Bland's rule makes that impossible [@wiki-bland].",
+    "The price is that it ignores how much each variable would improve the objective, so it can take a long way round."
+  ],
+  "complexity": {
+    "time": "Exponential in the worst case",
+    "space": "O(nd)",
+    "reasoning": "Each pivot costs the same as with Dantzig's rule. Bland's rule is theoretically important but inefficient in practice [@wiki-bland]. Here: 16 pivots on the 16-sided region where Dantzig's rule needs 2."
+  },
+  "guarantee": "Exact (up to rounding). Never cycles, so it always terminates [@wiki-simplex|Degeneracy: stalling and cycling].",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Degenerate problems where termination must be guaranteed.",
+  "worksWell": [
+    { "text": "A degenerate corner, where three constraint lines meet at (2, 2): it terminates there after 2 pivots. Cycling is rare in practice, but this rule rules it out [@wiki-simplex|Degeneracy: stalling and cycling].", "preset": "degenerate" },
+    { "text": "When the lowest-numbered variable happens to be a good choice it matches Dantzig's rule: 9 pivots each for the objective x + y.", "preset": "many-sides-diagonal", "compare": ["simplex"] }
+  ],
+  "fallsShort": [
+    { "text": "It starts along x because x comes first, though y is worth ten times more: 16 pivots round the boundary against 2 for Dantzig's rule [@wiki-bland].", "preset": "many-sides", "compare": ["simplex"] },
+    { "text": "Even the small product-mix example takes 3 pivots against 2.", "preset": "factory", "compare": ["simplex"] }
+  ],
+  "correctness": "As for any simplex variant, a feasible corner with no improving direction is optimal. Bland proved that with this choice of entering and leaving variables no basis repeats, so the method terminates [@wiki-bland].",
+  "history": "Developed by Robert G. Bland while he was a research fellow at the Center for Operations Research and Econometrics in Belgium, and published in 1977 [@wiki-bland].",
+  "learnMore": [
+    { "source": "wiki-bland" },
+    { "source": "wiki-simplex", "locator": "Degeneracy: stalling and cycling" }
+  ]
+}

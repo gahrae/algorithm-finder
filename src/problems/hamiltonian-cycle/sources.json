@@ -1,0 +1,63 @@
+{
+  "erickson-nphard": {
+    "title": "Chapter 12: NP-Hardness",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/12-nphard.pdf",
+    "free": true,
+    "kind": "book-chapter"
+  },
+  "skiena-repo-hamiltonian-cycle": {
+    "title": "Hamiltonian Cycle",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Hamiltonian_Cycle.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-hamiltonian-path-problem": {
+    "title": "Hamiltonian path problem",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hamiltonian_path_problem",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-hamiltonian-path": {
+    "title": "Hamiltonian path",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hamiltonian_path",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-petersen-graph": {
+    "title": "Petersen graph",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Petersen_graph",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-knights-tour": {
+    "title": "Knight's tour",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Knight%27s_tour",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-icosian-game": {
+    "title": "Icosian game",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Icosian_game",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "erickson-backtracking": {
+    "title": "Chapter 2: Backtracking",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/02-backtracking.pdf",
+    "free": true,
+    "kind": "book-chapter"
+  }
+}

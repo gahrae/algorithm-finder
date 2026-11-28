@@ -1,0 +1,70 @@
+{
+  "skiena-repo-intersection-detection": {
+    "title": "Intersection Detection",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Intersection_Detection.html",
+    "free": true,
+    "kind": "web"
+  },
+  "shamos-hoey-1976": {
+    "title": "Geometric Intersection Problems",
+    "authors": "Michael Ian Shamos and Dan Hoey",
+    "year": 1976,
+    "in": "17th Annual Symposium on Foundations of Computer Science",
+    "url": "http://euro.ecom.cmu.edu/people/faculty/mshamos/1976GeometricIntersection.pdf",
+    "free": true,
+    "kind": "paper"
+  },
+  "cp-intersecting-segments": {
+    "title": "Search for a pair of intersecting segments",
+    "authors": "cp-algorithms",
+    "url": "https://cp-algorithms.com/geometry/intersecting_segments.html",
+    "free": true,
+    "kind": "web"
+  },
+  "cp-check-segments-intersection": {
+    "title": "Check if two segments intersect",
+    "authors": "cp-algorithms",
+    "url": "https://cp-algorithms.com/geometry/check-segments-intersection.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-bentley-ottmann": {
+    "title": "Bentley–Ottmann algorithm",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bentley%E2%80%93Ottmann_algorithm",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-multiple-segment-intersection": {
+    "title": "Multiple line segment intersection",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Multiple_line_segment_intersection",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-sweep-and-prune": {
+    "title": "Sweep and prune",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Sweep_and_prune",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "isect": {
+    "title": "isect: intersection detection library",
+    "authors": "Andrei Kashcha",
+    "url": "https://github.com/anvaka/isect",
+    "free": true,
+    "kind": "code"
+  },
+  "deberg-cgaa": {
+    "title": "Computational Geometry: Algorithms and Applications, 3rd edition",
+    "authors": "Mark de Berg, Otfried Cheong, Marc van Kreveld and Mark Overmars",
+    "year": 2008,
+    "in": "Springer",
+    "free": false,
+    "kind": "book",
+    "note": "Not free. Cited for further reading; nothing on this site is copied from it."
+  }
+}

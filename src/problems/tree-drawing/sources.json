@@ -1,0 +1,35 @@
+{
+  "skiena-repo-trees": {
+    "title": "Drawing Trees",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Drawing_Trees.html",
+    "free": true,
+    "kind": "web"
+  },
+  "rusu-trees": {
+    "title": "Tree Drawing Algorithms",
+    "authors": "Adrian Rusu",
+    "year": 2013,
+    "in": "Handbook of Graph Drawing and Visualization, ed. Roberto Tamassia (chapter hosted by the editor)",
+    "url": "https://cs.brown.edu/people/rtamassi/gdhandbook/chapters/trees.pdf",
+    "free": true,
+    "kind": "book-chapter"
+  },
+  "mill-trees": {
+    "title": "Drawing Presentable Trees",
+    "authors": "Bill Mill",
+    "url": "https://llimllib.github.io/pymag-trees/",
+    "free": true,
+    "kind": "web",
+    "note": "A readable walk from Knuth's layout through Wetherell and Shannon, Reingold and Tilford, and Walker's algorithm as improved by Buchheim and others."
+  },
+  "wiki-radial-tree": { "title": "Radial tree", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Radial_tree", "free": true, "kind": "encyclopedia" },
+  "d3-tree": {
+    "title": "d3-hierarchy: Tree",
+    "authors": "Mike Bostock and D3 contributors",
+    "url": "https://d3js.org/d3-hierarchy/tree",
+    "free": true,
+    "kind": "docs"
+  }
+}

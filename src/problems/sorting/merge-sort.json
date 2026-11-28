@@ -1,0 +1,35 @@
+{
+  "id": "merge-sort",
+  "problem": "sorting",
+  "name": "Merge sort",
+  "primarySource": "erickson-recursion",
+  "summary": "Split the list in half, sort each half, then merge the two sorted halves by repeatedly taking the smaller front item.",
+  "intuition": [
+    "Merging two sorted lists is easy: compare their front items and take the smaller one. Merge sort turns sorting into many small merges [@erickson-recursion|Mergesort].",
+    "The splitting never depends on the values, so the work is about the same for every input order."
+  ],
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)",
+    "reasoning": "Each level of splitting merges n items in total, and there are about log₂ n levels, so T(n) = 2T(n/2) + O(n) = O(n log n) [@erickson-recursion|Mergesort]. It uses an extra array as large as the input."
+  },
+  "guarantee": "Exact. Stable [@wiki-merge-sort]. Asymptotically optimal among comparison sorts: no comparison sort can guarantee fewer than about n log₂ n comparisons [@algs4-mergesort].",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "You need a guaranteed O(n log n), or a stable sort.",
+  "worksWell": [
+    { "text": "Every input order costs about the same: compare its comparison counts on random, sorted and reversed lists.", "preset": "reversed", "compare": ["insertion-sort"] },
+    { "text": "Larger random lists: 302 comparisons for 64 items, against 1,078 for insertion sort.", "preset": "random-64", "compare": ["insertion-sort"] }
+  ],
+  "fallsShort": [
+    { "text": "It needs an extra array as large as the input (the aux row in the drawing). Heapsort and quicksort sort in place.", "preset": "random-16", "compare": ["heapsort"] },
+    { "text": "On already sorted input it still does all its merging, while insertion sort finishes in one pass.", "preset": "sorted", "compare": ["insertion-sort"] }
+  ],
+  "correctness": "By induction on the length: each half is sorted by the recursive calls, and merging two sorted lists by always taking the smaller front item produces a sorted list containing both [@erickson-recursion|Mergesort]. Taking the left item on ties keeps equal items in their original order, which makes it stable.",
+  "history": "Invented by John von Neumann in 1945; Goldstine and von Neumann described the bottom-up version in a 1948 report [@wiki-merge-sort].",
+  "learnMore": [
+    { "source": "erickson-recursion", "locator": "Mergesort" },
+    { "source": "algs4-mergesort" },
+    { "source": "wiki-merge-sort" }
+  ]
+}

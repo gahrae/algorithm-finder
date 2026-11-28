@@ -1,0 +1,56 @@
+{
+  "skiena-repo-approximate-string-matching": {
+    "title": "Approximate String Matching",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Approximate_String_Matching.html",
+    "free": true,
+    "kind": "web"
+  },
+  "navarro-2001": {
+    "title": "A Guided Tour to Approximate String Matching",
+    "authors": "Gonzalo Navarro",
+    "year": 2001,
+    "in": "ACM Computing Surveys 33(1), author's copy",
+    "url": "https://users.dcc.uchile.cl/~gnavarro/ps/acmcs01.1.pdf",
+    "free": true,
+    "kind": "paper"
+  },
+  "erickson-dynprog": {
+    "title": "Dynamic Programming",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms, chapter 3 (free textbook)",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf",
+    "free": true,
+    "kind": "book"
+  },
+  "wiki-approximate-string-matching": {
+    "title": "Approximate string matching",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Approximate_string_matching",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-levenshtein-distance": {
+    "title": "Levenshtein distance",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Levenshtein_distance",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-edit-distance": {
+    "title": "Edit distance",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Edit_distance",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "fusejs": {
+    "title": "Fuse.js: lightweight fuzzy-search library",
+    "authors": "Fuse.js project",
+    "url": "https://www.fusejs.io/",
+    "free": true,
+    "kind": "docs"
+  }
+}

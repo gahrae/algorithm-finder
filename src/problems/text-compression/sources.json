@@ -1,0 +1,11 @@
+{
+  "skiena-repo-text-compression": { "title": "Text Compression", "authors": "Steven Skiena", "in": "The Stony Brook Algorithm Repository", "url": "https://algorist.com/problems/Text_Compression.html", "free": true, "kind": "web" },
+  "algs4-compression": { "title": "Data Compression", "authors": "Robert Sedgewick and Kevin Wayne", "in": "Algorithms, 4th edition, section 5.5 (booksite)", "url": "https://algs4.cs.princeton.edu/55compression/", "free": true, "kind": "web" },
+  "wiki-run-length-encoding": { "title": "Run-length encoding", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Run-length_encoding", "free": true, "kind": "encyclopedia" },
+  "wiki-huffman-coding": { "title": "Huffman coding", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Huffman_coding", "free": true, "kind": "encyclopedia" },
+  "wiki-lz77-and-lz78": { "title": "LZ77 and LZ78", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/LZ77_and_LZ78", "free": true, "kind": "encyclopedia" },
+  "wiki-lempel-ziv-welch": { "title": "Lempel–Ziv–Welch", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Lempel%E2%80%93Ziv%E2%80%93Welch", "free": true, "kind": "encyclopedia" },
+  "mdn-compression-streams": { "title": "Compression Streams API", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Compression_Streams_API", "free": true, "kind": "docs" },
+  "pako": { "title": "pako: zlib port to JavaScript", "authors": "nodeca", "url": "https://github.com/nodeca/pako", "free": true, "kind": "web" },
+  "fflate": { "title": "fflate", "authors": "Arjun Barrett", "url": "https://github.com/101arrowz/fflate", "free": true, "kind": "web" }
+}

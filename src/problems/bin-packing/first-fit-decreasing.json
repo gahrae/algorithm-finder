@@ -1,0 +1,64 @@
+{
+  "id": "first-fit-decreasing",
+  "problem": "bin-packing",
+  "name": "First fit decreasing",
+  "primarySource": "wiki-first-fit-decreasing-bin-packing",
+  "draftedBy": "ai",
+  "summary": "Sort the items from largest to smallest, then run first fit.",
+  "intuition": [
+    "Large items are the hard ones to place, so place them while the bins are empty. Small items are then used to fill the gaps [@wiki-first-fit-decreasing-bin-packing|Description].",
+    "It needs the whole list before it starts, so it is an offline method. That is the price of its much better guarantee [@wiki-bin-packing-problem|Offline algorithms]."
+  ],
+  "complexity": {
+    "time": "O(n log n) to sort, plus first fit",
+    "space": "O(n)",
+    "reasoning": "The sort takes O(n log n). The packing is first fit on the sorted list; this page's version scans bins from the oldest, which is O(n²) in the worst case."
+  },
+  "guarantee": "At most 11/9 OPT + 6/9 bins, and Dósa showed an input that reaches it [@wiki-first-fit-decreasing-bin-packing|Performance analysis]. When the sizes are all powers of 2 it always finds the optimum [@wiki-first-fit-decreasing-bin-packing|Performance with divisible item sizes].",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "You have the whole list in advance and want a good packing quickly.",
+  "worksWell": [
+    {
+      "text": "Small items first, big ones last: sorting puts the big items in first, one per bin, and a small item beside each. 6 bins, the lower bound, against 7 for first fit.",
+      "preset": "small-first",
+      "compare": [
+        "first-fit"
+      ]
+    },
+    {
+      "text": "On 16 random items it uses 8 bins, one fewer than first fit, best fit or next fit.",
+      "preset": "random-16",
+      "compare": [
+        "first-fit"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Dósa's worst case: 8 bins where 6 are enough, exactly 11/9 × 6 + 6/9 [@wiki-first-fit-decreasing-bin-packing|Worst-case example]. Here plain first fit, on the list as given, finds 6.",
+      "preset": "ffd-worst",
+      "compare": [
+        "exact"
+      ]
+    },
+    {
+      "text": "Not always optimal on ordinary inputs either: 8 bins on 16 random items, where the exact search finds 7.",
+      "preset": "random-16",
+      "compare": [
+        "exact"
+      ]
+    }
+  ],
+  "correctness": "The packing is first fit's, which is always valid. The guarantee comes from the sorted order: Erickson's exercise proves a weaker bound, (4 OPT + 1)/3 bins, from two facts about sorted first fit. Every item larger than a third of a bin lands in one of the first OPT bins, and at most OPT − 1 items end up outside them [@erickson-approx|exercise 14(c)]. The tight 11/9 bound needs a much longer argument [@wiki-first-fit-decreasing-bin-packing|Performance analysis].",
+  "history": "Johnson proved FFD ≤ 11/9 OPT + 4 in his 1973 thesis. The additive constant came down step by step until Dósa proved the tight 6/9 in 2007 [@wiki-first-fit-decreasing-bin-packing|Performance analysis].",
+  "learnMore": [
+    {
+      "source": "wiki-first-fit-decreasing-bin-packing"
+    },
+    {
+      "source": "erickson-approx",
+      "locator": "exercise 14(c)"
+    }
+  ]
+}

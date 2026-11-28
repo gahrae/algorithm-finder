@@ -1,0 +1,35 @@
+{
+  "id": "reverse-cuthill-mckee",
+  "problem": "bandwidth-reduction",
+  "name": "Reverse Cuthill–McKee",
+  "primarySource": "wiki-cuthill-mckee",
+  "draftedBy": "ai",
+  "summary": "Compute the Cuthill–McKee order, then number the vertices in the opposite order.",
+  "intuition": [
+    "Reversing an order does not change any distance |p(u) − p(v)|, so the bandwidth is exactly the same as Cuthill–McKee's.",
+    "What changes is elimination. Eliminating a vertex links all its later neighbours together, creating fill-in. Reversed, the hubs reached early in the search come last, so they are eliminated after their neighbours instead of joining them all up. In practice this generally gives less fill-in than the plain order [@wiki-cuthill-mckee]."
+  ],
+  "complexity": {
+    "time": "O(m log n)",
+    "space": "O(n + m)",
+    "reasoning": "Cuthill–McKee plus a reversal, which is O(n)."
+  },
+  "guarantee": "A heuristic. Same bandwidth as Cuthill–McKee; usually less fill-in, but not always less than other orderings.",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "Preparing a sparse symmetric matrix for a direct solver. It is the variant libraries usually ship, for example SciPy [@scipy-rcm].",
+  "worksWell": [
+    { "text": "On the star it causes no fill-in at all, against 21 for Cuthill–McKee: the hub is eliminated last, so removing a spoke never links anything new [@wiki-cuthill-mckee].", "preset": "star", "compare": ["cuthill-mckee"] },
+    { "text": "Less fill-in on the star than the bandwidth-optimal order that exhaustive search returns: 0 against 6.", "preset": "star", "compare": ["brute-force"] }
+  ],
+  "fallsShort": [
+    { "text": "It never improves the bandwidth over Cuthill–McKee: on the star both are 7, while the minimum is 4.", "preset": "star", "compare": ["brute-force"] },
+    { "text": "On the grids the reversal makes no difference to fill-in: 11 on 3 × 4 and 66 on 5 × 6, the same as Cuthill–McKee.", "preset": "grid-5x6", "compare": ["cuthill-mckee"] }
+  ],
+  "correctness": "It is a permutation of a valid ordering, so it is a valid ordering; reversal keeps every edge length, so the bandwidth equals Cuthill–McKee's.",
+  "history": "Due to Alan George and Joseph Liu, who reversed the Cuthill–McKee numbering [@wiki-cuthill-mckee].",
+  "learnMore": [
+    { "source": "wiki-cuthill-mckee" },
+    { "source": "scipy-rcm" }
+  ]
+}

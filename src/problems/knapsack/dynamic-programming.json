@@ -1,0 +1,65 @@
+{
+  "id": "dynamic-programming",
+  "problem": "knapsack",
+  "name": "Dynamic programming over capacity",
+  "primarySource": "wiki-knapsack",
+  "draftedBy": "ai",
+  "summary": "Fill a table where entry [i][c] is the most value you can get from the first i items with capacity c. Each entry either leaves item i out or takes it and adds its value to an earlier entry.",
+  "intuition": [
+    "For the last item there are only two choices: leave it out, or put it in and solve the same problem for the other items with less room. Both smaller problems are entries of the same table, so each one is worked out once and reused [@wiki-knapsack|0-1 knapsack problem].",
+    "Walking back from the bottom-right entry tells you which items were taken: wherever an entry differs from the one above it, that row's item is in the knapsack."
+  ],
+  "complexity": {
+    "time": "O(nC)",
+    "space": "O(nC), or O(C) for the value alone",
+    "reasoning": "There are (n + 1)(C + 1) entries and each takes constant time [@wiki-knapsack|0-1 knapsack problem]. Keeping a single row and filling it from high capacities to low gives the value in O(C) memory [@cp-knapsack|0-1 Knapsack], but the full table is needed to list the items. This is pseudo-polynomial: C is a number in the input, so its size grows with the number of digits, not with n [@wiki-knapsack|Computational complexity]."
+  },
+  "guarantee": "Exact, for whole-number weights and capacity.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Weights are whole numbers and the capacity is moderate (up to millions of table cells).",
+  "worksWell": [
+    {
+      "text": "Many items, small capacity: 24 items and capacity 50 take a table of 1,275 cells, and it finds the optimum of 176. Trying every subset would mean 16,777,216 of them.",
+      "preset": "many-items",
+      "compare": [
+        "brute-force"
+      ]
+    },
+    {
+      "text": "It finds the exact answer where greedy is fooled: 14 on the three-item trap, using 44 table cells.",
+      "preset": "greedy-trap",
+      "compare": [
+        "greedy-ratio"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Large weights: with capacity 10,000 the table has 130,013 cells for just 12 items, while trying all 4,096 subsets is far less work. The cost depends on the size of the capacity, not just on n [@wiki-knapsack|Computational complexity].",
+      "preset": "large-weights",
+      "compare": [
+        "brute-force"
+      ]
+    },
+    {
+      "text": "Weights must be whole numbers. With fractional weights the table has no columns to index, and this demo refuses the input."
+    }
+  ],
+  "correctness": "By induction on i: the best set from the first i items within capacity c either leaves item i out (worth best[i − 1][c]) or includes it (worth value[i] plus the best of the first i − 1 items within c − weight[i]). The table takes the larger of the two, so every entry is optimal, and best[n][C] is the answer [@wiki-knapsack|0-1 knapsack problem].",
+  "history": "Wikipedia presents this recurrence as the pseudo-polynomial dynamic program for 0-1 knapsack, a problem studied since at least 1897 [@wiki-knapsack].",
+  "learnMore": [
+    {
+      "source": "wiki-knapsack",
+      "locator": "Dynamic programming in-advance algorithm"
+    },
+    {
+      "source": "cp-knapsack",
+      "locator": "0-1 Knapsack"
+    },
+    {
+      "source": "clrs",
+      "locator": "section 16.2 (0-1 knapsack, greedy versus dynamic programming)"
+    }
+  ]
+}

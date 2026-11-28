@@ -1,0 +1,36 @@
+{
+  "id": "dfs-each",
+  "problem": "transitive-closure",
+  "name": "Depth-first search from every vertex",
+  "primarySource": "erickson-dfs",
+  "draftedBy": "ai",
+  "summary": "Run a graph search from each vertex in turn. Everything one search marks is a row of the closure.",
+  "intuition": [
+    "If you unmark every vertex and run depth-first search from v, the marked vertices are exactly the ones v can reach [@erickson-dfs|chapter opening]. Doing that once per vertex fills the whole table.",
+    "Each search only walks edges it can actually reach, so a sparse graph costs little. Breadth-first search works just as well [@wiki-transitive-closure|Algorithms]."
+  ],
+  "complexity": {
+    "time": "O(V(V + E))",
+    "space": "O(V²)",
+    "reasoning": "Each of the V searches is O(V + E). Storing the answer takes space proportional to V² [@algs4-digraph|Transitive closure]."
+  },
+  "guarantee": "Exact, for any directed graph.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "The graph is sparse, or you only need the rows for some start vertices.",
+  "worksWell": [
+    { "text": "Sparse graphs: on the 10-vertex chain the searches scan 45 edges in total, against 450 cell updates for Warshall.", "preset": "chain", "compare": ["warshall"] },
+    { "text": "Rows are independent, so you can compute only the start vertices you care about, or compute rows as they are asked for." }
+  ],
+  "fallsShort": [
+    { "text": "Large graphs: the answer alone needs space proportional to V², and the time is V(V + E). Sedgewick and Wayne call it ideal for small or dense digraphs but not for the large ones met in practice [@algs4-digraph|Transitive closure]." },
+    { "text": "Like Warshall it only gives reachability, not which edges are redundant.", "preset": "prerequisites", "compare": ["dag-reduction"] }
+  ],
+  "correctness": "A depth-first search from s marks a vertex only by following an edge from a vertex already reached, so everything marked is reachable from s. Conversely, every vertex on a path from s gets marked, by induction along the path [@erickson-dfs|chapter opening]. Here the start vertex is not marked at the outset, so reach[s][s] is true only when a cycle leads back to s.",
+  "history": "This is a direct use of graph search rather than a named invention. Algs4's TransitiveClosure class works this way [@algs4-digraph|Transitive closure].",
+  "learnMore": [
+    { "source": "erickson-dfs" },
+    { "source": "algs4-digraph", "locator": "Transitive closure" },
+    { "source": "wiki-transitive-closure", "locator": "Algorithms" }
+  ]
+}

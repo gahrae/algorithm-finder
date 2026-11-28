@@ -1,0 +1,31 @@
+{
+  "id": "quick-union",
+  "problem": "set-data-structures",
+  "name": "Quick-union (forest of trees)",
+  "primarySource": "algs4-uf",
+  "draftedBy": "ai",
+  "summary": "Store each set as a tree in which every element points to its parent. Two elements are in the same set when they lead to the same root; merging links one root under the other.",
+  "intuition": [
+    "To find an element's set, follow parent links until reaching a root, an element that is its own parent. Two elements are in the same set if and only if they lead to the same root [@algs4-uf|Quick-union].",
+    "A merge changes a single link, so unions are cheap. But nothing stops the trees from getting tall, and then every find walks a long path."
+  ],
+  "complexity": {
+    "time": "O(height) per operation, n in the worst case",
+    "space": "O(n)",
+    "reasoning": "Find costs 1 plus twice the depth of the element, in array accesses, and union and same-set questions cost two finds (plus 1 for a union that merges) [@algs4-uf|Union-find cost model]. A tree can reach depth n − 1."
+  },
+  "guarantee": "Exact. Fast unions; finds can be linear.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Rarely on its own: weighted quick-union costs one extra array and removes the bad case.",
+  "worksWell": [
+    { "text": "Merging 40 elements into one set: 189 accesses, against 1,677 for quick-find, because each union changes one link instead of relabelling.", "preset": "many-unions", "compare": ["quick-find"] }
+  ],
+  "fallsShort": [
+    { "text": "Joining 0 to each other element in turn makes a single path of height 15, and every find walks it: 367 accesses, against 89 for weighted quick-union.", "preset": "chain", "compare": ["weighted-quick-union"] },
+    { "text": "Random unions left a tree of height 5 on just 12 elements, so 50 finds cost 590 accesses, against 238 for quick-find.", "preset": "many-finds", "compare": ["quick-find"] }
+  ],
+  "correctness": "Following parent links from any element always ends at the root of its tree, and union joins two trees into one by linking a root, so two elements share a root exactly when they are in the same set.",
+  "history": "Disjoint-set forests, sets stored as trees of parent links, were first described by Bernard Galler and Michael Fischer in 1964 [@wiki-disjoint-set|History].",
+  "learnMore": [{ "source": "algs4-uf", "locator": "Quick-union" }, { "source": "wiki-disjoint-set" }]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "grid-astar",
+  "problem": "motion-planning",
+  "name": "Grid + A*",
+  "primarySource": "wiki-motion-planning",
+  "draftedBy": "ai",
+  "summary": "Cover the map with square cells, block every cell an obstacle touches, and search the free cells with A*, moving to any of the 8 neighbours.",
+  "intuition": [
+    "Instead of reasoning about polygons, ask a simpler question for each small square: is anything in the way here? The free squares form a graph, and a graph search such as A* finds a route through it [@wiki-motion-planning|Grid-based search].",
+    "A* adds to each cell's distance so far an estimate of the distance still to go (here the octile distance, the shortest 8-direction route with no obstacles), so it explores towards the goal first [@redblob-astar] [@wiki-astar]."
+  ],
+  "complexity": {
+    "time": "O(N log N) for N cells",
+    "space": "O(N)",
+    "reasoning": "A* with a binary heap handles each of the N cells at most once, with O(log N) per queue operation. N grows as (1/h)^d for cell size h in d dimensions, so halving the cell size in the plane gives four times as many cells [@wiki-motion-planning|Completeness and performance]. Marking blocked cells takes one test per cell against the obstacle edges."
+  },
+  "guarantee": "Shortest among grid paths, not the true shortest path. It can miss gaps narrower than a cell. With a fine enough grid it finds a path whenever one exists (resolution complete) [@wiki-motion-planning|Completeness and performance].",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "Your map is already a grid (an occupancy map or a game level), or you want something simple that works in two or three dimensions.",
+  "worksWell": [
+    { "text": "Simple to set up: each cell is just free or blocked, and A* reaches the goal after expanding 139 of the 464 free cells. Grids are easy to work with but produce many nodes [@redblob-astar].", "preset": "two-boxes" },
+    { "text": "It can say that the grid has no path. Here it expands all 528 reachable cells and stops, which the roadmap method cannot do [@wiki-motion-planning|Sampling-based algorithms].", "preset": "enclosed-goal", "compare": ["prm"] }
+  ],
+  "fallsShort": [
+    { "text": "It only moves in steps of 45 degrees, so even with a clear view of the goal its path is 11.1% longer than the straight line. Wikipedia gives about 8% extra on average for 8-connected grids in 2D [@wiki-any-angle-path-planning|Background].", "preset": "open-field", "compare": ["visibility-graph"] },
+    { "text": "Gaps narrower than a cell disappear. The 12 px gap is blocked in a 20 px grid, so it reports no path although a straight one exists [@wiki-motion-planning|Grid-based search].", "preset": "narrow-gap", "compare": ["visibility-graph"] }
+  ],
+  "correctness": "Every cell on the path is free of obstacles, and moving between neighbouring free cells (never cutting a blocked corner) stays inside those cells, so the path is collision free. A* with a heuristic that never overestimates, such as the octile distance on this grid, returns a least-cost path in the grid graph [@wiki-astar].",
+  "history": "A* was published by Peter Hart, Nils Nilsson and Bertram Raphael in 1968, and was created for the path planning of Shakey the robot [@wiki-astar].",
+  "learnMore": [
+    { "source": "redblob-astar" },
+    { "source": "wiki-any-angle-path-planning" },
+    { "source": "wiki-motion-planning", "locator": "Grid-based search" }
+  ]
+}

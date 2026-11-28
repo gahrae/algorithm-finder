@@ -1,0 +1,30 @@
+{
+  "id": "quick-find",
+  "problem": "set-data-structures",
+  "name": "Quick-find (label every element)",
+  "primarySource": "algs4-uf",
+  "draftedBy": "ai",
+  "summary": "Give every element the label of its set. Two elements are in the same set when their labels match; merging two sets relabels every member of one of them.",
+  "intuition": [
+    "The invariant is simple: p and q are in the same set exactly when id[p] equals id[q] [@algs4-uf|Quick-find]. So the question \"same set?\" is two array reads.",
+    "Merging is the expensive part. Without knowing which elements carry the old label, union has to scan the whole array to change them."
+  ],
+  "complexity": {
+    "time": "O(1) find, O(n) union",
+    "space": "O(n)",
+    "reasoning": "Find uses one array access; a union that merges two sets uses between n + 3 and 2n + 1 [@algs4-uf|Union-find cost model]. Merging n elements into one set therefore takes about n² accesses."
+  },
+  "guarantee": "Exact. Finds are constant time; every union costs a full scan.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Few merges and very many same-set questions, on a small number of elements.",
+  "worksWell": [
+    { "text": "Many questions, few merges: 238 array accesses for 8 unions and 50 finds, against 590 for quick-union and 286 for weighted quick-union.", "preset": "many-finds", "compare": ["quick-union"] }
+  ],
+  "fallsShort": [
+    { "text": "Merging 40 elements into one set: every union scans all 40 labels, 1,677 accesses in all, against 189 for weighted quick-union.", "preset": "many-unions", "compare": ["weighted-quick-union"] }
+  ],
+  "correctness": "Union changes every element carrying p's label to q's label, and nothing else, so afterwards two elements share a label exactly when they are in the same (merged) set.",
+  "history": "The first of the union-find implementations Sedgewick and Wayne develop in their case study on dynamic connectivity [@algs4-uf|Quick-find].",
+  "learnMore": [{ "source": "algs4-uf", "locator": "Quick-find" }]
+}

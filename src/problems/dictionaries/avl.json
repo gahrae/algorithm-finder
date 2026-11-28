@@ -1,0 +1,32 @@
+{
+  "id": "avl",
+  "problem": "dictionaries",
+  "name": "AVL tree (balanced)",
+  "primarySource": "wiki-avl",
+  "draftedBy": "ai",
+  "summary": "A binary search tree that repairs itself after every insert and delete, so the two subtrees of any node never differ in height by more than one.",
+  "intuition": [
+    "After an update, walk back up the path. If some node's subtrees now differ in height by two, a rotation (a local rearrangement of three nodes that keeps the key order) restores the balance [@wiki-avl].",
+    "Because no node can get badly lopsided, no input order can turn the tree into a long path."
+  ],
+  "complexity": {
+    "time": "O(log n) per operation, worst case",
+    "space": "O(n)",
+    "reasoning": "An AVL tree with n nodes has height less than about 1.44 log₂(n + 2) [@wiki-avl|Comparison to other structures], and every operation follows one path and does at most a constant amount of rotation work per level."
+  },
+  "guarantee": "Exact, with a logarithmic worst case whatever the input.",
+  "exact": true,
+  "ease": "Moderate (rotations and deletion take care)",
+  "chooseWhen": "You need sorted order and a guarantee, or keys may arrive already sorted.",
+  "worksWell": [
+    { "text": "Keys inserted in increasing order: height 5 for 20 keys and 87 comparisons, against height 20 and 250 comparisons for the plain search tree.", "preset": "sorted-inserts", "compare": ["bst"] },
+    { "text": "Its cost doesn't depend on what the keys look like: 65 comparisons on keys that are all multiples of 64, where the hash table looks at 191 slots.", "preset": "clustered", "compare": ["hash-table"] }
+  ],
+  "fallsShort": [
+    { "text": "Balancing is extra work that random keys barely need: 15 rotations over 20 random inserts, for only 19 fewer comparisons than the plain tree (102 against 121).", "preset": "random", "compare": ["bst"] },
+    { "text": "Still about twice the work of a good hash table on lookups: 92 comparisons against 48 slots for 8 inserts and 24 finds.", "preset": "many-finds", "compare": ["hash-table"] }
+  ],
+  "correctness": "Rotations change the shape of the tree but never the left-to-right order of its keys, so the search-tree rule still holds and every search stays correct. Rebalancing on the way back up restores the height rule at every node on the changed path, and no other node's subtrees changed.",
+  "history": "Named after Georgy Adelson-Velsky and Evgenii Landis, who published it in 1962. It was the first self-balancing binary search tree [@wiki-avl].",
+  "learnMore": [{ "source": "wiki-avl" }, { "source": "algs4-balanced", "locator": "red-black trees, another balanced tree" }]
+}

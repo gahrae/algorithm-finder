@@ -1,0 +1,37 @@
+{
+  "id": "gauss-partial-pivoting",
+  "problem": "linear-equations",
+  "name": "Gaussian elimination with partial pivoting",
+  "primarySource": "wiki-pivot-element",
+  "draftedBy": "ai",
+  "summary": "Gaussian elimination, but before clearing each column, swap in the row whose entry in that column is largest in absolute value.",
+  "intuition": [
+    "Elimination divides by the pivot. A large pivot keeps the multipliers at most 1 in size, so rounding errors are not blown up [@wiki-pivot-element|Partial, rook, and complete pivoting].",
+    "Swapping two equations does not change the solution, so the swap is free in terms of correctness. It costs one search down the column per step [@cp-gauss-linear|Search for the pivoting element]."
+  ],
+  "complexity": {
+    "time": "O(n³)",
+    "space": "O(n²)",
+    "reasoning": "The same multiplications and divisions as plain elimination, about 2n³/3 [@wiki-gaussian-elimination|Computational efficiency], plus O(n²) comparisons to find the pivots. cp-algorithms gives O(n³) for n equations in n unknowns [@cp-gauss-linear|Complexity]."
+  },
+  "guarantee": "Exact in exact arithmetic. Reports a singular matrix. Usually considered stable in floating point, though there are rare examples where it is not [@wiki-gaussian-elimination|Numeric instability].",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "The default for any dense system you solve yourself.",
+  "worksWell": [
+    { "text": "A zero pivot is just a reason to swap: one swap and the system solves to (−10, 4, 11) [@wiki-pivot-element|Examples of systems that require pivoting].", "preset": "zero-pivot", "compare": ["gauss-naive"] },
+    { "text": "A tiny pivot: swapping the rows first gives the right answer (1, 1) where plain elimination gives (0, 1).", "preset": "tiny-pivot", "compare": ["gauss-naive"] },
+    { "text": "Singular matrices are reported as such: when every remaining entry of a column is zero, there is no unique solution.", "preset": "singular" }
+  ],
+  "fallsShort": [
+    { "text": "The work grows with the cube of n: 36 multiplications and divisions for 4 equations, 232 for 8, and about 2n³/3 in general [@wiki-gaussian-elimination|Computational efficiency]. For very large sparse systems, iterative methods that only touch the non-zeros become attractive [@wiki-gauss-seidel|Discussion].", "preset": "dominant-8" },
+    { "text": "Pivoting adds work: a search down every column, and here two row swaps on the 3 × 3 textbook example that plain elimination solves without them [@wiki-pivot-element].", "preset": "textbook-3x3", "compare": ["gauss-naive"] }
+  ],
+  "correctness": "Row swaps and row operations both keep the solution set unchanged, so the triangular system at the end has the same solution as the original. If at some step every candidate pivot is zero, that column is a combination of the earlier ones and the matrix is singular.",
+  "history": "Choosing the largest pivot is a refinement of Gaussian elimination for floating-point arithmetic. Complete pivoting, which also swaps columns, is rarely used because the extra stability seldom pays for the extra search [@wiki-pivot-element|Partial, rook, and complete pivoting].",
+  "learnMore": [
+    { "source": "wiki-pivot-element" },
+    { "source": "cp-gauss-linear" },
+    { "source": "clrs", "locator": "section on LUP decomposition" }
+  ]
+}

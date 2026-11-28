@@ -1,0 +1,34 @@
+{
+  "id": "brute-force",
+  "problem": "connectivity",
+  "name": "Remove each one and check",
+  "primarySource": "erickson-dfs",
+  "draftedBy": "ai",
+  "summary": "Take the definition literally: delete one vertex (or one edge), count the connected pieces with a graph search, and put it back. Whatever increases the count is a cut vertex (or a bridge).",
+  "intuition": [
+    "Erickson poses it as the first step of an exercise: test one vertex in linear time, then ask what it costs to try every vertex that way [@erickson-dfs|Exercises]. The answer is one full search per vertex and per edge.",
+    "It is the obvious check to trust, which is why this page uses it to verify the other methods."
+  ],
+  "complexity": {
+    "time": "O((V + E)²)",
+    "space": "O(V)",
+    "reasoning": "V + E removals, each followed by an O(V + E) search. Erickson's hint that every bridge lies in any spanning tree cuts the edge part to V − 1 tests [@erickson-dfs|Exercises]; this version does not use it."
+  },
+  "guarantee": "Exact.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "The graph is small and you want an answer you can check by eye.",
+  "worksWell": [
+    { "text": "Same answer as the low-link search on the office network (cut vertices D and G, bridge G–H), with no cleverness to get wrong.", "preset": "offices", "compare": ["dfs-lowlink"] }
+  ],
+  "fallsShort": [
+    { "text": "The work grows with the square of the graph: 3,120 edge looks on the 22-vertex ladder, 52 times the 60 of the low-link search.", "preset": "ladder", "compare": ["dfs-lowlink"] },
+    { "text": "Even a ring with no weak point costs 256 edge looks, against 16.", "preset": "ring", "compare": ["dfs-lowlink"] }
+  ],
+  "correctness": "A cut vertex or bridge is defined as one whose removal increases the number of connected components [@cp-cutpoints] [@cp-bridges], and that is exactly what is tested.",
+  "history": "This is the definition rather than a published algorithm; Erickson uses it as the warm-up to the linear-time method [@erickson-dfs|Exercises].",
+  "learnMore": [
+    { "source": "erickson-dfs", "locator": "exercises on cut vertices and bridges" },
+    { "source": "wiki-connectivity" }
+  ]
+}

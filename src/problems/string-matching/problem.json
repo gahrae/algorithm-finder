@@ -1,0 +1,83 @@
+{
+  "id": "string-matching",
+  "name": "String matching",
+  "short": "String matching",
+  "family": "sets-strings",
+  "catalogueId": "String_Matching",
+  "summary": "Find every place a short pattern occurs in a longer text.",
+  "statement": {
+    "input": "A text T of length n and a pattern P of length m.",
+    "output": "Every position in T where P occurs exactly."
+  },
+  "primarySource": "skiena-repo-string-matching",
+  "aka": ["substring search", "string search", "pattern matching", "find in text", "exact matching", "needle in a haystack"],
+  "phrasings": [
+    "find a word in a document",
+    "search a log file for an error message",
+    "locate a DNA sequence in a genome",
+    "count how many times a phrase appears",
+    "ctrl+F"
+  ],
+  "cues": [
+    "The pattern must match **exactly**, character for character. If small differences are allowed, see approximate string matching.",
+    "You search one text for one pattern. Many patterns at once, or many searches of the same text, call for other tools (Aho–Corasick, suffix trees).",
+    "You need positions, not just yes or no."
+  ],
+  "intro": [
+    "Skiena notes that every text editor needs string matching, and that tools such as Perl and Awk get much of their power from it [@skiena-repo-string-matching].",
+    "The obvious method compares the pattern at every position and can take O(nm) time, while smarter methods avoid re-reading the text and run in O(n + m) [@erickson-strings]. On ordinary text the obvious method is often fine, because most positions fail after one or two characters [@erickson-strings|7.1]."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "Use the built-in indexOf, includes or a regular expression [@mdn-indexof]." },
+    { "when": "A guaranteed linear time, whatever the input", "use": "kmp", "why": "Never re-reads a text character: O(n + m) in the worst case [@erickson-strings|7.5]." },
+    { "when": "Natural-language text and longer patterns", "use": "horspool", "why": "Skips ahead by up to the pattern's length; O(n) on average for random text [@wiki-horspool]." },
+    { "when": "Short patterns in short texts", "use": "naive", "why": "Simple, and on typical text most positions fail after a character or two [@erickson-strings|7.1]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "worst", "text": "Could the input be adversarial or very repetitive (like aaaa…ab)?", "options": [
+        { "value": "yes", "label": "Yes, or I need a guarantee" },
+        { "value": "no", "label": "No, ordinary text" }
+      ] },
+      { "id": "length", "text": "How long is the pattern?", "options": [
+        { "value": "short", "label": "A few characters" },
+        { "value": "long", "label": "A word or longer" }
+      ] },
+      { "id": "alphabet", "text": "How many different characters does the text use?", "options": [
+        { "value": "small", "label": "Few, like DNA (A, C, G, T)" },
+        { "value": "large", "label": "Many, like English" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "worst": "yes" }, "use": "kmp", "reason": "Knuth–Morris–Pratt reads each text character once, so it is O(n + m) whatever the input [@erickson-strings|7.5]." },
+      { "if": { "length": "long", "alphabet": "large" }, "use": "horspool", "reason": "With many different characters, mismatches usually allow long jumps; average time is O(n) on random text [@wiki-horspool]." },
+      { "if": { "alphabet": "small" }, "use": "kmp", "reason": "With few distinct characters, skip-based methods jump less, and the linear guarantee matters more." },
+      { "if": {}, "use": "naive", "reason": "For ordinary text and short patterns, brute force is simple and usually fast enough [@erickson-strings|7.1]." }
+    ]
+  },
+  "related": [
+    { "type": "generalises-to", "target": "Approximate_String_Matching", "note": "Allowing a few differences between pattern and text." },
+    { "type": "related", "target": "Suffix_Trees_and_Arrays", "note": "Preprocess the text once to answer many searches quickly." },
+    { "type": "related", "target": "Finite_State_Machine_Minimization", "note": "Knuth–Morris–Pratt can be seen as a finite state machine that reads the text one character at a time [@erickson-strings|7.5]." }
+  ],
+  "libraries": [
+    { "name": "String.prototype.indexOf", "lang": "JavaScript (built in)", "source": "mdn-indexof", "note": "Also includes, and regular expressions with the g flag for every match." }
+  ],
+  "workedExample": {
+    "title": "When brute force gets slow",
+    "steps": [
+      "**Situation.** Searching machine-generated or highly repetitive data, such as long runs of one character.",
+      "**Run.** [#worst-case|Load aaaa…ab|naive,kmp]. Brute force makes 216 comparisons; Knuth–Morris–Pratt makes 88, including building its table.",
+      "**Why.** At each shift, brute force matches five a's before failing, then starts again one position later. Erickson shows this pattern gives brute force its O(nm) worst case [@erickson-strings|7.1].",
+      "**Fix.** Knuth–Morris–Pratt remembers how much of the pattern still matches after a mismatch, so it never moves backwards in the text [@erickson-strings|7.4–7.5].",
+      "**But skipping can be even better.** [#long-word|Search for a long word|naive,horspool]. Horspool makes 16 comparisons against brute force's 63, by jumping ahead whenever the window's last character can't be part of a match."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-strings" },
+    { "source": "cp-prefix-function" },
+    { "source": "cp-rabin-karp" },
+    { "source": "skiena-adm", "locator": "catalogue entry on string matching" },
+    { "source": "clrs", "locator": "chapter 32" }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "greedy-min-degree",
+  "problem": "independent-set",
+  "name": "Greedy (fewest neighbours first)",
+  "primarySource": "wiki-independent-set",
+  "draftedBy": "ai",
+  "summary": "Take the vertex with the fewest neighbours, remove it and its neighbours from the graph, and repeat until nothing is left.",
+  "intuition": [
+    "Each vertex you take rules out all of its neighbours. Taking the vertex that rules out the fewest keeps the most options open.",
+    "On a graph where no vertex has more than Δ neighbours, this greedy method is guaranteed to get within a factor of (Δ + 2) ÷ 3 of the largest set [@wiki-independent-set|In bounded degree graphs]. On general graphs no polynomial-time method can promise any constant factor unless P = NP [@wiki-independent-set|Approximation algorithms]."
+  ],
+  "complexity": {
+    "time": "O(n²) here; O(n + m) with buckets of vertices by degree",
+    "space": "O(n + m)",
+    "reasoning": "Each round scans for the smallest remaining degree and deletes a vertex with its neighbours, updating the degrees of their neighbours. Keeping vertices in buckets by degree avoids the scan."
+  },
+  "guarantee": "Within a factor of (Δ + 2) ÷ 3 of the largest set when every vertex has at most Δ neighbours [@wiki-independent-set|In bounded degree graphs]. Optimal on trees and forests, because a vertex with at most one neighbour is always a safe choice.",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "You need a large independent set quickly, on a sparse graph. A good default heuristic.",
+  "worksWell": [
+    { "text": "Often optimal on ordinary graphs: it finds the largest set on the star, the Petersen graph, the grid and the 30-vertex network.", "preset": "network", "compare": ["branch-and-reduce", "first-fit"] },
+    { "text": "A star, even when the hub comes first in the input: every spoke has fewer neighbours than the hub, so it takes all six spokes.", "preset": "star", "compare": ["first-fit"] }
+  ],
+  "fallsShort": [
+    { "text": "The trap graph: E is the only vertex with two neighbours, so it is taken first, but its neighbours A and F both belong to the only largest set. Greedy ends with 3 instead of 4.", "preset": "decoy", "compare": ["branch-and-reduce"] },
+    { "text": "Larger graphs drift from the optimum: 20 on the 50-vertex network, where the largest set has 21.", "preset": "network-50", "compare": ["branch-and-reduce"] }
+  ],
+  "correctness": "Each step removes the chosen vertex's neighbours, so no two chosen vertices are joined by an edge, and it stops only when every vertex has been chosen or ruled out, so the result is a maximal independent set.",
+  "history": "Wikipedia credits the (Δ + 2) ÷ 3 bound for this rule to Halldórsson and Radhakrishnan, 1997 [@wiki-independent-set|In bounded degree graphs].",
+  "learnMore": [
+    { "source": "wiki-independent-set", "locator": "Approximation algorithms" }
+  ]
+}

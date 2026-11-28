@@ -1,0 +1,80 @@
+{
+  "id": "determinants",
+  "name": "Determinants and Permanents",
+  "short": "Determinants",
+  "family": "numerical",
+  "catalogueId": "Determinants_and_Permanents",
+  "summary": "Compute the determinant of a square matrix, or its unsigned cousin, the permanent.",
+  "statement": {
+    "input": "An n × n matrix M.",
+    "output": "det(M), the sum over all permutations σ of sign(σ) × M[1][σ(1)] × … × M[n][σ(n)]; or perm(M), the same sum with every sign +1."
+  },
+  "primarySource": "skiena-repo-determinants",
+  "draftedBy": "ai",
+  "aka": ["determinant", "permanent", "det", "perm", "cofactor expansion", "Laplace expansion", "Ryser formula"],
+  "phrasings": [
+    "is this matrix invertible",
+    "is the point left or right of the line",
+    "area of a triangle from its corners",
+    "count perfect matchings in a bipartite graph",
+    "count permutations with forbidden positions",
+    "determinant of a matrix in JavaScript"
+  ],
+  "cues": [
+    "You want **one number** from a square matrix: zero exactly when the matrix is singular, or the signed volume of the shape its rows span.",
+    "A geometry test asks which side of a line or plane a point lies on: that is the sign of a small determinant.",
+    "You are counting arrangements (matchings, permutations with restrictions) and every term should count +1: that is a permanent."
+  ],
+  "intro": [
+    "Skiena lists the uses of determinants: testing whether a matrix is singular (exactly when its determinant is 0), testing whether points lie on a lower-dimensional plane, telling which side of a line or plane a point is on, and computing areas and volumes. The permanent arises in combinatorics; for example, the permanent of a bipartite graph's adjacency matrix counts its perfect matchings [@skiena-repo-determinants].",
+    "The two look almost the same, but they are very different to compute. The determinant takes O(n³) operations by Gaussian elimination, while expanding the definition takes about n · n! [@wiki-gaussian-elimination|Computing determinants]. For the permanent no polynomial-time method is believed to exist: Valiant proved it #P-complete even for 0/1 matrices, and the best known exact method, Ryser's formula, is exponential [@wiki-computing-permanent]."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "math.js det computes the determinant of an array or matrix [@mathjs-det]." },
+    { "when": "Any determinant beyond 3 × 3", "use": "elimination", "why": "O(n³) operations, against O(n!) for cofactor expansion [@wiki-laplace-expansion|Computational complexity]." },
+    { "when": "Teaching, or a 2 × 2 or 3 × 3 by hand", "use": "cofactor", "why": "Of didactic interest for its simplicity, and useful in proofs [@wiki-laplace-expansion]." },
+    { "when": "A permanent", "use": "ryser", "why": "The best known general exact algorithm: O(2ⁿ n) with Gray code order [@wiki-computing-permanent|Ryser formula]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "what", "text": "Which do you need?", "options": [
+        { "value": "det", "label": "The determinant (signed)" },
+        { "value": "perm", "label": "The permanent (all signs +)" }
+      ] },
+      { "id": "size", "text": "How big is the matrix?", "options": [
+        { "value": "tiny", "label": "2 × 2 or 3 × 3" },
+        { "value": "bigger", "label": "Larger" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "what": "perm", "size": "tiny" }, "use": "permanent-brute-force", "reason": "For a handful of rows, summing over all n! permutations is simple and quick [@wiki-computing-permanent|Definition and naive algorithm]." },
+      { "if": { "what": "perm" }, "use": "ryser", "reason": "Ryser's formula needs O(2ⁿ n) operations instead of n! · n [@wiki-computing-permanent|Ryser formula]." },
+      { "if": { "size": "tiny" }, "use": "cofactor", "reason": "For 2 × 2 and 3 × 3 the expansion is short and easy to check by hand [@wiki-laplace-expansion|Examples]." },
+      { "if": {}, "use": "elimination", "reason": "The determinant comes almost for free from Gaussian elimination, in O(n³) [@wiki-determinant|Gaussian elimination]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Solving_Linear_Equations", "note": "The same elimination solves Ax = b; a zero determinant means there is no unique solution [@skiena-repo-determinants]." },
+    { "type": "related", "target": "Matrix_Multiplication", "note": "Another basic matrix operation from the same part of the catalogue." },
+    { "type": "related", "target": "Matching", "note": "The permanent of a bipartite graph's biadjacency matrix counts its perfect matchings [@wiki-computing-permanent|Special cases]." }
+  ],
+  "libraries": [
+    { "name": "math.js det", "lang": "JavaScript", "source": "mathjs-det", "note": "Determinant of an array or matrix, for example det([[1, 2], [3, 4]]) = −2 [@mathjs-det]. There is no permanent function." }
+  ],
+  "workedExample": {
+    "title": "Same definition, different costs",
+    "steps": [
+      "**Situation.** A 6 × 6 matrix of ones off the diagonal and zeros on it. Its permanent counts the permutations of 6 items that move every item, the derangements [@wiki-permanent|Enumeration].",
+      "**Determinant.** [#derangements-6|Load it|cofactor,elimination]. Both give −5. Cofactor expansion makes 1,236 multiplications; elimination makes 69.",
+      "**Permanent.** [#derangements-6|Same matrix, permanent methods|permanent-brute-force,ryser]. Both give 265 derangements. Trying all 720 permutations costs 3,600 multiplications; Ryser's formula visits the 63 column subsets and needs 315.",
+      "**Why the gap.** The determinant's signs let row operations cancel terms, so elimination needs only O(n³) work [@wiki-gaussian-elimination|Computing determinants]. Without signs there is no such shortcut: computing the permanent is #P-complete, and Ryser's formula is still exponential [@wiki-computing-permanent].",
+      "**Scale.** [#random-8|At 8 × 8|cofactor,elimination] cofactor expansion takes 69,280 multiplications and elimination 159."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-determinant", "locator": "Computation" },
+    { "source": "wiki-computing-permanent" },
+    { "source": "wiki-permanent" },
+    { "source": "skiena-adm", "locator": "catalogue entry on determinants and permanents" }
+  ]
+}

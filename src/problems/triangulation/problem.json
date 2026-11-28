@@ -1,0 +1,90 @@
+{
+  "id": "triangulation",
+  "name": "Triangulation",
+  "short": "Triangulation",
+  "family": "geometry",
+  "catalogueId": "Triangulation",
+  "inputKind": "points",
+  "summary": "Divide the area covered by a set of points into triangles whose corners are the points.",
+  "statement": {
+    "input": "A set of points in the plane.",
+    "output": "Triangles, each with three of the points as corners, that do not overlap and together exactly cover the convex hull of the points. Often you also want the triangles to be well shaped: the Delaunay triangulation."
+  },
+  "primarySource": "skiena-repo-triangulation",
+  "draftedBy": "ai",
+  "aka": ["point-set triangulation", "Delaunay triangulation", "triangle mesh", "mesh generation", "triangulated irregular network", "TIN"],
+  "phrasings": [
+    "turn scattered points into a triangle mesh",
+    "interpolate heights between sampled points",
+    "build a terrain surface from survey points",
+    "connect points into triangles without crossings",
+    "mesh for finite element analysis",
+    "avoid long thin triangles"
+  ],
+  "cues": [
+    "You have **scattered points** and need to fill the area between them with triangles.",
+    "Every point should be a corner, and the triangles should cover the region without overlapping.",
+    "Triangle shape matters for interpolation and simulation: thin slivers give poor results.",
+    "If the input is a polygon outline rather than loose points, that is polygon triangulation, a related problem."
+  ],
+  "intro": [
+    "Skiena calls triangulation a fundamental problem in computational geometry, because the first step in working with complicated shapes is to break them into simple ones. One example: sample the height of a mountain at some points, triangulate them, and estimate the height anywhere by interpolating within a triangle [@skiena-repo-triangulation].",
+    "Every triangulation of the same n points, with h of them on the boundary of the hull, has 2n − h − 2 triangles [@wiki-point-set-triangulation]. What differs is their shape. The Delaunay triangulation, in which no point lies inside any triangle's circumcircle, maximises the smallest angle and so tends to avoid slivers [@wiki-delaunay-triangulation]."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "Use Delaunator for Delaunay triangulation of points [@delaunator], or Earcut to triangulate a polygon outline [@earcut]." },
+    { "when": "You want well-shaped triangles", "use": "bowyer-watson", "why": "Gives the Delaunay triangulation, which maximises the smallest angle [@wiki-delaunay-triangulation]." },
+    { "when": "You already have a triangulation", "use": "flip", "why": "Flip edges that fail the empty-circle test until none do [@wiki-delaunay-triangulation|Flip algorithms]." },
+    { "when": "Any triangulation will do", "use": "sweep", "why": "Sort, then join each point to the hull edges it can see: no in-circle tests at all." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "shape", "text": "Does triangle shape matter?", "help": "For interpolation, rendering terrain or simulation it usually does.", "options": [
+        { "value": "yes", "label": "Yes, avoid thin triangles" },
+        { "value": "no", "label": "No, any triangulation" }
+      ] },
+      { "id": "js", "text": "Are you working in JavaScript?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No" }
+      ] },
+      { "id": "start", "text": "Do you already have a triangulation of the points?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "js": "yes" }, "use": null, "reason": "Delaunator is a fast, well-tested library for Delaunay triangulation of points [@delaunator]." },
+      { "if": { "shape": "no" }, "use": "sweep", "reason": "The cheapest way to a valid triangulation; it ignores triangle shape." },
+      { "if": { "start": "yes" }, "use": "flip", "reason": "Improve the triangulation you have by flipping bad edges [@wiki-delaunay-triangulation|Flip algorithms]." },
+      { "if": {}, "use": "bowyer-watson", "reason": "Builds the Delaunay triangulation directly, one point at a time [@wiki-bowyer-watson]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Voronoi_Diagrams", "note": "The Delaunay triangulation is the geometric dual of the Voronoi diagram [@wiki-point-set-triangulation]." },
+    { "type": "related", "target": "Polygon_Partitioning", "note": "Listed as related by Skiena's repository [@skiena-repo-triangulation]." },
+    { "type": "related", "target": "Convex_Hull", "note": "Every triangulation of a point set covers its convex hull [@wiki-point-set-triangulation]." },
+    { "type": "related", "target": "Minimum_Spanning_Tree", "note": "The Delaunay triangulation contains the minimum spanning tree of the points [@wiki-point-set-triangulation]." },
+    { "type": "uses", "target": "Robust_Geometric_Primitives", "note": "Delaunay methods depend on the in-circle test, which is vulnerable to roundoff error in floating point [@shewchuk-robust|1]." }
+  ],
+  "libraries": [
+    { "name": "Delaunator", "lang": "JavaScript", "source": "delaunator", "note": "Fast Delaunay triangulation of 2D points; duplicate points are skipped [@delaunator]." },
+    { "name": "Earcut", "lang": "JavaScript", "source": "earcut", "note": "Triangulates polygons (with holes), favouring speed over triangle quality [@earcut]." }
+  ],
+  "workedExample": {
+    "title": "A terrain surface from survey points",
+    "steps": [
+      "**Situation.** A surveyor has measured ground height at a few dozen points and wants a surface for a map, with a height estimate anywhere in between [@skiena-repo-triangulation].",
+      "**Recognise.** Scattered points, an area to fill with triangles, and interpolation inside each triangle: point-set triangulation.",
+      "**Any triangulation?** [#jittered-grid|Load roughly gridded points|sweep,bowyer-watson]. Both give 56 triangles, as every triangulation of these points must [@wiki-point-set-triangulation]. But the sweep's smallest angle is 0.3°, a sliver that would interpolate heights from far-apart points.",
+      "**Choose Delaunay.** Bowyer–Watson's smallest angle is 22.9°. Delaunay triangulations avoid narrow triangles, which is why they are used for terrain models [@wiki-delaunay-triangulation|Applications].",
+      "**Mind the cost.** [#random-150|Try 150 points|flip,bowyer-watson]. This simple Bowyer–Watson tests every triangle for each point (22,201 in-circle tests); flipping the sweep triangulation needs 1,884. In practice, use a library such as Delaunator [@delaunator]."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-delaunay-triangulation" },
+    { "source": "wiki-point-set-triangulation" },
+    { "source": "wiki-polygon-triangulation" },
+    { "source": "skiena-adm", "locator": "catalogue entry on triangulation" },
+    { "source": "deberg-cgaa", "locator": "chapter 9, Delaunay triangulations" }
+  ]
+}

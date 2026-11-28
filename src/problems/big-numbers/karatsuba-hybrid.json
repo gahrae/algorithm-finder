@@ -1,0 +1,36 @@
+{
+  "id": "karatsuba-hybrid",
+  "problem": "big-numbers",
+  "name": "Karatsuba with a schoolbook base case",
+  "primarySource": "wiki-karatsuba",
+  "draftedBy": "ai",
+  "summary": "Use Karatsuba's three-product split while the numbers are long, and switch to schoolbook multiplication once both pieces are shorter than 12 digits.",
+  "intuition": [
+    "Karatsuba saves multiplications but adds extra additions and shifts at every level. Near the bottom of the recursion the pieces are short, the savings are small, and the overhead wins [@wiki-karatsuba|Time complexity analysis].",
+    "So real libraries stop recursing early. GMP multiplies with its basecase method up to a size threshold and only uses Karatsuba above it, with further methods for larger sizes still [@gmp-mul].",
+    "The cutoff of 12 digits here was chosen by trying several values on these digit counts. A real library tunes the threshold for its machine and its digit size."
+  ],
+  "complexity": {
+    "time": "O(n^1.585)",
+    "space": "O(n)",
+    "reasoning": "The same recurrence as Karatsuba [@erickson-recursion|Fast Multiplication]; stopping at a fixed size only changes the constant factor."
+  },
+  "guarantee": "Exact.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Multiplying long numbers in practice: this is the shape real libraries use.",
+  "worksWell": [
+    { "text": "64 digits: 7,158 digit operations in all, against 9,869 for pure Karatsuba and 12,288 for schoolbook.", "preset": "sixty-four-digits", "compare": ["karatsuba", "schoolbook"] },
+    { "text": "256 digits: 68,265 operations, the fewest of the three (pure Karatsuba 92,574, schoolbook 196,608), although it makes more digit multiplications than pure Karatsuba (14,934 against 5,242).", "preset": "two-fifty-six-digits", "compare": ["karatsuba"] },
+    { "text": "Short numbers cost the same as schoolbook, since it does not split them at all: 48 operations for 1234 × 5678.", "preset": "four-digits", "compare": ["schoolbook"] }
+  ],
+  "fallsShort": [
+    { "text": "One short factor: 64 digits × 4 digits still takes 1,555 operations against 768 for schoolbook. GMP handles unbalanced sizes with separate methods [@gmp-mul].", "preset": "unbalanced", "compare": ["schoolbook"] }
+  ],
+  "correctness": "Each level uses Karatsuba's exact identity, and the base case is exact schoolbook multiplication, so the product is exact.",
+  "history": "Wikipedia describes applying the recursion until the numbers are small enough to multiply directly [@wiki-karatsuba|Recursive application]. GMP's manual lists the sequence of methods it uses as sizes grow: basecase, Karatsuba, several Toom variants, then FFT [@gmp-mul].",
+  "learnMore": [
+    { "source": "gmp-mul" },
+    { "source": "wiki-karatsuba", "locator": "Recursive application" }
+  ]
+}

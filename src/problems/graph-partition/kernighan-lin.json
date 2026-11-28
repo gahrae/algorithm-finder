@@ -1,0 +1,66 @@
+{
+  "id": "kernighan-lin",
+  "problem": "graph-partition",
+  "name": "Kernighan–Lin",
+  "primarySource": "wiki-kernighan-lin",
+  "draftedBy": "ai",
+  "summary": "Start from any balanced split. In each pass, repeatedly pick the pair of vertices, one from each side, whose swap would remove the most cut edges, pretend to swap them and lock them. Then keep only the best run of swaps from the start of the pass, and repeat while a pass helps.",
+  "intuition": [
+    "For each vertex, D = (edges to the other side) − (edges to its own side). Swapping a and b removes D[a] + D[b] cut edges, minus 2 if a and b are joined; the pseudocode writes e(a, b) = 1 for joined pairs and 0 otherwise [@wiki-kernighan-lin|Description].",
+    "A pass is allowed to make bad swaps on the way, as long as the total over the first k swaps is good. That lets it get past small hills that a plain one-swap-at-a-time search would stop at [@wiki-kernighan-lin|Pseudocode].",
+    "It is a local method, so where it ends up depends on where it starts. Wikipedia names this arbitrary starting split as the main drawback of local methods [@wiki-graph-partition|Graph partition methods]. Here it starts from the first half of the vertices in input order."
+  ],
+  "complexity": {
+    "time": "O(n² log n) per pass; usually few passes",
+    "space": "O(n + m)",
+    "reasoning": "Each pass makes n/2 pretend swaps, and finding the best pair each time can be done with sorted D values [@wiki-kernighan-lin|Description]. This version simply tries every pair, which costs O(n³) per pass but is fine at this size."
+  },
+  "guarantee": "None: it stops at a split no pass can improve, which may be far from the best.",
+  "exact": false,
+  "ease": "Moderate",
+  "chooseWhen": "You need a good balanced split quickly, or want to polish a split from another method. Its main practical use has been in the layout of digital circuits [@wiki-kernighan-lin].",
+  "worksWell": [
+    {
+      "text": "It repairs a bad start: with the two groups listed alternately, the starting split cuts 13 edges. The first pass makes 3 swaps and reaches 2, the best possible; a second pass finds nothing more.",
+      "preset": "two-clusters",
+      "compare": [
+        "brute-force"
+      ]
+    },
+    {
+      "text": "On the 20-vertex network B it finds the optimum, 4 cut edges, from a start that cuts 14; spectral bisection gives 8.",
+      "preset": "spectral-miss",
+      "compare": [
+        "spectral",
+        "brute-force"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "A start that no pass can improve: on network A the input-order split cuts 10 edges and the first pass gains nothing, while the best split cuts 6. Spectral bisection finds 6.",
+      "preset": "kl-stuck",
+      "compare": [
+        "brute-force",
+        "spectral"
+      ]
+    },
+    {
+      "text": "On the 40-vertex network it ends at 7 cut edges from a start of 9; spectral bisection finds a split that cuts 3.",
+      "preset": "network-40",
+      "compare": [
+        "spectral"
+      ]
+    }
+  ],
+  "correctness": "Every swap exchanges one vertex from each side, so the sizes never change and the split stays balanced. A pass only changes the split when the best run of swaps has a positive total gain, so the cut never gets worse and the method stops after finitely many passes.",
+  "history": "Brian Kernighan and Shen Lin published it in 1970 in the Bell System Technical Journal, motivated by placing the components of a circuit on boards that each hold a limited number of components while minimising the connections between boards [@wiki-graph-partition|Why partitioning requires balance]. Wikipedia names it and the Fiduccia–Mattheyses algorithm as the first effective local search methods for two-way cuts [@wiki-graph-partition|Graph partition methods].",
+  "learnMore": [
+    {
+      "source": "wiki-kernighan-lin"
+    },
+    {
+      "source": "networkx-kernighan-lin"
+    }
+  ]
+}

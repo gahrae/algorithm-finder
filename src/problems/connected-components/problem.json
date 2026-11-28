@@ -1,0 +1,96 @@
+{
+  "id": "connected-components",
+  "name": "Connected components",
+  "short": "Connected components",
+  "family": "graph-polynomial",
+  "catalogueId": "Connected_Components",
+  "inputKind": "graph",
+  "summary": "Split a network into its separate pieces: groups of vertices that are joined to each other by paths.",
+  "statement": {
+    "input": "A graph, undirected or directed.",
+    "output": "A component number for every vertex. Two vertices share a number exactly when a path joins them. In a directed graph, strong components group vertices that can each reach the other; weak components ignore the direction of the edges."
+  },
+  "primarySource": "skiena-repo-cc",
+  "draftedBy": "ai",
+  "aka": ["components", "connectivity", "connected-component labelling", "flood fill", "clusters", "islands", "strongly connected components", "SCC", "weakly connected components", "union–find", "disjoint sets"],
+  "phrasings": [
+    "find the separate groups in a network",
+    "is my graph connected",
+    "count the islands in a grid",
+    "label the blobs in a black-and-white image",
+    "group records that are linked to each other, directly or through others",
+    "can every junction be reached from every other with one-way streets",
+    "which web pages can all reach each other by links",
+    "merge accounts that share an email address"
+  ],
+  "cues": [
+    "You need to know which things are linked, **directly or through others**.",
+    "The answer is a grouping of the vertices, not a route.",
+    "With one-way links, ask whether you need to get there **and back**. If so, you want strong components.",
+    "If links only ever get added over time, union–find keeps the groups up to date as they arrive."
+  ],
+  "intro": [
+    "The connected components of a graph are its pieces: two vertices are in the same component exactly when some path joins them. Skiena's repository suggests checking that an input graph is connected even when you are sure it must be, because subtle bugs appear when an algorithm only ever runs on one piece [@skiena-repo-cc].",
+    "Any graph search finds the components in O(V + E) time: start a search at each vertex not yet reached, and each search sweeps out one whole component [@erickson-graphs|Disconnected Graphs]. With one-way edges there are two different questions. Weak components ignore direction. Strong components group vertices that can each reach the other [@wiki-scc], and they can also be found in O(V + E) time [@erickson-dfs|Strong Components in Linear Time]."
+  ],
+  "recommendations": [
+    { "when": "Undirected graph already in memory", "use": "dfs", "why": "O(V + E). Breadth-first search does exactly as well; for components the search order does not matter [@erickson-graphs|Disconnected Graphs]." },
+    { "when": "Edges arrive over time and are only added", "use": "union-find", "why": "Near-constant amortised time per edge, and no adjacency list needed [@wiki-component|Algorithms]." },
+    { "when": "One-way links and you need mutual reachability", "use": "tarjan", "why": "Strong components in a single depth-first pass, O(V + E) [@wiki-scc|DFS-based linear-time algorithms]." },
+    { "when": "Strong components, simplest code", "use": "kosaraju", "why": "Two plain depth-first searches; conceptually the simplest efficient method [@wiki-kosaraju|Complexity]." },
+    { "when": "In JavaScript with graphology", "use": null, "why": "connectedComponents and stronglyConnectedComponents from graphology-components [@graphology-components]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "direction", "text": "Do the links have a direction?", "help": "One-way streets, web links and 'follows' are directed. Friendships and cables are not.", "options": [
+        { "value": "no", "label": "No, links work both ways" },
+        { "value": "matters", "label": "Yes, and I need to get there and back" },
+        { "value": "ignore", "label": "Yes, but I only care whether things are linked at all" }
+      ] },
+      { "id": "growing", "text": "Do links arrive over time, and are they only ever added?", "options": [
+        { "value": "yes", "label": "Yes, added one at a time" },
+        { "value": "no", "label": "No, I have the whole graph" }
+      ] },
+      { "id": "simple", "text": "For strong components, which matters more?", "options": [
+        { "value": "simple", "label": "The simplest code" },
+        { "value": "fast", "label": "One pass over the edges" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "direction": "matters", "simple": "simple" }, "use": "kosaraju", "reason": "Two ordinary depth-first searches, one on the reversed graph, give the strong components in O(V + E) [@erickson-dfs|Kosaraju and Sharir's Algorithm]." },
+      { "if": { "direction": "matters" }, "use": "tarjan", "reason": "One depth-first search finds every strong component in O(V + E), with no reversed copy of the graph [@wiki-scc|DFS-based linear-time algorithms]." },
+      { "if": { "growing": "yes" }, "use": "union-find", "reason": "A disjoint-set structure merges two groups when an edge joins them, in near-constant amortised time per edge [@wiki-component|Algorithms]." },
+      { "if": {}, "use": "dfs", "reason": "Start a search at every vertex not yet reached; each search finds one component, O(V + E) in total [@erickson-graphs|Disconnected Graphs]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Edge_and_Vertex_Connectivity", "note": "How many edges or vertices must go before a connected graph falls apart. Listed as related by Skiena's repository [@skiena-repo-cc]." },
+    { "type": "related", "target": "Topological_Sorting", "note": "Shrink each strong component to one vertex and what is left has no cycles, so it can be put in topological order [@erickson-dfs|Strong Connectivity]." },
+    { "type": "related", "target": "Transitive_Closure_and_Reduction", "note": "Which vertices can reach which. Listed as related by Skiena's repository [@skiena-repo-cc]." },
+    { "type": "used-inside", "target": "Minimum_Spanning_Tree", "note": "Kruskal's algorithm uses union–find to tell whether an edge would join two pieces or close a loop [@wiki-disjoint-set|Applications]." },
+    { "type": "uses", "target": "Set_Data_Structures", "note": "Union–find is a set data structure: it keeps a partition and merges parts [@wiki-disjoint-set]." },
+    { "type": "related", "target": "Shortest_Path", "note": "Listed as related by Skiena's repository [@skiena-repo-cc]." }
+  ],
+  "libraries": [
+    { "name": "graphology-components", "lang": "JavaScript", "source": "graphology-components", "note": "connectedComponents, countConnectedComponents and stronglyConnectedComponents. On a directed graph connectedComponents gives weak components [@graphology-components]." }
+  ],
+  "workedExample": {
+    "title": "One-way streets",
+    "steps": [
+      "**Situation.** A town turns some streets one-way. Can you still drive from every junction to every other and back?",
+      "**Recognise.** That is a components question, but direction matters. Ignoring the arrows answers a different, easier question.",
+      "**Run.** [#one-way|Load the one-way streets|dfs,tarjan]. Depth-first search follows streets in both directions and reports 1 component. Tarjan's algorithm follows the arrows and finds 4 strong components.",
+      "**Read the answer.** The west loop A, B, C and the east loop D, E, F, G each work on their own, but no street leads back west. H and I sit on a side road that only leads east, so each is a strong component by itself.",
+      "**Choose.** For there-and-back questions use a strong components method. [#one-way|Compare the two|kosaraju,tarjan]: Kosaraju–Sharir finds the same 4 with two passes, examining 22 edges where Tarjan examines 11."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-graphs", "locator": "Whatever-First Search; Important Variants" },
+    { "source": "erickson-dfs", "locator": "Strong Connectivity; Strong Components in Linear Time" },
+    { "source": "algs4-graph" },
+    { "source": "algs4-digraph" },
+    { "source": "algs4-uf" },
+    { "source": "skiena-adm", "locator": "catalogue entry on connected components" },
+    { "source": "clrs", "locator": "chapter 21 (disjoint sets) and section 22.5 (strongly connected components)" }
+  ]
+}

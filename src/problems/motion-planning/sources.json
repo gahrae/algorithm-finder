@@ -1,0 +1,49 @@
+{
+  "skiena-repo-motion-planning": {
+    "title": "Motion Planning",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Motion_Planning.html",
+    "free": true,
+    "kind": "web"
+  },
+  "lavalle-planning-ch5": {
+    "title": "Chapter 5: Sampling-Based Motion Planning",
+    "authors": "Steven M. LaValle",
+    "year": 2006,
+    "in": "Planning Algorithms (free online edition)",
+    "url": "https://lavalle.pl/planning/ch5.pdf",
+    "free": true,
+    "kind": "book-chapter",
+    "note": "Section 5.6 covers sampling-based roadmaps (PRM)."
+  },
+  "lavalle-planning-ch6": {
+    "title": "Chapter 6: Combinatorial Motion Planning",
+    "authors": "Steven M. LaValle",
+    "year": 2006,
+    "in": "Planning Algorithms (free online edition)",
+    "url": "https://lavalle.pl/planning/ch6.pdf",
+    "free": true,
+    "kind": "book-chapter",
+    "note": "Section 6.2.4 covers shortest-path roadmaps (reduced visibility graphs)."
+  },
+  "wiki-motion-planning": { "title": "Motion planning", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Motion_planning", "free": true, "kind": "encyclopedia" },
+  "wiki-visibility-graph": { "title": "Visibility graph", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Visibility_graph", "free": true, "kind": "encyclopedia" },
+  "wiki-probabilistic-roadmap": { "title": "Probabilistic roadmap", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Probabilistic_roadmap", "free": true, "kind": "encyclopedia" },
+  "wiki-any-angle-path-planning": { "title": "Any-angle path planning", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Any-angle_path_planning", "free": true, "kind": "encyclopedia" },
+  "wiki-euclidean-shortest-path": { "title": "Euclidean shortest path", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Euclidean_shortest_path", "free": true, "kind": "encyclopedia" },
+  "pathfinding-js": {
+    "title": "PathFinding.js",
+    "authors": "Xueqiao Xu and contributors",
+    "url": "https://github.com/qiao/PathFinding.js",
+    "free": true,
+    "kind": "code"
+  },
+  "ompl": {
+    "title": "OMPL, the Open Motion Planning Library",
+    "authors": "Kavraki Lab, Rice University",
+    "url": "https://ompl.kavrakilab.org/",
+    "free": true,
+    "kind": "code"
+  }
+}

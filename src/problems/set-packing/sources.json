@@ -1,0 +1,45 @@
+{
+  "skiena-repo-set-packing": {
+    "title": "Set Packing",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Set_Packing.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-set-packing": {
+    "title": "Set packing",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Set_packing",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-set-cover": {
+    "title": "Set cover problem",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Set_cover_problem",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-independent-set": {
+    "title": "Independent set (graph theory)",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Independent_set_(graph_theory)",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "js-lp-solver": {
+    "title": "jsLPSolver (npm package javascript-lp-solver)",
+    "authors": "JWally (GitHub) and contributors",
+    "url": "https://github.com/JWally/jsLPSolver",
+    "free": true,
+    "kind": "software"
+  },
+  "ortools-mip": {
+    "title": "Solving a MIP Problem",
+    "authors": "Google OR-Tools",
+    "url": "https://developers.google.com/optimization/mip/mip_example",
+    "free": true,
+    "kind": "docs"
+  }
+}

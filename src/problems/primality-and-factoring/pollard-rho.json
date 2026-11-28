@@ -1,0 +1,36 @@
+{
+  "id": "pollard-rho",
+  "problem": "primality-and-factoring",
+  "name": "Pollard's rho",
+  "primarySource": "cp-factorization",
+  "draftedBy": "ai",
+  "summary": "Iterate x ↦ x² + 1 mod n with a slow and a fast pointer. Modulo a hidden prime factor p the sequence repeats after about √p steps, and the repeat shows up as gcd(x − y, n) > 1.",
+  "intuition": [
+    "Look at the sequence modulo an unknown prime factor p of n. It has only p possible values, so by the birthday paradox it repeats after about √p steps, usually long before the sequence modulo n repeats [@wiki-pollard-rho|Core ideas].",
+    "You cannot see the values mod p, but a repeat x ≡ y (mod p) means p divides x − y, so gcd(x − y, n) reveals p. Floyd's tortoise and hare (one step against two) finds such a pair without storing the sequence [@cp-factorization|Pollard's rho algorithm].",
+    "It needs a primality test to know when to stop splitting; this version uses Miller–Rabin."
+  ],
+  "complexity": {
+    "time": "about O(√p) steps, at most O(n^(1/4))",
+    "space": "O(1) numbers",
+    "reasoning": "p is the smallest prime factor, which is at most √n. The O(√p) estimate comes from treating the sequence as random; it is a heuristic, and a rigorous analysis is still open [@wiki-pollard-rho|Complexity]."
+  },
+  "guarantee": "The factors it reports are always correct (each is checked prime), but how long it takes is only a heuristic estimate, and a run can fail and need a new constant c [@cp-factorization|Pollard's rho algorithm].",
+  "exact": false,
+  "ease": "Moderate",
+  "chooseWhen": "Factoring numbers up to about 20 digits, especially when the smallest factor has 5 or more digits.",
+  "worksWell": [
+    { "text": "Two 6-digit prime factors: 606 rho steps, against 499,993 trial divisions.", "preset": "semiprime", "compare": ["trial-division"] },
+    { "text": "On 8051 it finds 97 in 3 steps, the same as Wikipedia's worked example with x = y = 2 and x² + 1.", "preset": "rho-example" }
+  ],
+  "fallsShort": [
+    { "text": "Many tiny factors gain nothing: 10! takes 12 rho steps and a Miller–Rabin test for every factor, where trial division needs only 17 divisions.", "preset": "smooth", "compare": ["trial-division"] },
+    { "text": "Its speed depends on the smallest factor: when both factors of n have 20 or more digits, √p is above 10¹⁰ steps, and methods such as the number field sieve take over [@skiena-repo-primality]." }
+  ],
+  "correctness": "If gcd(x − y, n) = g with 1 < g < n, then g is a proper divisor of n, so n = g · (n / g) and both parts are factored recursively; Miller–Rabin decides when a part is prime. If g = n the run gives no information and is repeated with a different constant [@cp-factorization|Pollard's rho algorithm].",
+  "history": "Invented by John Pollard in 1975. Richard Brent published a faster variant in 1980 that uses a different cycle-detection method [@wiki-pollard-rho].",
+  "learnMore": [
+    { "source": "cp-factorization", "locator": "Pollard's rho algorithm" },
+    { "source": "wiki-pollard-rho" }
+  ]
+}

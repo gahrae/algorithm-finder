@@ -1,0 +1,34 @@
+{
+  "id": "doomsday",
+  "problem": "calendar-calculations",
+  "name": "Conway's Doomsday rule",
+  "primarySource": "wiki-doomsday",
+  "draftedBy": "ai",
+  "summary": "Every year, a set of easy dates (4/4, 6/6, 8/8, 10/10, 12/12, 9/5, 5/9, 7/11, 11/7, 14 March and the last day of February) share one weekday, the year's doomsday. Find it, then count from the nearest of those dates.",
+  "intuition": [
+    "Within a year, 4 April, 6 June, 8 August, 10 October and 12 December always fall on the same weekday, as do 9 May, 5 September, 11 July and 7 November [@wiki-doomsday|Finding the day of the week from a year's doomsday]. So one weekday per year is enough to anchor every date.",
+    "The year's doomsday comes from its century's anchor plus a short sum: a dozen years moves the doomsday by 12 + 3 = 15 days, which is one day of the week [@wiki-doomsday|Finding a year's doomsday]."
+  ],
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(1)",
+    "reasoning": "A few small divisions and a lookup of one date per month, all small enough to do in your head."
+  },
+  "guarantee": "Exact for the Gregorian calendar, using the century anchors Tuesday, Sunday, Friday, Wednesday that repeat every 400 years [@wiki-doomsday|Finding a year's doomsday].",
+  "exact": true,
+  "ease": "Easy (a few dates to memorise)",
+  "chooseWhen": "You want to work out weekdays mentally, or to explain why weekdays repeat.",
+  "worksWell": [
+    { "text": "Wikipedia's 1966 example: the century anchor is Wednesday, 5 + 6 + 1 = 12 days later gives Monday, so 4 April 1966 is a Monday with no further counting [@wiki-doomsday|Finding a year's doomsday].", "preset": "doomsday-1966" },
+    { "text": "1 March 1900: 14 March is the doomsday, a Wednesday, and 1 March is 13 days earlier, a Thursday. The same answer as counting days, with no loop.", "preset": "not-leap-1900", "compare": ["count-days"] }
+  ],
+  "fallsShort": [
+    { "text": "January and February need special care, because their doomsday dates (3 or 4 January, 28 or 29 February) depend on whether the year is a leap year [@wiki-doomsday|Finding the day of the week from a year's doomsday]. On 1 January 2000 the doomsday date is 4 January because 2000 is a leap year.", "preset": "y2k" }
+  ],
+  "correctness": "The listed dates are a whole number of weeks apart within a year, so they share a weekday. That weekday moves one day per common year and two per leap year, which the sum ⌊y/12⌋ + (y mod 12) + ⌊(y mod 12)/4⌋ counts within a century, and the century anchors account for the Gregorian century rule [@wiki-doomsday|Finding a year's doomsday].",
+  "history": "Devised by John Conway in 1973 for mental calculation, inspired by Lewis Carroll's method [@wiki-doomsday].",
+  "learnMore": [
+    { "source": "wiki-doomsday" },
+    { "source": "wiki-day-of-week", "locator": "The Doomsday" }
+  ]
+}

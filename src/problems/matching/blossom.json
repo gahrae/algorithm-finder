@@ -1,0 +1,36 @@
+{
+  "id": "blossom",
+  "problem": "matching",
+  "name": "Edmonds' blossom algorithm",
+  "primarySource": "wiki-blossom",
+  "draftedBy": "ai",
+  "summary": "Search for augmenting paths from each free vertex as in the bipartite case, but when the search closes an odd cycle, shrink that cycle to a single vertex and carry on.",
+  "intuition": [
+    "Label the search tree's vertices outer and inner, alternately. If an edge joins two outer vertices, there is an odd cycle: a blossom [@wiki-blossom|Blossoms and contractions]. Odd cycles are exactly what makes a graph non-bipartite and confuses the simple search.",
+    "Contracting the blossom to one vertex keeps the answer: the smaller graph has an augmenting path exactly when the original does, and a path found there can be lifted back [@wiki-blossom|Blossoms and contractions]."
+  ],
+  "complexity": {
+    "time": "O(V² E)",
+    "space": "O(V + E)",
+    "reasoning": "Each step of the search either grows a tree, finds an augmenting path or finds a blossom, which gives O(E V²) [@wiki-blossom|Analysis]. The more complicated Micali–Vazirani algorithm achieves O(E √V) on general graphs [@wiki-blossom]."
+  },
+  "guarantee": "Maximum, for any undirected graph.",
+  "exact": true,
+  "ease": "Hard",
+  "chooseWhen": "The graph is not bipartite, or you are not sure.",
+  "worksWell": [
+    { "text": "Odd cycles: on the two triangles it shrinks 2 blossoms and finds 4 pairs, covering every vertex. Greedy gets 3, and the bipartite methods refuse.", "preset": "odd-cycle", "compare": ["greedy"] },
+    { "text": "It also works on bipartite graphs, where blossoms never appear and it acts like the simple augmenting-path search [@wiki-blossom|Bipartite matching]. On the workers and jobs it finds the same 5 pairs.", "preset": "jobs", "compare": ["augmenting-path"] }
+  ],
+  "fallsShort": [
+    { "text": "Much harder to write correctly than the bipartite methods, and its O(V² E) bound is weaker than Hopcroft–Karp's O(E √V) when the graph is bipartite [@wiki-blossom] [@wiki-hopcroft-karp]." }
+  ],
+  "correctness": "By Berge's lemma a matching is maximum exactly when it has no augmenting path [@wiki-blossom|Augmenting paths]. The search finds an augmenting path whenever one exists, because shrinking a blossom neither creates nor destroys augmenting paths [@wiki-blossom|Blossoms and contractions]. It stops when a search from every free vertex fails.",
+  "history": "Developed by Jack Edmonds in 1961 and published in 1965 as \"Paths, trees, and flowers\" [@wiki-blossom].",
+  "variantNote": "This version shrinks blossoms implicitly, by giving every vertex of a blossom the same base, rather than building a contracted copy of the graph. It is the common array-based form used in programming contests.",
+  "learnMore": [
+    { "source": "wiki-blossom" },
+    { "source": "wiki-max-cardinality-matching", "locator": "Algorithms for arbitrary graphs" },
+    { "source": "networkx-max-weight-matching" }
+  ]
+}

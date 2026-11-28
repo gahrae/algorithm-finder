@@ -1,0 +1,28 @@
+{
+  "skiena-repo-rng": {
+    "title": "Random Number Generation",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Random_Number_Generation.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-lcg": { "title": "Linear congruential generator", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Linear_congruential_generator", "free": true, "kind": "encyclopedia" },
+  "wiki-xorshift": { "title": "Xorshift", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Xorshift", "free": true, "kind": "encyclopedia" },
+  "wiki-middle-square": { "title": "Middle-square method", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Middle-square_method", "free": true, "kind": "encyclopedia" },
+  "wiki-prng": { "title": "Pseudorandom number generator", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Pseudorandom_number_generator", "free": true, "kind": "encyclopedia" },
+  "wiki-chi-squared": { "title": "Pearson's chi-squared test", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Pearson%27s_chi-squared_test", "free": true, "kind": "encyclopedia" },
+  "marsaglia-xorshift": {
+    "title": "Xorshift RNGs",
+    "authors": "George Marsaglia",
+    "year": 2003,
+    "in": "Journal of Statistical Software 8(14)",
+    "url": "https://www.jstatsoft.org/article/view/v008i14",
+    "free": true,
+    "kind": "paper"
+  },
+  "bryc-prngs": { "title": "Pseudorandom number generators (PRNGs.md)", "authors": "bryc", "url": "https://github.com/bryc/code/blob/master/jshash/PRNGs.md", "free": true, "kind": "web", "note": "JavaScript implementations and notes on many small PRNGs, including Mulberry32." },
+  "mdn-math-random": { "title": "Math.random()", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/random", "free": true, "kind": "docs" },
+  "mdn-get-random-values": { "title": "Crypto: getRandomValues() method", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues", "free": true, "kind": "docs" },
+  "seedrandom": { "title": "seedrandom", "authors": "David Bau", "url": "https://github.com/davidbau/seedrandom", "free": true, "kind": "software" }
+}

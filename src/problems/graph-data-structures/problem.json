@@ -1,0 +1,87 @@
+{
+  "id": "graph-data-structures",
+  "name": "Graph data structures",
+  "short": "Graph data structures",
+  "family": "data-structures",
+  "catalogueId": "Graph_Data_Structures",
+  "summary": "Choose how to store a graph in memory so that the operations your program needs are fast.",
+  "statement": {
+    "input": "A graph G with n vertices and m edges, a start vertex s and a target vertex t.",
+    "output": "A representation of G. Here each one is used for a breadth-first search from s and to answer whether s and t are joined by an edge."
+  },
+  "primarySource": "skiena-repo-graph-ds",
+  "draftedBy": "ai",
+  "aka": ["graph representation", "adjacency matrix", "adjacency list", "edge list", "graph storage", "network data structure"],
+  "phrasings": [
+    "store a road network in memory",
+    "represent who follows whom",
+    "check quickly whether two people are friends",
+    "load a graph from a file of pairs",
+    "how should I store my graph"
+  ],
+  "cues": [
+    "Your data is **things and connections** between them, and you need to choose how to hold it.",
+    "Count vertices and edges first: the ratio m / n² (density) decides most of the choice [@skiena-repo-graph-ds].",
+    "List the operations you need: walking from a vertex to its neighbours, or asking whether two given vertices are joined."
+  ],
+  "intro": [
+    "Skiena names adjacency matrices and adjacency lists as the two basic graph data structures. His questions: how many vertices and edges, how dense, which algorithms, and will the graph change [@skiena-repo-graph-ds].",
+    "A matrix answers \"is uv an edge?\" in constant time but uses n² space and n steps to list any vertex's neighbours. A list uses O(n + m) space and lists neighbours in time proportional to the degree [@erickson-graphs|Data Structures]. For a sparse graph, where most pairs are not joined, lists are much more space-efficient [@wiki-adjacency-list|Trade-offs]."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "For small graphs, an array of arrays or a Map from vertex to a Set of neighbours. graphology provides a full Graph object for directed, undirected or mixed graphs [@graphology]." },
+    { "when": "Most graphs, especially sparse ones", "use": "adjacency-list", "why": "O(n + m) space, and neighbours listed in time proportional to the degree [@erickson-graphs|Data Structures]." },
+    { "when": "Small or dense graphs, many \"is uv an edge?\" questions", "use": "adjacency-matrix", "why": "Constant-time edge tests; Θ(n²) space is acceptable when n is small or most pairs are joined [@erickson-graphs|Data Structures]." },
+    { "when": "Storing or loading the graph, or processing edges one at a time", "use": "edge-list", "why": "Θ(m) space, two numbers per edge [@wiki-edge-list]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "density", "text": "Are most pairs of vertices joined?", "options": [
+        { "value": "dense", "label": "Yes, the graph is dense" },
+        { "value": "sparse", "label": "No, each vertex has a few neighbours" }
+      ] },
+      { "id": "ops", "text": "What will your algorithm mostly do?", "options": [
+        { "value": "walk", "label": "Walk from vertices to their neighbours (searches, paths)" },
+        { "value": "test", "label": "Ask whether two given vertices are joined" },
+        { "value": "edges", "label": "Go through the edges one by one" }
+      ] },
+      { "id": "size", "text": "How many vertices?", "options": [
+        { "value": "small", "label": "Up to a few hundred" },
+        { "value": "large", "label": "Thousands or more" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "ops": "edges" }, "use": "edge-list", "reason": "If edges are only processed one at a time, a plain list of pairs is the smallest form, Θ(m) [@wiki-edge-list]." },
+      { "if": { "ops": "test", "size": "small" }, "use": "adjacency-matrix", "reason": "Adjacency matrices win for algorithms that repeatedly ask whether (i, j) is in G [@skiena-repo-graph-ds]." },
+      { "if": { "density": "dense", "size": "small" }, "use": "adjacency-matrix", "reason": "For a dense graph you need Θ(n²) space anyway, so the matrix's simplicity costs nothing [@skiena-repo-graph-ds]." },
+      { "if": {}, "use": "adjacency-list", "reason": "Adjacency lists use O(n + m) space and make traversals linear, so they suit most graphs [@erickson-graphs|Data Structures]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Set_Data_Structures", "note": "Listed as related by Skiena's repository [@skiena-repo-graph-ds]." },
+    { "type": "related", "target": "Graph_Partition", "note": "Listed as related by Skiena's repository [@skiena-repo-graph-ds]." },
+    { "type": "used-inside", "target": "Shortest_Path", "note": "Shortest-path searches walk the adjacency lists of each vertex they settle." },
+    { "type": "used-inside", "target": "Connected_Components", "note": "The breadth-first search on this page finds every vertex in the same component as s." }
+  ],
+  "libraries": [
+    { "name": "graphology", "lang": "JavaScript", "source": "graphology", "note": "A Graph object for directed, undirected or mixed graphs, with a standard library of graph algorithms [@graphology]." }
+  ],
+  "workedExample": {
+    "title": "Why a grid shouldn't be stored as a matrix",
+    "steps": [
+      "**Situation.** A map of 30 places in a 5 × 6 grid, each joined to its neighbours: 49 roads. You need to find everywhere reachable from one corner.",
+      "**Run.** [#grid|Load the grid|adjacency-matrix,adjacency-list]. The matrix uses 900 cells, and the search reads all 900. The adjacency lists use 128 cells and read 98.",
+      "**Why.** A matrix stores every pair, joined or not, and listing a vertex's neighbours means scanning its whole row of n cells [@erickson-graphs|Data Structures]. Here each place has at most 4 neighbours but its row has 30 cells.",
+      "**Fix.** Adjacency lists store only the edges, so a search reads each list once and takes time proportional to V + E [@algs4-graph|Breadth-first search].",
+      "**When the matrix wins.** [#follows|Ask whether A follows O|adjacency-matrix,adjacency-list]: the matrix answers with one read; the list scans all 14 accounts A follows."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-graphs", "locator": "Data Structures" },
+    { "source": "algs4-graph" },
+    { "source": "wiki-adjacency-list" },
+    { "source": "wiki-adjacency-matrix" },
+    { "source": "skiena-adm", "locator": "catalogue entry on graph data structures" },
+    { "source": "clrs", "locator": "section 22.1" }
+  ]
+}

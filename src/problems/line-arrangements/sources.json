@@ -1,0 +1,20 @@
+{
+  "skiena-repo-line-arrangements": {
+    "title": "Maintaining Line Arrangements",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Maintaining_Line_Arrangements.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-arrangement-of-lines": { "title": "Arrangement of lines", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Arrangement_of_lines", "free": true, "kind": "encyclopedia" },
+  "wiki-lazy-caterers-sequence": { "title": "Lazy caterer's sequence", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Lazy_caterer%27s_sequence", "free": true, "kind": "encyclopedia" },
+  "cgal-arrangements": {
+    "title": "2D Arrangements",
+    "authors": "CGAL project",
+    "in": "CGAL User and Reference Manual",
+    "url": "https://doc.cgal.org/latest/Arrangement_on_surface_2/index.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

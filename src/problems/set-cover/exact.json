@@ -1,0 +1,35 @@
+{
+  "id": "exact",
+  "problem": "set-cover",
+  "name": "Exact search (branch and bound)",
+  "primarySource": "wiki-set-cover",
+  "draftedBy": "ai",
+  "summary": "Pick the uncovered element held by the fewest sets, and try each of those sets in turn. Abandon any branch that cannot beat the best cover found so far.",
+  "intuition": [
+    "Every cover must contain some set that holds element e, so trying each such set in turn misses nothing. Branching on the element with the fewest choices keeps the search tree narrow.",
+    "Pruning does most of the work: once a branch already uses as many sets as the best known cover, minus one, and something is still uncovered, it cannot win."
+  ],
+  "complexity": {
+    "time": "Exponential in the worst case",
+    "space": "O(n · depth) for the search stack",
+    "reasoning": "Set cover is NP-hard, so no polynomial-time exact method is expected [@wiki-set-cover]. Each level of the search branches over at most f sets, and the depth is at most the size of the best cover, so the tree has at most about f^OPT leaves. This page refuses more than 30 sets."
+  },
+  "guarantee": "Exact: always finds a smallest cover.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "The instance is small, or you need the true optimum to measure how far a fast method is off. For larger instances, an integer programming solver does the same job with better bounds.",
+  "worksWell": [
+    { "text": "Finds the 2-set cover T0, T1 that fools greedy, in 17 search nodes.", "preset": "greedy-trap", "compare": ["greedy"] },
+    { "text": "Finds a cover of 8 for 20 random sets over 30 elements, after 126 search nodes.", "preset": "random-20" }
+  ],
+  "fallsShort": [
+    { "text": "The search grows exponentially. This page stops at 30 sets; with 36 it refuses, while greedy answers at once.", "preset": "too-many", "compare": ["greedy"] },
+    { "text": "With many equally good choices, pruning helps less: the 10-cycle needs 63 search nodes for a cover of 5, against 3 nodes for the small example.", "preset": "cycle" }
+  ],
+  "correctness": "Every cover contains at least one set holding the chosen element e, so the branches together include every cover that extends the current choice. A branch is cut only when it already has |best| − 1 sets and still has an uncovered element, so it would need at least |best| sets and cannot improve on the best cover. So the best cover found at the end is a smallest one.",
+  "history": "Set cover was one of Karp's 21 NP-complete problems in 1972 [@wiki-set-cover]. Branch and bound is the general method for such problems; in practice set cover is often written as the integer linear program on Wikipedia and given to a solver [@wiki-set-cover|Linear program formulation].",
+  "learnMore": [
+    { "source": "wiki-set-cover", "locator": "Linear program formulation" },
+    { "source": "erickson-book", "locator": "chapter 2, backtracking" }
+  ]
+}

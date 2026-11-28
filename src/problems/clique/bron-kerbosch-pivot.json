@@ -1,0 +1,57 @@
+{
+  "id": "bron-kerbosch-pivot",
+  "problem": "clique",
+  "name": "Bron–Kerbosch with pivoting",
+  "primarySource": "wiki-bron-kerbosch",
+  "draftedBy": "ai",
+  "summary": "Bron–Kerbosch, but at each step pick a pivot vertex u and only branch on candidates that are not neighbours of u. Any maximal clique must contain u or one of its non-neighbours, so nothing is missed.",
+  "intuition": [
+    "A maximal clique can't consist only of neighbours of u, because then u could be added. So it contains u or a non-neighbour of u, and trying just those is enough [@wiki-bron-kerbosch|With pivoting].",
+    "Choosing the pivot with the most neighbours among the candidates leaves the fewest branches to try at each step. With a pivot rule like this, the worst case matches the bound below [@wiki-bron-kerbosch|Worst-case analysis]."
+  ],
+  "complexity": {
+    "time": "O(3^(n/3)) in the worst case",
+    "space": "O(n²)",
+    "reasoning": "An n-vertex graph has at most 3^(n/3) maximal cliques, and with a pivot that minimises the number of recursive calls the running time matches that bound [@wiki-bron-kerbosch|Worst-case analysis]. Taking the largest of all maximal cliques gives the maximum clique in O(3^(n/3)) = O(1.4422ⁿ) time; specialised algorithms do better in the worst case [@wiki-clique-problem|Finding maximum cliques in arbitrary graphs]."
+  },
+  "guarantee": "Exact: lists every maximal clique and returns a largest one. Limited here to 50 vertices and 2,000,000 calls.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "You need the largest clique, or all maximal cliques, in a graph of up to a few hundred vertices that is not too dense. Wikipedia notes that Bron–Kerbosch and its improvements are often reported as faster in practice than the alternatives [@wiki-bron-kerbosch].",
+  "worksWell": [
+    {
+      "text": "It roughly halves the calls on every example here: 23 against 58 on the twelve friends, 92 against 234 on the random graph, and 147 against 263 on the 40-vertex network.",
+      "preset": "random-20",
+      "compare": [
+        "bron-kerbosch"
+      ]
+    },
+    {
+      "text": "A larger sparse network is quick: 40 vertices, 71 maximal cliques, 147 calls.",
+      "preset": "network",
+      "compare": [
+        "greedy"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "When there are many maximal cliques it must still list them all. Four groups of three, with every vertex joined to all vertices outside its group, has 3⁴ = 81 maximal cliques, the most any 12-vertex graph can have [@wiki-bron-kerbosch|Worst-case analysis]; it makes 121 calls to find a clique of 4.",
+      "preset": "moon-moser",
+      "compare": [
+        "greedy"
+      ]
+    }
+  ],
+  "correctness": "As for the version without a pivot, except that some candidates are skipped. A skipped candidate v is a neighbour of the pivot u; any maximal clique through R and v that avoids X also contains u or a non-neighbour of u, and is found in that branch instead [@wiki-bron-kerbosch|With pivoting].",
+  "history": "Bron and Kerbosch introduced the pivot in their 1973 paper. Later researchers, including Tomita, Tanaka and Takahashi (2006) and Cazals and Karande (2008), noted that the pivot may be taken from P ∪ X [@wiki-bron-kerbosch|With pivoting], and Tomita and colleagues showed that the worst-case running time is then O(3^(n/3)) [@wiki-bron-kerbosch|Worst-case analysis].",
+  "learnMore": [
+    {
+      "source": "wiki-bron-kerbosch",
+      "locator": "With pivoting; Worst-case analysis"
+    },
+    {
+      "source": "networkx-find-cliques"
+    }
+  ]
+}

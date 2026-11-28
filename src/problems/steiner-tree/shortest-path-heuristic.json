@@ -1,0 +1,55 @@
+{
+  "id": "shortest-path-heuristic",
+  "problem": "steiner-tree",
+  "name": "Grow from a terminal (Takahashi–Matsuyama)",
+  "primarySource": "wiki-steiner-tree",
+  "draftedBy": "ai",
+  "summary": "Start with one terminal. Repeatedly find the terminal closest to the tree built so far, and add the shortest path that reaches it.",
+  "intuition": [
+    "It works like Prim's algorithm for spanning trees, but each step adds a whole shortest path instead of one edge [@wiki-steiner-tree|Approximating the Steiner tree].",
+    "Because distances are measured from the whole tree, a new path can branch off any vertex already in it, including vertices that are not terminals. That lets later paths reuse earlier ones."
+  ],
+  "complexity": {
+    "time": "O(t · E log V)",
+    "space": "O(V)",
+    "reasoning": "One multi-source Dijkstra search per terminal added. Wikipedia quotes O(|S| |V|²) [@wiki-steiner-tree|Approximating the Steiner tree]."
+  },
+  "guarantee": "Within a factor 2 − 2/|S| of the optimum, |S| being the number of terminals [@wiki-steiner-tree|Approximating the Steiner tree].",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "A simple, quick tree; easy to explain and to code.",
+  "worksWell": [
+    {
+      "text": "On this 15-site network it finds the optimum, 96, because later paths branch off vertices the tree already passes through. The shortest-path MST method gets 102.",
+      "preset": "network-15",
+      "compare": [
+        "kmb",
+        "exact"
+      ]
+    },
+    {
+      "text": "On 30 sites, too many for exact search here, it finds a tree of weight 86, one less than the shortest-path MST method.",
+      "preset": "network-30",
+      "compare": [
+        "kmb"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It also misses the hub: neighbouring sites are closer directly (5) than through the hub (6), so it builds the outer path of weight 20 instead of the star of weight 15.",
+      "preset": "hub",
+      "compare": [
+        "exact"
+      ]
+    }
+  ],
+  "correctness": "Each step adds a path from the tree to a vertex outside it, so the result stays connected and never closes a cycle. It stops only when every terminal is in the tree.",
+  "history": "Published by Takahashi and Matsuyama in 1980 [@wiki-steiner-tree|Approximating the Steiner tree].",
+  "learnMore": [
+    {
+      "source": "wiki-steiner-tree",
+      "locator": "Approximating the Steiner tree"
+    }
+  ]
+}

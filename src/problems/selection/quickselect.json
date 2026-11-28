@@ -1,0 +1,37 @@
+{
+  "id": "quickselect",
+  "problem": "selection",
+  "name": "Quickselect (random pivot)",
+  "primarySource": "erickson-recursion",
+  "draftedBy": "ai",
+  "summary": "Partition around a random pivot, as quicksort does, then continue only on the side that contains position k − 1.",
+  "intuition": [
+    "After partitioning, the pivot is in its final sorted position. If that position is k − 1 you are done; otherwise the answer is on one known side, so the other side is never looked at again [@erickson-recursion|Linear-Time Selection].",
+    "Quicksort recurses into both sides; quickselect into one. That one change brings the average from O(n log n) down to O(n) [@wiki-quickselect]."
+  ],
+  "complexity": {
+    "time": "O(n) expected, O(n²) worst case",
+    "space": "O(1) extra (the loop replaces recursion)",
+    "reasoning": "A good pivot shrinks the range by a constant fraction, so the work is a decreasing geometric series, O(n). A pivot that is always the smallest or largest gives T(n) = T(n − 1) + O(n) = O(n²) [@erickson-recursion|Linear-Time Selection]. With random pivots, the chance of more than Cn comparisons is superexponentially small in C [@wiki-quickselect|Time complexity]."
+  },
+  "guarantee": "Exact. Its running time depends on the random pivots; ours are seeded from the input so runs repeat.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "The default for finding one rank in unsorted data.",
+  "worksWell": [
+    { "text": "178 comparisons for the median of 64 random numbers, against 302 for sorting first. That is about 2.8n; for random pivots and the median, Wikipedia gives about 3.4n as the bound on the average [@wiki-quickselect|Variants].", "preset": "median-64", "compare": ["sort-then-pick"] },
+    { "text": "Ranks near the ends are cheaper still: 89 comparisons for the smallest of 64 numbers.", "preset": "smallest-64", "compare": ["sort-then-pick"] },
+    { "text": "A random pivot shrugs off sorted input: 99 comparisons for the smallest of 32 sorted numbers, where the last-item pivot needs 496.", "preset": "sorted-smallest", "compare": ["quickselect-last"] }
+  ],
+  "fallsShort": [
+    { "text": "No worst-case guarantee: an unlucky run of pivots could still take quadratic time, though this is very unlikely [@wiki-quickselect|Time complexity].", "preset": "sorted-smallest", "compare": ["quickselect-last"] },
+    { "text": "It gains nothing from input that is already in order: 145 comparisons for the median of 32 sorted numbers, while merge sort needs only 80 on the same list.", "preset": "sorted-median", "compare": ["sort-then-pick"] }
+  ],
+  "correctness": "Partitioning puts the pivot at its final sorted position p, with smaller items before it and the rest after. If p = k − 1 the pivot is the answer. Otherwise the answer is on the side that holds position k − 1, and the other side cannot affect it. The range shrinks each round, so the loop ends [@erickson-recursion|Linear-Time Selection].",
+  "history": "Described by Tony Hoare, who also invented quicksort; Erickson notes it appeared on the same page where Hoare first published quicksort [@erickson-recursion|Linear-Time Selection]. Knuth gave the first analysis in a 1971 report [@wiki-selection-algorithm|History]. Quickselect and its variants are the selection algorithms most used in practice [@wiki-quickselect].",
+  "learnMore": [
+    { "source": "erickson-recursion", "locator": "Quickselect" },
+    { "source": "wiki-quickselect" },
+    { "source": "algs4-applications", "locator": "Selection" }
+  ]
+}

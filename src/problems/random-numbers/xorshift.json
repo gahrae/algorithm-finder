@@ -1,0 +1,35 @@
+{
+  "id": "xorshift",
+  "problem": "random-numbers",
+  "name": "Xorshift32",
+  "primarySource": "marsaglia-xorshift",
+  "draftedBy": "ai",
+  "summary": "XOR the state with shifted copies of itself three times (shifts 13, 17 and 5). Each step is a few bit operations, and the 32-bit state runs through every non-zero value before repeating.",
+  "intuition": [
+    "Shifting and XORing are linear operations on the 32 bits, so one step is multiplication by a fixed 32 × 32 binary matrix. Marsaglia chose shift triples for which that matrix cycles through all 2³² − 1 non-zero states [@marsaglia-xorshift].",
+    "Zero is a fixed point (shifting and XORing zero gives zero), so the state must start non-zero; this version replaces a zero seed with 1 [@wiki-xorshift|Example implementation]."
+  ],
+  "complexity": {
+    "time": "O(1) per number",
+    "space": "O(1): one 32-bit number",
+    "reasoning": "Three shifts and three XORs per output."
+  },
+  "guarantee": "Period 2³² − 1 [@wiki-xorshift|Example implementation]. Marsaglia says the [13, 17, 5] version passes almost all tests of randomness, except the binary rank test in Diehard [@marsaglia-xorshift].",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "You want a very fast, small generator for games or simple simulations and can accept known statistical weaknesses.",
+  "worksWell": [
+    { "text": "5,000 die rolls: chi-squared 2.5, and the raw outputs switch between odd and even 51.1% of the time, close to the 50% expected.", "preset": "dice-5000", "compare": ["lcg"] },
+    { "text": "From seed 540 it gives 200 distinct outputs where middle-square gives 4.", "preset": "short-cycle", "compare": ["middle-square"] }
+  ],
+  "fallsShort": [
+    { "text": "Plain xorshift is linear, and fails some statistical tests without an extra non-linear step; Wikipedia notes the original paper already suggests adding one [@wiki-xorshift]. bryc warns that the xorshift family has weak low bits [@bryc-prngs|Table of PRNGs]." },
+    { "text": "Seed 0 would get stuck at 0 forever, so it has to be special-cased." }
+  ],
+  "correctness": "Each shift-and-XOR step is invertible, so distinct states map to distinct states and no state other than 0 can lead to 0. For the triple [13, 17, 5] the combined matrix has order 2³² − 1, so every non-zero state is visited once per period [@marsaglia-xorshift].",
+  "history": "George Marsaglia introduced xorshift generators in 2003, with periods 2^k − 1 for k from 32 to 192, noting they are extremely fast and simple [@marsaglia-xorshift]. Later variants such as xorshift* and xorshift+ add a non-linear step [@wiki-xorshift|Non-linear variations].",
+  "learnMore": [
+    { "source": "marsaglia-xorshift" },
+    { "source": "wiki-xorshift" }
+  ]
+}

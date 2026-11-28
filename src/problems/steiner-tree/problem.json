@@ -1,0 +1,209 @@
+{
+  "id": "steiner-tree",
+  "name": "Steiner tree",
+  "short": "Steiner tree",
+  "family": "graph-hard",
+  "catalogueId": "Steiner_Tree",
+  "summary": "Connect a chosen set of vertices (terminals) in a weighted graph as cheaply as possible, using any other vertices as junctions if that helps.",
+  "statement": {
+    "input": "An undirected graph with non-negative edge weights, and some vertices marked as terminals.",
+    "output": "A tree in the graph that contains every terminal, with the smallest total edge weight. Other vertices may be included."
+  },
+  "primarySource": "skiena-repo-steiner-tree",
+  "draftedBy": "ai",
+  "aka": [
+    "minimum Steiner tree",
+    "Steiner tree problem in graphs",
+    "network design",
+    "multicast tree",
+    "node-weighted connection",
+    "Steiner points"
+  ],
+  "phrasings": [
+    "cheapest way to cable these buildings together",
+    "connect these sites with the least pipe",
+    "multicast route reaching only some routers",
+    "join these points using junctions if that saves wire",
+    "minimum network connecting a subset of nodes"
+  ],
+  "cues": [
+    "Only **some** vertices must be connected, and others are optional junctions.",
+    "You pay for every edge you use, and want the total as small as possible.",
+    "If every vertex must be connected, it is a minimum spanning tree; if only two, a shortest path."
+  ],
+  "intro": [
+    "Skiena describes it as wiring: connect a set of sites with as little wire as possible, as in pipe and duct networks or chip layout. Unlike a minimum spanning tree, you may add intermediate junctions to save cost [@skiena-repo-steiner-tree].",
+    "It is NP-hard: the decision version is one of Karp's 21 NP-complete problems [@wiki-steiner-tree|Steiner tree in graphs and variants]. Two special cases are easy: with two terminals it is a shortest path, and with every vertex a terminal it is a minimum spanning tree [@erickson-nphard|Other Useful NP-hard Problems]. Simple shortest-path methods are always within a factor 2 of the optimum; the best known guarantee is about 1.39, and getting within 96/95 is NP-hard [@wiki-steiner-tree|Steiner tree in graphs and variants]."
+  ],
+  "recommendations": [
+    {
+      "when": "A quick tree with a guarantee",
+      "use": "kmb",
+      "why": "Never worse than 2 − 2/t times the optimum [@wiki-steiner-tree|Approximating the Steiner tree]."
+    },
+    {
+      "when": "The simplest method to code",
+      "use": "shortest-path-heuristic",
+      "why": "Grow from one terminal by shortest paths; the same kind of guarantee [@wiki-steiner-tree|Approximating the Steiner tree]."
+    },
+    {
+      "when": "Few vertices besides the terminals",
+      "use": "exact",
+      "why": "Tries every set of junctions; 2^k spanning trees for k non-terminals."
+    },
+    {
+      "when": "Few terminals, many other vertices",
+      "use": null,
+      "why": "The Dreyfus–Wagner dynamic program is exact in 3^|S| times polynomial time, exponential only in the number of terminals [@wiki-steiner-tree|Parameterized complexity of Steiner tree]."
+    },
+    {
+      "when": "In Python",
+      "use": null,
+      "why": "NetworkX steiner_tree implements Kou et al. and Mehlhorn's faster variant, both within 2 − 2/l of the optimum [@networkx-steiner-tree]."
+    },
+    {
+      "when": "Points in the plane, not a graph",
+      "use": null,
+      "why": "That is the geometric (Euclidean or rectilinear) Steiner tree problem; Skiena's repository rates GeoSteiner highest for it [@skiena-repo-steiner-tree]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "terminals",
+        "text": "How many vertices must be connected?",
+        "options": [
+          {
+            "value": "two",
+            "label": "Exactly two"
+          },
+          {
+            "value": "all",
+            "label": "All of them"
+          },
+          {
+            "value": "some",
+            "label": "Some of them"
+          }
+        ]
+      },
+      {
+        "id": "others",
+        "text": "How many other (optional) vertices are there?",
+        "options": [
+          {
+            "value": "few",
+            "label": "16 or fewer"
+          },
+          {
+            "value": "many",
+            "label": "More"
+          }
+        ]
+      },
+      {
+        "id": "exact",
+        "text": "Do you need the cheapest possible tree?",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "Close is fine"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "terminals": "two"
+        },
+        "use": "kmb",
+        "reason": "With two terminals the answer is the shortest path between them [@erickson-nphard|Other Useful NP-hard Problems], which this method returns. Any shortest-path algorithm does the same."
+      },
+      {
+        "if": {
+          "terminals": "all"
+        },
+        "use": "kmb",
+        "reason": "With every vertex a terminal the answer is a minimum spanning tree [@erickson-nphard|Other Useful NP-hard Problems]; this method returns one, but Kruskal or Prim directly is simpler."
+      },
+      {
+        "if": {
+          "exact": "yes",
+          "others": "few"
+        },
+        "use": "exact",
+        "reason": "With at most 16 optional vertices, trying every set of them is quick and exact."
+      },
+      {
+        "if": {
+          "exact": "yes",
+          "others": "many"
+        },
+        "use": null,
+        "reason": "Use an exact solver: Dreyfus–Wagner when there are few terminals [@wiki-steiner-tree|Parameterized complexity of Steiner tree]. The problem is NP-hard, so expect exponential time [@wiki-steiner-tree|Steiner tree in graphs and variants]."
+      },
+      {
+        "if": {},
+        "use": "kmb",
+        "reason": "Fast, and never worse than 2 − 2/t times the optimum [@wiki-steiner-tree|Approximating the Steiner tree]. Try growing from a terminal too and keep the lighter tree."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "special-case",
+      "target": "Minimum_Spanning_Tree",
+      "note": "When every vertex is a terminal, the minimum Steiner tree is the minimum spanning tree [@erickson-nphard|Other Useful NP-hard Problems]."
+    },
+    {
+      "type": "special-case",
+      "target": "Shortest_Path",
+      "note": "With exactly two terminals, the minimum Steiner tree is the shortest path between them [@erickson-nphard|Other Useful NP-hard Problems]."
+    },
+    {
+      "type": "reduces-from",
+      "target": "Vertex_Cover",
+      "note": "Steiner tree can be proved NP-hard by a reduction from vertex cover [@erickson-nphard|Other Useful NP-hard Problems]."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "NetworkX steiner_tree",
+      "lang": "Python",
+      "source": "networkx-steiner-tree",
+      "note": "Approximate Steiner tree by Kou et al. or Mehlhorn (the default), within 2 − 2/l of the optimum [@networkx-steiner-tree]. We did not find a widely used JavaScript library for graph Steiner trees."
+    }
+  ],
+  "workedExample": {
+    "title": "When a junction pays off",
+    "steps": [
+      "**Situation.** Five sites on a ring must be joined by cable. Neighbouring sites are 5 apart; a hub in the middle is 3 from each. The hub is not a site, but you may use it.",
+      "**Recognise.** Connect some vertices, others optional, pay per edge: Steiner tree.",
+      "**Run.** [#hub|Load the five sites|kmb,exact]. The shortest-path MST method joins the sites around the ring: weight 20. Trying both options for the hub finds the star: 15.",
+      "**Why the heuristic missed it.** Between neighbours, 5 direct beats 6 via the hub, so no shortest path between two sites uses the hub. The saving only appears when all five share it. The heuristic is still within its guarantee: 2 − 2/5 = 1.6 times the optimum [@wiki-steiner-tree|Approximating the Steiner tree], and 20 is 1.33 times 15.",
+      "**On a real-looking network.** [#network-15|Load 15 sites|kmb,shortest-path-heuristic]. Growing from one terminal finds weight 96, the optimum; the shortest-path MST gets 102.",
+      "**When exact search stops.** [#network-30|Load 30 sites|exact,shortest-path-heuristic]. 24 optional vertices mean about 16.8 million subsets, so use a heuristic, or an exact method whose cost depends on the number of terminals [@wiki-steiner-tree|Parameterized complexity of Steiner tree]."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "skiena-repo-steiner-tree"
+    },
+    {
+      "source": "wiki-steiner-tree"
+    },
+    {
+      "source": "erickson-nphard",
+      "locator": "Other Useful NP-hard Problems"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on Steiner tree"
+    }
+  ]
+}

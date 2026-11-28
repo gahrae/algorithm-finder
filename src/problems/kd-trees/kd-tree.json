@@ -1,0 +1,32 @@
+{
+  "id": "kd-tree",
+  "problem": "kd-trees",
+  "name": "kd-tree (median splits)",
+  "primarySource": "wiki-kd-tree",
+  "draftedBy": "ai",
+  "summary": "Split the points at the median x, then each half at its median y, and so on, giving a balanced tree of nested rectangles. A query searches its own side first and skips any rectangle the current best circle can't reach.",
+  "intuition": [
+    "Each node is a point plus a split line through it, alternating between vertical and horizontal. Taking the median point each time halves the set, so the tree is balanced and has about lg n levels [@wiki-kd-tree|Construction] [@skiena-repo-kd].",
+    "To find the nearest point, walk down as if inserting the query, then unwind. On the way back, the other side of a split line is searched only if the circle around the query, with radius equal to the best distance so far, crosses that line [@wiki-kd-tree|Nearest neighbor search]."
+  ],
+  "complexity": {
+    "time": "Build O(n log² n) with sorting at every level; query O(log n) on average for random points, O(n) worst case",
+    "space": "O(n)",
+    "reasoning": "Sorting at each level to find medians gives an O(n log² n) build; a linear-time median finder brings it to O(n log n). Finding one nearest neighbour in a balanced tree of random points takes O(log n) on average [@wiki-kd-tree|Complexity]."
+  },
+  "guarantee": "Exact. Fast on average, but some query positions force it to look at almost every point.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Many nearest-neighbour or range queries on a fixed set of points in two or three dimensions.",
+  "worksWell": [
+    { "text": "80 random points: the query measures 17 distances instead of 80.", "preset": "random-80", "compare": ["brute-force"] },
+    { "text": "Points that arrive in order along a curve: medians keep the tree at depth 6, and the query measures 13 distances, against depth 29 and 20 distances for the tree built by insertion.", "preset": "sorted", "compare": ["kd-tree-inserted"] }
+  ],
+  "fallsShort": [
+    { "text": "A query at the centre of a ring: every data point is about the same distance away, so the circle crosses every split line and it measures all 30 points, no better than brute force. Wikipedia describes exactly this case [@wiki-kd-tree|Degradation in performance when the query point is far from points in the k-d tree].", "preset": "circle", "compare": ["brute-force"] },
+    { "text": "The build is not free: 1,226 comparisons for 80 points, far more than the 80 distances brute force needs for one query.", "preset": "random-80", "compare": ["brute-force"] }
+  ],
+  "correctness": "A point on the far side of a split line is at least as far from the query as the line itself. So when the best distance so far is no larger than the distance to the line, nothing on that side can be closer, and skipping it is safe.",
+  "history": "kd-trees were invented by Jon Louis Bentley in 1975 [@wiki-kd-tree].",
+  "learnMore": [{ "source": "wiki-kd-tree" }, { "source": "skiena-repo-kd" }]
+}

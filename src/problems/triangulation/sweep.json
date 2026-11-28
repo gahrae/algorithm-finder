@@ -1,0 +1,46 @@
+{
+  "id": "sweep",
+  "problem": "triangulation",
+  "name": "Left-to-right sweep (any triangulation)",
+  "primarySource": "wiki-delaunay-triangulation",
+  "draftedBy": "ai",
+  "summary": "Sort the points left to right. Each new point is outside the triangles built so far, so join it to every edge of the current outline (convex hull) that it can see.",
+  "intuition": [
+    "Because the points arrive in x order, each new point lies outside the current hull. Connecting it to the hull edges it can see adds triangles that never overlap the old ones. Wikipedia describes the same idea with a radial order in the sweephull method [@wiki-delaunay-triangulation|Sweephull].",
+    "It produces a valid triangulation but pays no attention to triangle shape, so long thin triangles are common."
+  ],
+  "complexity": {
+    "time": "O(n log n) to sort, plus the hull checks",
+    "space": "O(n)",
+    "reasoning": "Each point is tested against every edge of the current hull here, which is O(n·h) in total. Walking from the last point added instead of testing every edge brings this close to linear after sorting."
+  },
+  "guarantee": "A valid triangulation of the convex hull. No guarantee on triangle shape. Every triangulation of the same points has the same number of triangles, 2n − h − 2 [@wiki-point-set-triangulation].",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "You need some triangulation quickly, or a starting point for flipping to Delaunay.",
+  "worksWell": [
+    {
+      "text": "Cheapest here: 1,678 orientation tests and no in-circle tests for 150 points, giving the same 285 triangles as every other method.",
+      "preset": "random-150",
+      "compare": ["bowyer-watson"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Thin triangles: on a grid with its inner points nudged, its smallest angle is 0.3°, against 22.9° for the Delaunay triangulation of the same points.",
+      "preset": "jittered-grid",
+      "compare": ["bowyer-watson"]
+    },
+    {
+      "text": "On a regular grid it joins far-apart columns, leaving a smallest angle of 4.4° where Delaunay gives 45°.",
+      "preset": "grid",
+      "compare": ["flip"]
+    }
+  ],
+  "correctness": "The first triangles are a fan from the first point that is not on the starting line. After that, every new point is outside the current hull (it is the rightmost so far), so each triangle joining it to a visible hull edge lies outside the existing triangles. Adding them keeps a triangulation of the hull of the points seen so far.",
+  "history": "Sweeping is a standard way to build an initial triangulation; the sweephull method sorts points radially and then flips edges to reach a Delaunay triangulation [@wiki-delaunay-triangulation|Sweephull].",
+  "learnMore": [
+    { "source": "wiki-point-set-triangulation" },
+    { "source": "wiki-delaunay-triangulation", "locator": "Sweephull" }
+  ]
+}

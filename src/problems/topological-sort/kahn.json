@@ -1,0 +1,35 @@
+{
+  "id": "kahn",
+  "problem": "topological-sort",
+  "name": "Kahn's algorithm (remove sources)",
+  "primarySource": "wiki-topological-sorting",
+  "draftedBy": "ai",
+  "summary": "Count how many edges come into each vertex. Anything with none can go first. Output it, delete its outgoing edges, and repeat with whatever now has nothing coming in.",
+  "intuition": [
+    "A vertex with no incoming edges has nothing that must come before it, so it can safely go next. Removing it and its edges leaves a smaller graph with the same problem [@wiki-topological-sorting|Kahn's algorithm].",
+    "Vertices come out in rounds: first the ones with no prerequisites, then the ones whose prerequisites were all in round one, and so on. Everything in one round could be done at the same time [@wiki-topological-sorting|Parallel algorithms]."
+  ],
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V)",
+    "reasoning": "Counting incoming edges looks at each edge once, each vertex enters the queue at most once, and each edge is removed once, so the total is linear in V + E [@wiki-topological-sorting|Algorithms]."
+  },
+  "guarantee": "Exact. Reports when no order exists, because a cycle leaves vertices that never reach zero incoming edges.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "The default: simple, no recursion, and it groups tasks into rounds that could run in parallel.",
+  "worksWell": [
+    { "text": "The build comes out in 5 rounds, one per vertex on its longest chain (A, D, F, I, J). Steps in the same round, such as A, B and C, could run at the same time [@wiki-topological-sorting|Parallel algorithms].", "preset": "build" },
+    { "text": "Many orders can be valid. On the course plan it gives A, B, C, D, E, F, G, I, H while depth-first search gives B, E, G, D, A, C, F, I, H; both put every prerequisite first [@wiki-topological-sorting|Kahn's algorithm].", "preset": "courses", "compare": ["dfs"] },
+    { "text": "On a 16-step chain its queue never holds more than 1 vertex, while depth-first search's path grows 16 deep.", "preset": "chain", "compare": ["dfs"] }
+  ],
+  "fallsShort": [
+    { "text": "It proves a cycle exists but does not say where: 5 steps are left stuck (B, C, D, E, G), although the loop itself is only B, C, D. Depth-first search names the loop.", "preset": "cycle", "compare": ["dfs"] }
+  ],
+  "correctness": "Every DAG has at least one vertex with no incoming edges, and deleting a vertex from a DAG leaves a DAG, so on an acyclic graph the queue only empties once every vertex is output [@wiki-topological-sorting|Kahn's algorithm]. A vertex is output only after all edges into it have been removed, which happens only when every vertex before it is already in the list. If the graph has a cycle, no vertex on the cycle can lose its last incoming edge, so those vertices are left over.",
+  "history": "First described by Arthur Kahn in 1962 [@wiki-topological-sorting|Kahn's algorithm].",
+  "learnMore": [
+    { "source": "wiki-topological-sorting", "locator": "Kahn's algorithm" },
+    { "source": "algs4-digraph", "locator": "queue-based topological sort (exercise)" }
+  ]
+}

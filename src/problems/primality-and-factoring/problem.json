@@ -1,0 +1,191 @@
+{
+  "id": "primality-and-factoring",
+  "name": "Primality testing and factoring",
+  "short": "Primes and factors",
+  "family": "numerical",
+  "catalogueId": "Factoring_and_Primality_Testing",
+  "summary": "Decide whether a whole number is prime, and if it is not, find its prime factors.",
+  "statement": {
+    "input": "A whole number n (here, below 2⁶⁴).",
+    "output": "Whether n is prime; for the factoring methods, the list of primes whose product is n."
+  },
+  "primarySource": "skiena-repo-primality",
+  "draftedBy": "ai",
+  "aka": [
+    "is it prime",
+    "prime test",
+    "prime factorization",
+    "integer factorization",
+    "factorise",
+    "factorize",
+    "divisors"
+  ],
+  "phrasings": [
+    "check if a number is prime",
+    "find the prime factors of a number",
+    "generate a large prime for a key",
+    "why is my prime check so slow",
+    "break a number into primes"
+  ],
+  "cues": [
+    "If you only need **prime or not**, use a primality test: it can prove a number composite without finding any factor [@skiena-repo-primality].",
+    "If you need the **factors**, that is a different and much harder problem. No algorithm is known that factors every number in time polynomial in its number of digits [@wiki-integer-factorization|Time complexity].",
+    "Testing many numbers in a range (all primes up to a million) is better done with a sieve than one test at a time."
+  ],
+  "intro": [
+    "Skiena stresses that factoring and primality testing are related but algorithmically very different: some algorithms show a number is composite without giving its factors [@skiena-repo-primality].",
+    "Primality testing is fast: each Miller–Rabin base costs one modular power, about 2 log₂ n multiplications [@cp-primality|Miller-Rabin primality test], and since 2002 there is even a deterministic polynomial-time test [@wiki-primality-test]. Factoring is slow: trial division takes up to √n divisions, and Pollard's rho about the fourth root of n [@cp-factorization]."
+  ],
+  "recommendations": [
+    {
+      "when": "Is n prime?",
+      "use": "miller-rabin",
+      "why": "Exact for every n below 2⁶⁴ with the first 12 primes as bases [@cp-primality|Miller-Rabin primality test]. Proving the 19-digit prime 2⁶¹ − 1 takes 1,428 modular multiplications; most composites are rejected by the first base."
+    },
+    {
+      "when": "Factor a small number, or one with small factors",
+      "use": "trial-division",
+      "why": "Simple and exact; fine while √n is a few million [@cp-factorization|Trial division]."
+    },
+    {
+      "when": "Factor a number up to about 20 digits",
+      "use": "pollard-rho",
+      "why": "About √p steps for the smallest prime factor p, far fewer than trial division when p is large [@cp-factorization|Pollard's rho algorithm]."
+    },
+    {
+      "when": "In JavaScript",
+      "use": null,
+      "why": "Use BigInt for numbers above 2⁵³ [@mdn-bigint]. bigint-crypto-utils provides Miller–Rabin probable-prime testing and prime generation on BigInts [@bigint-crypto-utils]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "need",
+        "text": "What do you need?",
+        "options": [
+          {
+            "value": "test",
+            "label": "Just prime or not"
+          },
+          {
+            "value": "factors",
+            "label": "The prime factors"
+          }
+        ]
+      },
+      {
+        "id": "size",
+        "text": "How large is n?",
+        "options": [
+          {
+            "value": "small",
+            "label": "Up to about 10¹² (12 digits)"
+          },
+          {
+            "value": "large",
+            "label": "Larger"
+          }
+        ]
+      },
+      {
+        "id": "adversary",
+        "text": "Could someone choose n to fool you (for example in cryptography)?",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "No"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "need": "test"
+        },
+        "use": "miller-rabin",
+        "reason": "Miller–Rabin is fast and, with the first 12 prime bases, exact below 2⁶⁴. Unlike the Fermat test, no composite fools every base [@cp-primality|Miller-Rabin primality test]."
+      },
+      {
+        "if": {
+          "need": "factors",
+          "size": "small"
+        },
+        "use": "trial-division",
+        "reason": "With n up to 10¹², at most about half a million divisions, and the full factorization comes out directly [@cp-factorization|Trial division]."
+      },
+      {
+        "if": {
+          "need": "factors"
+        },
+        "use": "pollard-rho",
+        "reason": "Pollard's rho finds a factor p in about √p steps, so 20-digit numbers are quick unless both factors are large [@wiki-pollard-rho|Complexity]."
+      },
+      {
+        "if": {},
+        "use": "miller-rabin",
+        "reason": "When in doubt, test for primality first: it is cheap, and tells you whether factoring is needed at all [@skiena-repo-primality]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "used-inside",
+      "target": "Cryptography",
+      "note": "RSA keys are built from large primes, and its security rests on factoring being hard [@skiena-repo-primality]."
+    },
+    {
+      "type": "uses",
+      "target": "Arbitrary-Precision_Arithmetic",
+      "note": "Numbers beyond 64 bits need big-integer arithmetic; here JavaScript's BigInt [@mdn-bigint]."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "BigInt",
+      "lang": "JavaScript (built in)",
+      "source": "mdn-bigint",
+      "note": "Exact integers of any size, with the ** and % operators needed for modular arithmetic [@mdn-bigint]. It has no built-in primality test."
+    },
+    {
+      "name": "bigint-crypto-utils",
+      "lang": "JavaScript",
+      "source": "bigint-crypto-utils",
+      "note": "Modular arithmetic, Miller–Rabin probable-prime testing and prime generation on native BigInts. Its author warns the operations are not constant time [@bigint-crypto-utils]."
+    }
+  ],
+  "workedExample": {
+    "title": "A composite that passes the Fermat test",
+    "steps": [
+      "**Situation.** You need a quick prime check and the Fermat test looks attractive: one modular power per round.",
+      "**Run.** [#carmichael-big|Test 56,052,361|fermat,miller-rabin]. All 5 random Fermat bases give a^(n−1) ≡ 1, so it says \"probably prime\". Miller–Rabin says \"composite\" after its first base.",
+      "**Why.** 56,052,361 = 211 × 421 × 631 is a Carmichael number: a^(n−1) ≡ 1 for every base a that shares no factor with it, so the Fermat test only catches it by luck [@cp-primality|Fermat primality test].",
+      "**Fix.** Miller–Rabin also looks at the square roots on the way to a^(n−1). No composite fools more than a quarter of the bases, and the first 12 primes as bases decide every n below 2⁶⁴ [@cp-primality|Miller-Rabin primality test].",
+      "**Then factor it.** [#carmichael-big|Factor it|trial-division,pollard-rho]: trial division takes 213 divisions to reach 211; Pollard's rho takes 30 steps in all."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "cp-primality"
+    },
+    {
+      "source": "cp-factorization"
+    },
+    {
+      "source": "wiki-primality-test"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on factoring and primality testing"
+    },
+    {
+      "source": "clrs",
+      "locator": "chapter 31"
+    }
+  ]
+}

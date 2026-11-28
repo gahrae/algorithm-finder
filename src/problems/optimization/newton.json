@@ -1,0 +1,34 @@
+{
+  "id": "newton",
+  "problem": "optimization",
+  "name": "Newton's method",
+  "primarySource": "wiki-newton-optimization",
+  "draftedBy": "ai",
+  "summary": "Fit a quadratic surface to f at the current point using its first and second derivatives, and jump straight to that quadratic's centre.",
+  "intuition": [
+    "Near any point, a smooth function looks like a quadratic with the same slope and curvature. Newton's method moves to the stationary point of that quadratic; if f is itself quadratic, that is the exact answer in one step [@wiki-newton-optimization|Geometric interpretation].",
+    "The catch is that the quadratic's centre need not be a minimum: in higher dimensions it can be a maximum or a saddle, and the method happily goes there [@wiki-newton-optimization|Geometric interpretation]."
+  ],
+  "complexity": {
+    "time": "One gradient, one second-derivative matrix and one linear solve per step",
+    "space": "O(d²) for the matrix; here d = 2",
+    "reasoning": "Close to a minimum of a strongly convex function it converges quadratically, roughly doubling the number of correct digits each step [@wiki-newton-optimization|Convergence]."
+  },
+  "guarantee": "None in general. It fails if the second-derivative matrix cannot be inverted, may cycle, and can converge to a saddle point [@wiki-newton-optimization|Some caveats].",
+  "exact": false,
+  "ease": "Moderate (needs second derivatives)",
+  "chooseWhen": "Smooth functions with cheap second derivatives, starting close to the minimum, or as the final fast phase after a safer method.",
+  "worksWell": [
+    { "text": "Quadratic bowls are solved in 1 step, however stretched: on x² + 25y² it needs 1 step where gradient descent needs 158.", "preset": "valley", "compare": ["gradient-descent"] },
+    { "text": "Rosenbrock's valley: 7 steps from (−1.2, 1) to the minimum at (1, 1), with 8 function evaluations.", "preset": "rosenbrock", "compare": ["gradient-descent", "nelder-mead"] }
+  ],
+  "fallsShort": [
+    { "text": "Himmelblau from (0, 0): in 5 steps it converges to (−0.271, −0.923), where f = 181.6. That is the function's local maximum [@wiki-himmelblau], not a minimum: Newton's method only looks for a flat spot.", "preset": "himmelblau", "compare": ["gradient-descent"] },
+    { "text": "A function made of straight pieces has no curvature, so the second-derivative matrix is zero and the method cannot take a single step [@wiki-newton-optimization|Some caveats].", "preset": "kink" }
+  ],
+  "correctness": "Each step solves H·d = −g, which sets the gradient of the local quadratic model to zero, so a fixed point of the method is exactly a point with zero gradient. Whether that point is a minimum depends on the curvature there, which is why the final note checks it.",
+  "history": "Wikipedia presents it as Newton's root-finding method applied to the derivative, since minima, maxima and saddle points are exactly where the derivative is zero [@wiki-newton-optimization|Newton's method].",
+  "learnMore": [
+    { "source": "wiki-newton-optimization" }
+  ]
+}

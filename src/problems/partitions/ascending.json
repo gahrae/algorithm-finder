@@ -1,0 +1,35 @@
+{
+  "id": "ascending",
+  "problem": "partitions",
+  "name": "Ascending compositions (smallest parts first)",
+  "primarySource": "kelleher-osullivan",
+  "draftedBy": "ai",
+  "summary": "Write each partition as a non-decreasing list. To get the next one, add 1 to the second-to-last part and spread the rest of the sum as copies of that new part followed by one larger part.",
+  "intuition": [
+    "Writing partitions smallest part first moves the cheap end of the list to where the changes happen. The successor only needs the last two parts, so each step starts with exactly two reads [@kelleher-osullivan|Theorem 3.1].",
+    "The order goes from 1 + 1 + … + 1 up to n, which is lexicographic order on the ascending lists."
+  ],
+  "complexity": {
+    "time": "O(1) amortised per partition",
+    "space": "O(n)",
+    "reasoning": "Generating all partitions of n takes exactly 2p(n) reads and 2p(n) − 1 writes, two of each per partition on average, so the total time is proportional to the number of partitions [@kelleher-osullivan|Theorems 3.2 and 3.3]."
+  },
+  "guarantee": "Lists every partition exactly once, each as a non-decreasing list, in lexicographic order.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "You want every partition as cheaply as possible and do not need them largest part first.",
+  "worksWell": [
+    { "text": "154 reads and 153 writes for the 77 partitions of 12: exactly 2p(n) and 2p(n) − 1, as Kelleher and O'Sullivan prove. The descending rule needs 259 and 270 [@kelleher-osullivan|Theorems 3.2 and 3.3].", "preset": "n-12", "compare": ["reverse-lex"] },
+    { "text": "Still two reads per partition at n = 30: 11,208 reads for 5,604 partitions, against 28,598 for the descending rule.", "preset": "n-30", "compare": ["reverse-lex"] }
+  ],
+  "fallsShort": [
+    { "text": "The lists come smallest part first, 1 + 1 + 1 + 1 + 1 up to 5 for n = 5, the reverse of the usual textbook order. SymPy's ordered_partitions shows the same order [@sympy-iterables].", "preset": "n-5", "compare": ["reverse-lex"] },
+    { "text": "Some steps still write many parts at once: the step after 1 + 11 for n = 12 writes six parts, 2 + 2 + 2 + 2 + 2 + 2. The constant is an average, not a bound on each step [@kelleher-osullivan|section 3.3].", "preset": "n-12" }
+  ],
+  "correctness": "For an ascending list a₁ … a_k other than the single part n, the next list in lexicographic order keeps a₁ … a_(k−2) and replaces the last two parts by the smallest ascending list of their sum whose first part is a_(k−1) + 1. That smallest list is copies of a_(k−1) + 1 followed by the remainder, which is what the inner loop writes [@kelleher-osullivan|Theorem 3.1].",
+  "history": "Kelleher and O'Sullivan introduced it in 2009, from Kelleher's 2006 PhD thesis. They found that algorithms for ascending compositions had not been studied before, and that they are substantially more efficient than the descending ones in each style they compared [@kelleher-osullivan].",
+  "learnMore": [
+    { "source": "kelleher-osullivan", "locator": "section 3.1, RuleAsc" },
+    { "source": "sympy-iterables", "locator": "ordered_partitions" }
+  ]
+}

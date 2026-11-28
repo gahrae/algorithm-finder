@@ -1,0 +1,32 @@
+{
+  "id": "brute-force",
+  "problem": "longest-common-substring",
+  "name": "Brute force (every pair of starts)",
+  "primarySource": "wiki-longest-common-substring",
+  "draftedBy": "ai",
+  "summary": "For every start in A and every start in B, count how many characters agree from there, and keep the longest run.",
+  "intuition": [
+    "A common substring starts at some position i in A and some position j in B. Trying every pair (i, j) and extending while the characters agree finds them all, so the longest one is the answer [@wiki-longest-common-substring|Problem definition].",
+    "Most pairs fail on the first character, so on varied text it is close to n × m comparisons. On repetitive text every pair runs for a long way."
+  ],
+  "complexity": {
+    "time": "O(nm · L), where L is the length of the answer",
+    "space": "O(1)",
+    "reasoning": "There are n × m pairs of starts, and each extension stops after at most L + 1 comparisons, since no common run is longer than the answer."
+  },
+  "guarantee": "Exact.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Very short strings, or as a check on a faster method.",
+  "worksWell": [
+    { "text": "When the strings share no letters every pair fails at once, so it makes exactly n × m = 400 comparisons, the same as the table.", "preset": "disjoint", "compare": ["dp"] }
+  ],
+  "fallsShort": [
+    { "text": "Repetitive text: every pair of starts agrees for a long run, so two runs of a's take 22,140 comparisons, against 1,600 for the table.", "preset": "repetitive", "compare": ["dp"] }
+  ],
+  "correctness": "Every common substring starts at some pair (i, j), and the extension from that pair finds the longest common piece starting there. Taking the maximum over all pairs gives the longest common substring.",
+  "history": "The obvious method; the table and suffix structures were developed to avoid its repeated work [@wiki-longest-common-substring|Algorithms].",
+  "learnMore": [
+    { "source": "wiki-longest-common-substring" }
+  ]
+}

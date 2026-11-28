@@ -1,0 +1,31 @@
+{
+  "id": "sorted-array",
+  "problem": "dictionaries",
+  "name": "Sorted array (binary search)",
+  "primarySource": "algs4-st",
+  "draftedBy": "ai",
+  "summary": "Keep the keys in increasing order in an array. Find a key by binary search; insert or delete by shifting the keys after it.",
+  "intuition": [
+    "Because the keys are in order, comparing with the middle key tells you which half could hold the search key, and the other half can be ignored [@algs4-st|Binary search].",
+    "The cost moves to updates: a new key must go in its sorted place, so every larger key shifts one position right to make room [@algs4-st|Binary search in an ordered array]."
+  ],
+  "complexity": {
+    "time": "O(log n) to find; O(n) to insert or delete",
+    "space": "O(n)",
+    "reasoning": "Binary search uses at most lg n + 1 comparisons [@algs4-st|Proposition B]. Inserting a key can move every other key, about 2n array accesses, so building a table of n keys can take about n² [@algs4-st|Proposition C]."
+  },
+  "guarantee": "Exact. Fast lookups whatever the keys; slow updates.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "The keys are mostly known up front and then looked up many times, or you also need them in order.",
+  "worksWell": [
+    { "text": "Many lookups: 83 comparisons for 8 inserts and 24 finds, against 140 for the unsorted array.", "preset": "many-finds", "compare": ["unsorted-array"] },
+    { "text": "Keys that arrive in increasing order always go on the end, so nothing shifts: 20 moves for 20 inserts.", "preset": "sorted-inserts" }
+  ],
+  "fallsShort": [
+    { "text": "Keys that arrive in decreasing order each go at the front, so every stored key shifts: 210 moves for 20 inserts. An AVL tree does the same job with 88 comparisons and no shifting.", "preset": "descending-inserts", "compare": ["avl"] }
+  ],
+  "correctness": "Binary search keeps the invariant that, if the key is present, it lies between lo and hi; each comparison halves that range, so a miss is reported only when the range is empty. Shifting on insert and delete keeps the array sorted, so the invariant holds for the next operation.",
+  "history": "Binary search is, in Sedgewick and Wayne's words, a venerable classic; this page uses their ordered-array symbol table as the model [@algs4-st|Binary search].",
+  "learnMore": [{ "source": "algs4-st", "locator": "Binary search in an ordered array" }]
+}

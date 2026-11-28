@@ -1,0 +1,60 @@
+{
+  "id": "ukkonen",
+  "problem": "approximate-string-matching",
+  "name": "Ukkonen's cut-off",
+  "primarySource": "navarro-2001",
+  "draftedBy": "ai",
+  "summary": "The same table as Sellers' method, but each column is only filled down to the last cell that is still within k edits, plus one. Cells below that are already too large to matter.",
+  "intuition": [
+    "In most columns the pattern is not matching, so the values grow quickly as you go down the column and pass k. Once a cell is above k, its exact value cannot change the answer [@navarro-2001|5.3].",
+    "So keep track of the last active cell, the lowest one whose value is at most k. In the next column that cell can move down by at most one, so you only need to fill the column down to there [@navarro-2001|5.3]."
+  ],
+  "complexity": {
+    "time": "O(kn) expected on random text, O(mn) in the worst case",
+    "space": "O(m)",
+    "reasoning": "Keeping the last active cell costs O(1) amortised per column, because it rises by at most one per column and so can fall at most n times in total. Ukkonen conjectured O(kn) average time, which Chang and Lampe proved in 1992 [@navarro-2001|5.3]. When k is close to m the cut-off barely moves, and the work is the full table."
+  },
+  "guarantee": "Exact: the same matches as the full table.",
+  "exact": true,
+  "ease": "Easy (a few lines added to the full table)",
+  "chooseWhen": "k is small compared with the pattern length, which is the usual case for typos and short DNA probes.",
+  "worksWell": [
+    {
+      "text": "With 1 error allowed in an 8-letter DNA pattern over 100 letters of text, it computes 337 cells where the full table has 800.",
+      "preset": "dna-small-k",
+      "compare": [
+        "sellers"
+      ]
+    },
+    {
+      "text": "On the misspelt word (k = 1), 112 cells against 308 for the full table.",
+      "preset": "typo",
+      "compare": [
+        "sellers"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "When k is a large part of the pattern, most cells stay active and the saving disappears: with 4 errors in an 8-letter pattern it computes 761 of the 800 cells.",
+      "preset": "dna-large-k",
+      "compare": [
+        "sellers"
+      ]
+    },
+    {
+      "text": "Faster methods exist in practice: Navarro's survey finds bit-parallel and filtering algorithms faster, and uses the cut-off mainly as a reference point [@navarro-2001|9.1, 10]."
+    }
+  ],
+  "correctness": "A cell above k can only pass on values that are also above k, so replacing all such cells by k + 1 never changes which cells are within k. Navarro puts it this way: once a value is larger than k + 1, the result of the search does not depend on its exact value [@navarro-2001|5.3]. The cells within k are therefore computed exactly, and the matches are the same as the full table's.",
+  "history": "Described by Esko Ukkonen in 1985 as a short note at the end of a paper, and later named the cut-off heuristic. Its O(kn) average time was proved by Chang and Lampe in 1992 [@navarro-2001|5.3].",
+  "learnMore": [
+    {
+      "source": "navarro-2001",
+      "locator": "section 5.3"
+    },
+    {
+      "source": "wiki-levenshtein-distance"
+    }
+  ]
+}

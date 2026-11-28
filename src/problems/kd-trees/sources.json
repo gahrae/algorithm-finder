@@ -1,0 +1,6 @@
+{
+  "skiena-repo-kd": { "title": "Kd-Trees", "authors": "Steven Skiena", "in": "The Stony Brook Algorithm Repository", "url": "https://algorist.com/problems/Kd-Trees.html", "free": true, "kind": "web" },
+  "wiki-kd-tree": { "title": "k-d tree", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/K-d_tree", "free": true, "kind": "encyclopedia" },
+  "mnemonist-kd-tree": { "title": "Mnemonist: KD Tree", "authors": "Guillaume Plique", "url": "https://yomguithereal.github.io/mnemonist/kd-tree", "free": true, "kind": "docs" },
+  "kdbush": { "title": "KDBush", "authors": "Volodymyr Agafonkin", "url": "https://github.com/mourner/kdbush", "free": true, "kind": "code" }
+}

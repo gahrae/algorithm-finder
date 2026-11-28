@@ -1,0 +1,21 @@
+{
+  "skiena-repo-edge-coloring": {
+    "title": "Edge Coloring",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Edge_Coloring.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-edge-coloring": { "title": "Edge coloring", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Edge_coloring", "free": true, "kind": "encyclopedia" },
+  "wiki-misra-gries": { "title": "Misra & Gries edge-coloring algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Misra_%26_Gries_edge-coloring_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-graph-coloring": { "title": "Graph coloring", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Graph_coloring", "free": true, "kind": "encyclopedia" },
+  "sage-graph-coloring": {
+    "title": "Graph coloring",
+    "authors": "The Sage Development Team",
+    "in": "SageMath reference manual",
+    "url": "https://doc.sagemath.org/html/en/reference/graphs/sage/graphs/graph_coloring.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

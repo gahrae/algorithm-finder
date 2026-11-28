@@ -1,0 +1,31 @@
+{
+  "id": "prefix-doubling",
+  "problem": "suffix-arrays",
+  "name": "Suffix array by prefix doubling",
+  "primarySource": "cp-suffix-array",
+  "draftedBy": "ai",
+  "summary": "Sort the suffixes by their first character, then by their first 2, 4, 8, … characters. Each round sorts pairs of ranks from the round before, so no suffix is ever read character by character.",
+  "intuition": [
+    "If you know how every suffix ranks by its first k characters, then the first 2k characters of the suffix at i are its first k, followed by the first k of the suffix at i + k. So a pair of old ranks is enough to sort by 2k characters [@cp-suffix-array|O(n log n) approach].",
+    "After about log₂ n rounds every suffix has its own rank, and the order is the suffix array. Queries then use binary search, as with any suffix array."
+  ],
+  "complexity": {
+    "time": "O(n log² n) here; O(n log n) with counting sort; O(m log n) per query",
+    "space": "O(n)",
+    "reasoning": "There are at most ⌈log n⌉ + 1 rounds [@cp-suffix-array|O(n log n) approach]. This page sorts each round with merge sort, O(n log n) comparisons. cp-algorithms sorts the pairs with counting sort instead, which brings the total to O(n log n)."
+  },
+  "guarantee": "Exact, and fast even on repetitive text.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Texts that may be long or repetitive (DNA, logs, machine data), where sorting suffixes directly would crawl.",
+  "worksWell": [
+    { "text": "A run of 40 a's: 6 rounds and 1,173 rank comparisons, against 1,888 character comparisons for sorting the suffixes directly.", "preset": "repetitive", "compare": ["naive-sort"] },
+    { "text": "Many queries: once built, eight DNA queries take 174 comparisons by binary search, against 357 for scanning the text each time.", "preset": "dna", "compare": ["scan"] }
+  ],
+  "fallsShort": [
+    { "text": "On short ordinary text the rounds cost more than they save: 422 comparisons, against 272 for sorting suffixes directly.", "preset": "english", "compare": ["naive-sort"] }
+  ],
+  "correctness": "By induction on rounds: if the ranks order suffixes correctly by their first k characters, then sorting by the pair (rank of the first k, rank of the next k) orders them by their first 2k. Once 2k is at least n, or every rank is different, the order is the full suffix order.",
+  "history": "Prefix doubling follows a strategy of Karp, Miller and Rosenberg from 1972 [@wiki-suffix-array|Construction algorithms]. Sedgewick and Wayne describe it as the Manber–Myers repeated doubling algorithm [@algs4-suffix|Manber's algorithm].",
+  "learnMore": [{ "source": "cp-suffix-array", "locator": "O(n log n) approach" }, { "source": "algs4-suffix" }]
+}

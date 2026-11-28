@@ -1,0 +1,35 @@
+{
+  "id": "next-fit",
+  "problem": "bin-packing",
+  "name": "Next fit",
+  "primarySource": "wiki-next-fit-bin-packing",
+  "draftedBy": "ai",
+  "summary": "Keep one bin open. If the next item fits, put it in; if not, close that bin for good and start a new one.",
+  "intuition": [
+    "It is how a single loading bay works: fill the truck at the door, and when the next box will not fit, send the truck off and bring up an empty one [@wiki-next-fit-bin-packing].",
+    "Because a closed bin is never looked at again, any two bins in a row hold more than one full bin between them. That is why it never needs more than about twice the optimum [@wiki-next-fit-bin-packing|Upper bound]."
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1) extra (one open bin)",
+    "reasoning": "Each item is compared with the one open bin and nothing else, so the running time is O(n) [@wiki-next-fit-bin-packing|Run time]. It is a bounded-space method: only one partly filled bin is ever kept [@wiki-next-fit-bin-packing]."
+  },
+  "guarantee": "At most 2 OPT − 1 bins, and for every N there is an input with OPT = N where it uses 2 OPT − 2 [@wiki-next-fit-bin-packing|Approximation ratio].",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "Items arrive one at a time and only one bin can be open.",
+  "worksWell": [
+    { "text": "It does the least work: one fit check per item, 40 checks for 40 items, against 277 for first fit.", "preset": "random-40", "compare": ["first-fit"] },
+    { "text": "When the list is already in a good order it can do as well as anything: on this list, which happens to be grouped into full bins, it uses the optimal 6.", "preset": "ffd-worst", "compare": ["exact"] }
+  ],
+  "fallsShort": [
+    { "text": "Alternating halves and tenths is its worst-case family: 10 bins where 6 are enough, which is 2 OPT − 2 [@wiki-next-fit-bin-packing|Lower bound]. First fit goes back to the half-empty bins and uses 6.", "preset": "next-fit-worst", "compare": ["first-fit"] },
+    { "text": "On 40 random items it uses 18 bins, while first fit reaches the lower bound of 14.", "preset": "random-40", "compare": ["first-fit"] }
+  ],
+  "correctness": "Every item is placed in the open bin only if it fits, and otherwise in a new bin, where it fits because no item is larger than a bin. So the packing is always valid. For the bound: the contents of each bin plus the first item of the next one exceed the capacity, so every two bins in a row together hold more than one bin's worth, which gives at most 2 OPT − 1 bins [@wiki-next-fit-bin-packing|Upper bound].",
+  "history": "David S. Johnson studied next fit in his 1973 doctoral thesis [@wiki-next-fit-bin-packing]. A variant that keeps the last k bins open (next-k-fit) does better for k ≥ 2, but larger constant k does not improve the worst case further [@wiki-next-fit-bin-packing|Next-k-Fit].",
+  "learnMore": [
+    { "source": "wiki-next-fit-bin-packing" },
+    { "source": "erickson-approx", "locator": "exercise 14(a)" }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "id": "matching",
+  "name": "Matching",
+  "short": "Matching",
+  "family": "graph-polynomial",
+  "catalogueId": "Matching",
+  "inputKind": "graph",
+  "summary": "Pair up as many vertices as possible along the edges of a graph, with no vertex in two pairs.",
+  "statement": {
+    "input": "An undirected graph. Often bipartite: two kinds of vertex (workers and jobs), with edges only between the kinds.",
+    "output": "A largest set of edges such that no two share a vertex (a maximum matching)."
+  },
+  "primarySource": "skiena-repo-matching",
+  "draftedBy": "ai",
+  "aka": [
+    "maximum matching",
+    "maximum-cardinality matching",
+    "bipartite matching",
+    "assignment",
+    "pairing",
+    "perfect matching",
+    "maximal matching",
+    "Hopcroft-Karp",
+    "blossom"
+  ],
+  "phrasings": [
+    "assign workers to jobs they can do, as many as possible",
+    "pair up students for a project, each pair must be willing",
+    "match doctors to hospitals",
+    "find roommates for as many people as possible",
+    "can every task get its own machine",
+    "pair dancers so nobody is left out"
+  ],
+  "cues": [
+    "Each thing can be used **at most once**: one job per worker, one partner per person.",
+    "Only some pairings are allowed, and you want **as many pairs as possible**.",
+    "Two kinds of item (people and tasks) means bipartite matching, which has simpler algorithms.",
+    "If pairs have scores and you want the best total, that is weighted matching (the assignment problem), not covered here."
+  ],
+  "intro": [
+    "Skiena's example: employees who can each do some of the tasks, where each task needs its own employee. Every allowed employee and task pair is an edge, and a set of edges with no employee or task in common is a matching [@skiena-repo-matching].",
+    "The efficient methods all grow a matching along augmenting paths: paths from one unmatched vertex to another whose edges alternate between unmatched and matched. Swapping the edges on such a path adds one pair. Berge's theorem says a matching is maximum exactly when no augmenting path exists [@skiena-repo-matching].",
+    "A maximal matching, where no edge can be added, is easy to get greedily but may be smaller. It always has at least half as many edges as a maximum one [@wiki-matching|Maximum vs. maximal matchings]."
+  ],
+  "recommendations": [
+    {
+      "when": "A quick pairing that need not be the largest",
+      "use": "greedy",
+      "why": "One pass over the edges, O(E), and never less than half the maximum [@networkx-maximal-matching] [@wiki-matching|Maximum vs. maximal matchings]."
+    },
+    {
+      "when": "Bipartite graph, simple code",
+      "use": "augmenting-path",
+      "why": "One search for an augmenting path per vertex, O(VE) in total [@erickson-maxflowapps|Bipartite Matching]."
+    },
+    {
+      "when": "Large bipartite graph, worst-case guarantee",
+      "use": "hopcroft-karp",
+      "why": "Many shortest augmenting paths per phase gives O(E √V) [@wiki-hopcroft-karp|Analysis]."
+    },
+    {
+      "when": "The graph is not bipartite",
+      "use": "blossom",
+      "why": "Odd cycles break the bipartite methods; Edmonds' algorithm shrinks them and works on any graph [@wiki-blossom]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "bipartite",
+        "text": "Can the vertices be split into two groups with every edge going between the groups?",
+        "help": "For example, workers and jobs, or students and projects.",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes (bipartite)"
+          },
+          {
+            "value": "no",
+            "label": "No, or not sure"
+          }
+        ]
+      },
+      {
+        "id": "need",
+        "text": "Must the matching be as large as possible?",
+        "options": [
+          {
+            "value": "max",
+            "label": "Yes, the maximum"
+          },
+          {
+            "value": "ok",
+            "label": "No, a good one is enough"
+          }
+        ]
+      },
+      {
+        "id": "size",
+        "text": "How big is the graph?",
+        "options": [
+          {
+            "value": "small",
+            "label": "Up to a few thousand edges"
+          },
+          {
+            "value": "large",
+            "label": "Much larger"
+          }
+        ]
+      },
+      {
+        "id": "weights",
+        "text": "Do the pairs have scores, with the best total wanted?",
+        "options": [
+          {
+            "value": "no",
+            "label": "No, just count pairs"
+          },
+          {
+            "value": "yes",
+            "label": "Yes"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "weights": "yes"
+        },
+        "use": null,
+        "reason": "That is maximum-weight matching. On bipartite graphs it is the assignment problem, solved by the Hungarian algorithm; on general graphs Edmonds' blossom method extends to weights [@wiki-matching|Maximum-weight matching]."
+      },
+      {
+        "if": {
+          "need": "ok"
+        },
+        "use": "greedy",
+        "reason": "Taking any edge with two free ends gives a maximal matching in O(E), at least half the maximum size [@wiki-matching|Maximum vs. maximal matchings]."
+      },
+      {
+        "if": {
+          "bipartite": "no"
+        },
+        "use": "blossom",
+        "reason": "The general case needs blossom shrinking; Edmonds' algorithm finds a maximum matching in any graph [@wiki-blossom]."
+      },
+      {
+        "if": {
+          "size": "large"
+        },
+        "use": "hopcroft-karp",
+        "reason": "O(E √V) in the worst case, the best known bound for sparse bipartite graphs [@wiki-hopcroft-karp|Comparison with other bipartite matching algorithms]."
+      },
+      {
+        "if": {},
+        "use": "augmenting-path",
+        "reason": "Simple and, in experiments, often as fast as Hopcroft–Karp in practice [@wiki-hopcroft-karp|Comparison with other bipartite matching algorithms]. O(VE) in the worst case [@erickson-maxflowapps|Bipartite Matching]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "generalises-to",
+      "target": "Network_Flow",
+      "note": "Bipartite matching is a maximum flow with unit capacities from a source to one side and from the other side to a sink [@erickson-maxflowapps|Bipartite Matching]."
+    },
+    {
+      "type": "related",
+      "target": "Eulerian_Cycle_Chinese_Postman",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-matching]."
+    },
+    {
+      "type": "related",
+      "target": "Set_Cover",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-matching]."
+    },
+    {
+      "type": "related",
+      "target": "Job_Scheduling",
+      "note": "Assigning jobs to machines is often a matching [@skiena-repo-matching]."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "NetworkX hopcroft_karp_matching",
+      "lang": "Python",
+      "source": "networkx-hopcroft-karp",
+      "note": "Maximum matching of a bipartite graph, returned as a dictionary from each matched vertex to its partner. We found no JavaScript library to recommend: the graphology standard library has no matching functions."
+    },
+    {
+      "name": "NetworkX max_weight_matching",
+      "lang": "Python",
+      "source": "networkx-max-weight-matching",
+      "note": "General graphs, by the blossom method; with maxcardinality=True and no weights it gives a maximum matching. Its documentation states O(n³) time."
+    },
+    {
+      "name": "NetworkX maximal_matching",
+      "lang": "Python",
+      "source": "networkx-maximal-matching",
+      "note": "Greedy maximal matching in O(E)."
+    }
+  ],
+  "workedExample": {
+    "title": "Assigning workers to jobs",
+    "steps": [
+      "**Situation.** Five workers (A to E) and five jobs (F to J). Each worker can do one or two of the jobs, and each job needs one worker.",
+      "**Recognise.** One job per worker and one worker per job, as many filled as possible: a maximum matching in a bipartite graph.",
+      "**Try the obvious thing.** [#jobs|Load the workers and jobs|greedy,augmenting-path]. Taking pairs in the listed order gives 4 pairs, and D is stuck: its only jobs, H and I, are taken.",
+      "**Fix it with an augmenting path.** The augmenting-path method finds all 5 pairs. When D arrives it follows the path D – I – C – H – B – G – A – F, alternating free and taken edges, and flips it, so every worker moves to another job they can do.",
+      "**Why it is done.** No augmenting path is left, so by Berge's theorem the matching is maximum [@skiena-repo-matching]. Five pairs is also every worker, so it is a perfect matching.",
+      "**If the graph has odd cycles.** [#odd-cycle|Load two triangles|blossom,hopcroft-karp]. The bipartite methods refuse. The blossom algorithm shrinks each triangle when it meets it and finds 4 pairs."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "erickson-maxflowapps",
+      "locator": "Bipartite Matching"
+    },
+    {
+      "source": "wiki-max-cardinality-matching"
+    },
+    {
+      "source": "wiki-blossom"
+    },
+    {
+      "source": "cp-kuhn"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on matching"
+    },
+    {
+      "source": "clrs",
+      "locator": "section 26.3, maximum bipartite matching"
+    }
+  ]
+}

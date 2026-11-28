@@ -1,0 +1,31 @@
+{
+  "id": "naive-sort",
+  "problem": "suffix-arrays",
+  "name": "Suffix array by sorting suffixes",
+  "primarySource": "cp-suffix-array",
+  "draftedBy": "ai",
+  "summary": "List every suffix of the text by its start position, sort the list with an ordinary sort that compares suffixes character by character, then answer queries by binary search.",
+  "intuition": [
+    "Every substring of the text is the beginning of some suffix. In the sorted list of suffixes, all the suffixes that begin with a query sit next to each other, so two binary searches find the whole block [@wiki-suffix-array|Applications].",
+    "Building the list is just sorting, which is easy to write. The catch is that comparing two suffixes can read many characters when they share a long beginning."
+  ],
+  "complexity": {
+    "time": "O(n² log n) to build in the worst case; O(m log n) per query",
+    "space": "O(n)",
+    "reasoning": "A comparison sort needs O(n log n) suffix comparisons, and each can take O(n) time, giving O(n² log n) [@cp-suffix-array|O(n^2 log n) approach]. A query compares with O(log n) suffixes, each in O(m) [@cp-suffix-array|Finding a substring in a string]."
+  },
+  "guarantee": "Exact. The build can be slow on repetitive text.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Short or ordinary texts, where most suffixes differ within a few characters.",
+  "worksWell": [
+    { "text": "Ordinary English: most suffixes differ in their first character or two, so the sort takes 272 character comparisons, fewer than prefix doubling's 422.", "preset": "english", "compare": ["prefix-doubling"] }
+  ],
+  "fallsShort": [
+    { "text": "A run of 40 a's: every pair of suffixes shares a long beginning, so the sort reads 1,888 characters, against 1,173 rank comparisons for prefix doubling [@cp-suffix-array|O(n^2 log n) approach].", "preset": "repetitive", "compare": ["prefix-doubling"] },
+    { "text": "One query doesn't repay the build: 272 comparisons to build and 18 to search, against 46 for simply scanning the text.", "preset": "one-query", "compare": ["scan"] }
+  ],
+  "correctness": "After sorting, suffixes are in lexicographic order, so those that start with the query form one contiguous block. The first binary search finds the first suffix that is not smaller than the query, the second the first one that is larger, and everything between starts with the query.",
+  "history": "Suffix arrays were introduced by Udi Manber and Gene Myers in 1990 as a simple, space-saving alternative to suffix trees, and found independently by Gaston Gonnet in 1987 under the name PAT array [@wiki-suffix-array].",
+  "learnMore": [{ "source": "cp-suffix-array" }, { "source": "wiki-suffix-array" }, { "source": "algs4-suffix" }]
+}

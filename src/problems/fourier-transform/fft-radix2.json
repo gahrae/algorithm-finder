@@ -1,0 +1,36 @@
+{
+  "id": "fft-radix2",
+  "problem": "fourier-transform",
+  "name": "Radix-2 FFT (Cooley–Tukey)",
+  "primarySource": "erickson-fft",
+  "draftedBy": "ai",
+  "summary": "Transform the even-indexed and the odd-indexed samples separately (recursively), then combine the two halves with one multiplication per pair of outputs.",
+  "intuition": [
+    "The sum for X[k] splits into a sum over even samples and a sum over odd samples. Each is a DFT of half the size, and the odd half just picks up an extra factor ω^k [@wiki-cooley-tukey|The radix-2 DIT case].",
+    "Because ω^(k + n/2) = −ω^k, the same product ω^k · O[k] gives two outputs: X[k] = E[k] + t and X[k + n/2] = E[k] − t [@erickson-fft|A.5]."
+  ],
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n log n) here; O(n) in place",
+    "reasoning": "T(n) = 2T(n/2) + Θ(n), which solves to Θ(n log n) [@erickson-fft|A.4]. Each level of the recursion does n/2 multiplications, and there are log₂ n levels: 32 for 16 samples, 192 for 64 and 448 for 128."
+  },
+  "guarantee": "Exact up to floating-point rounding. Needs n to be a power of two.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "All frequencies are needed and n is a power of two, or can be made one.",
+  "worksWell": [
+    { "text": "128 samples: 448 complex multiplications against 16,384 for the definition, over 36 times fewer [@wiki-fft].", "preset": "noisy-128", "compare": ["naive-dft"] },
+    { "text": "A pure tone of 16 samples: 32 multiplications, and the output shows a single frequency, k = 2, with its mirror at k = 14.", "preset": "tone-16", "compare": ["naive-dft"] }
+  ],
+  "fallsShort": [
+    { "text": "Only for powers of two: it refuses 12 samples. Padding with zeros to 16 would give a different transform, of 16 frequencies instead of 12 [@erickson-fft|A.5].", "preset": "twelve", "compare": ["fft-mixed-radix"] },
+    { "text": "A prime length such as 13 cannot be split at all by this method.", "preset": "prime-13", "compare": ["naive-dft"] }
+  ],
+  "correctness": "By induction on n: the two half-size transforms are correct, and the even/odd split of the defining sum shows that E[k] + ω^k O[k] is X[k]. The identity ω^(k + n/2) = −ω^k gives the second half [@erickson-fft|A.5].",
+  "history": "Popularised by Cooley and Tukey in 1965. Gauss described and used it, in full recursive generality, around 1805 to compute asteroid orbits [@erickson-fft|A.5] [@wiki-cooley-tukey|History].",
+  "learnMore": [
+    { "source": "erickson-fft", "locator": "A.4 and A.5" },
+    { "source": "wiki-cooley-tukey" },
+    { "source": "clrs", "locator": "chapter on polynomials and the FFT" }
+  ]
+}

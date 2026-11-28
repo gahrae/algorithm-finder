@@ -1,0 +1,13 @@
+{
+  "skiena-repo-bandwidth": {
+    "title": "Bandwidth Reduction",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Bandwidth_Reduction.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-cuthill-mckee": { "title": "Cuthill–McKee algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Cuthill%E2%80%93McKee_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-graph-bandwidth": { "title": "Graph bandwidth", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Graph_bandwidth", "free": true, "kind": "encyclopedia" },
+  "scipy-rcm": { "title": "scipy.sparse.csgraph.reverse_cuthill_mckee", "authors": "SciPy documentation", "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csgraph.reverse_cuthill_mckee.html", "free": true, "kind": "docs" }
+}

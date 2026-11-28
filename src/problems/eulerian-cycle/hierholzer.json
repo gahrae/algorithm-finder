@@ -1,0 +1,50 @@
+{
+  "id": "hierholzer",
+  "problem": "eulerian-cycle",
+  "name": "Hierholzer's algorithm",
+  "primarySource": "wiki-eulerian-path",
+  "draftedBy": "ai",
+  "summary": "Walk along unused edges until you get stuck, then back up to a vertex that still has unused edges and splice in a detour from there.",
+  "intuition": [
+    "When every degree is even, a walk from v can only get stuck back at v: whenever it enters another vertex, an unused edge is left to leave by. So the first walk is a closed loop, though it may miss some edges [@wiki-eulerian-path|Hierholzer's algorithm].",
+    "Any vertex on that loop with unused edges starts another loop, which is joined into the first. Repeating this uses up every edge of a connected graph [@wiki-eulerian-path|Hierholzer's algorithm]. With a stack, the splicing happens by itself: a vertex goes into the answer only when it has no unused edges left [@cp-euler-path]."
+  ],
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V + E)",
+    "reasoning": "Each edge is used once, and with a pointer into each vertex's edge list every edge is looked at once from each end, so the whole walk is linear in the number of edges [@wiki-eulerian-path|Hierholzer's algorithm] [@cp-euler-path]."
+  },
+  "guarantee": "Exact: finds an Eulerian cycle or trail whenever the degree test says one exists.",
+  "exact": true,
+  "ease": "Easy (with a stack)",
+  "chooseWhen": "You need the actual walk, quickly. This is the standard choice.",
+  "weights": "Ignored",
+  "worksWell": [
+    {
+      "text": "The first loop from A goes round the outside and misses both triangles. Backing up splices them in, and the answer is a single cycle through all 12 edges.",
+      "preset": "loops"
+    },
+    {
+      "text": "Linear time: on seven vertices all joined to each other (21 edges) it looks at each edge once from each end, 42 looks in all, against 206 for Fleury's bridge tests.",
+      "preset": "complete-7",
+      "compare": ["fleury"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It needs every degree even (or exactly two odd). In Königsberg all four land masses have an odd number of bridges, so no walk crosses each bridge once [@wiki-konigsberg]. To cover every edge as cheaply as possible, use the postman tour.",
+      "preset": "konigsberg",
+      "compare": ["postman"]
+    },
+    {
+      "text": "Even degrees are not enough on their own: all the edges must be in one connected piece [@wiki-eulerian-path|Properties]. These two loops pass the degree check but fail the connection check.",
+      "preset": "two-loops"
+    }
+  ],
+  "correctness": "If every degree is even, a walk can only get stuck at its starting vertex, so each detour is a closed loop that can be inserted where it started. In a connected graph some vertex on the current loop always has an unused edge until all edges are used [@wiki-eulerian-path|Hierholzer's algorithm]. With exactly two odd vertices, every Eulerian trail starts at one of them and ends at the other, so the walk starts at an odd vertex [@wiki-eulerian-path].",
+  "history": "Euler first discussed the question in 1736, while solving the Königsberg bridges puzzle, and stated without proof that a connected graph with all degrees even has an Eulerian circuit. Carl Hierholzer's paper, published after his death in 1873, gave the first complete proof, and with it this method [@wiki-eulerian-path].",
+  "learnMore": [
+    { "source": "wiki-eulerian-path", "locator": "Hierholzer's algorithm" },
+    { "source": "cp-euler-path" }
+  ]
+}

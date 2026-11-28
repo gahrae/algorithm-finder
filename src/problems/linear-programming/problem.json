@@ -1,0 +1,80 @@
+{
+  "id": "linear-programming",
+  "name": "Linear Programming",
+  "short": "Linear programming",
+  "family": "numerical",
+  "catalogueId": "Linear_Programming",
+  "summary": "Choose values for some variables to maximise a linear objective while satisfying linear inequalities. This page shows the two-variable case, where everything can be drawn.",
+  "statement": {
+    "input": "An objective c1·x + c2·y to maximise, and constraints a·x + b·y ≤ r, with x ≥ 0 and y ≥ 0.",
+    "output": "A point (x, y) that satisfies every constraint and makes the objective as large as possible; or a report that no point fits (infeasible) or that the objective can grow forever (unbounded)."
+  },
+  "primarySource": "skiena-repo-lp",
+  "draftedBy": "ai",
+  "aka": ["LP", "linear optimisation", "linear optimization", "simplex method", "resource allocation"],
+  "phrasings": [
+    "best product mix with limited machine time",
+    "cheapest diet that meets every nutrient target",
+    "maximise profit subject to constraints",
+    "allocate a budget across options with limits",
+    "solve an LP in JavaScript"
+  ],
+  "cues": [
+    "The goal and every limit are **sums of quantities times constants**: no products of variables, no squares, no yes-or-no choices.",
+    "You can picture each limit as a line (or plane) that cuts away part of the space of choices.",
+    "If some variables must be whole numbers, it is integer programming, which is much harder; an LP solver can still give a bound."
+  ],
+  "intro": [
+    "Skiena describes each constraint as a knife that carves away part of the space of possible solutions. What is left is convex, so the best point can be found by starting from any corner and walking to a better neighbouring corner until there is none: that is the simplex method, the standard algorithm [@skiena-repo-lp].",
+    "Erickson gives the geometric picture: find the lowest (or highest) point of a polyhedron. Two things can go wrong. There may be no feasible point at all (infeasible), or feasible points with arbitrarily good objective values (unbounded) [@erickson-lp|H.2]. Many problems are linear programs in disguise, including shortest paths and maximum flow [@erickson-lp|H.1]."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "javascript-lp-solver takes a model as a plain object and solves it with the simplex method; it also handles integer variables [@js-lp-solver]." },
+    { "when": "Two variables, a handful of constraints", "use": "vertex-enumeration", "why": "The optimum is at a corner, and each corner is where two boundary lines cross; checking them all is simple and handles infeasible and unbounded problems too [@erickson-simplex|I.1]." },
+    { "when": "More constraints, origin feasible", "use": "simplex", "why": "Walks from corner to better corner instead of checking them all; efficient in practice [@wiki-simplex|Efficiency in the worst case]." },
+    { "when": "Degenerate problems where cycling is a worry", "use": "simplex-bland", "why": "Bland's rule guarantees that the simplex method terminates [@wiki-bland]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "origin", "text": "Is \"do nothing\" (every variable 0) allowed by all the constraints?", "help": "True when every constraint has the form a·x + b·y ≤ r with r ≥ 0.", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No, or not sure" }
+      ] },
+      { "id": "size", "text": "How many constraints?", "options": [
+        { "value": "few", "label": "A handful" },
+        { "value": "many", "label": "Dozens or more" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "origin": "no" }, "use": "vertex-enumeration", "reason": "This page's simplex starts at the origin. Checking every corner needs no starting point and also detects infeasible problems [@erickson-simplex|I.1]." },
+      { "if": { "size": "many" }, "use": "simplex", "reason": "The number of corners to check grows like the square of the number of constraints; the simplex method visits only some of them [@erickson-simplex|I.2]." },
+      { "if": {}, "use": "simplex", "reason": "The standard algorithm for linear programming [@skiena-repo-lp]." }
+    ]
+  },
+  "related": [
+    { "type": "generalises-to", "target": "Constrained_and_Unconstrained_Optimization", "note": "Linear programming is the special case where the objective and every constraint are linear." },
+    { "type": "related", "target": "Knapsack_Problem", "note": "Knapsack is an LP with whole-number variables, which makes it NP-hard; the LP gives an upper bound." },
+    { "type": "special-case", "target": "Shortest_Path", "note": "Shortest paths can be written as a linear program with one variable per vertex [@erickson-lp|H.3]." },
+    { "type": "special-case", "target": "Network_Flow", "note": "Maximum flow is a linear program with one variable per edge [@erickson-lp|H.3]." }
+  ],
+  "libraries": [
+    { "name": "javascript-lp-solver", "lang": "JavaScript", "source": "js-lp-solver", "note": "Linear and mixed-integer programs as JSON models, solved with the simplex method; runs in Node and browsers with no dependencies [@js-lp-solver]." }
+  ],
+  "workedExample": {
+    "title": "A product mix",
+    "steps": [
+      "**Situation.** A workshop makes two products. Each unit of the first earns 3 and each of the second earns 5. Machine 1 can make at most 4 of the first; machine 2 needs 2 hours per unit of the second and has 12 hours; machine 3 needs 3 hours per unit of the first and 2 per unit of the second, with 18 hours available.",
+      "**Run.** [#factory|Load it|vertex-enumeration,simplex]. Checking every corner tests 8 crossing points, finds 5 corners of the feasible region and picks (2, 6), earning 36.",
+      "**Simplex.** The simplex method starts at the origin and makes 2 pivots: up the y direction, where the earnings grow fastest, to (0, 6), then along machine 2's limit to (2, 6), where no neighbouring corner is better [@erickson-simplex|I.2].",
+      "**Pivot rules matter.** [#many-sides|With 16 constraints|simplex,simplex-bland] Dantzig's rule (largest coefficient first) needs 2 pivots, while Bland's rule (lowest-numbered variable first) walks round the boundary for 16. For almost every pivot rule there are inputs that need exponentially many pivots [@erickson-simplex|I.2].",
+      "**And when the origin is not allowed.** [#origin-outside|A minimum-cost problem|vertex-enumeration,simplex]: the simplex method here needs a starting corner and refuses, while checking every corner finds the cheapest point (3, 1)."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-lp" },
+    { "source": "erickson-simplex" },
+    { "source": "wiki-simplex" },
+    { "source": "skiena-adm", "locator": "catalogue entry on linear programming" },
+    { "source": "clrs", "locator": "chapter on linear programming" }
+  ]
+}

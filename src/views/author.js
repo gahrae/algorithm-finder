@@ -5,20 +5,18 @@
 // `npm run add-algorithm`.
 import { h } from '../lib/dom.js';
 import { url } from '../lib/router.js';
-import { problems, loadAlgorithmContent, sources } from '../content/index.js';
-import { loadAlgorithms } from '../algorithms/registry.js';
-import { presetsFor } from '../playground/presets.js';
+import { problems, sources } from '../content/index.js';
+import { loadAlgorithmContent } from '../content/problem-content.js';
+import { loadProblemModule } from '../lib/problems.js';
+import { adapterFor } from '../playground/kinds/index.js';
 import { createPlayground } from '../playground/playground.js';
-import { tspAdapter } from '../playground/tsp-adapter.js';
-import { graphAdapter } from '../playground/graph-adapter.js';
-import { loadSources } from '../lib/review.js';
-import { loadDraft } from '../authoring/sandbox.js';
+import { loadSources } from '../lib/source-text.js';
+import { loadDraft, prepareSandbox } from '../authoring/sandbox.js';
 import { runChecks } from '../authoring/checks.js';
 import { validateDraft } from '../authoring/validate.js';
-import { codeTemplates, codeNotes, blankContent, slugify, syncMeta } from '../authoring/templates.js';
+import { genericTemplate, genericNotes, blankContent, slugify, syncMeta } from '../authoring/templates.js';
 
 const FORMAT = 'algorithm-finder-draft/1';
-const adapters = { tsp: tspAdapter, 'shortest-path': graphAdapter };
 const DEV = import.meta.env.DEV;
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -46,7 +44,7 @@ const store = {
   },
 };
 
-function initialDraft(problem, from, edit, existing, codeOf) {
+function initialDraft(problem, from, edit, existing, codeOf, template) {
   if (edit && existing[edit]) {
     return { problem, mode: 'replace', author: 'human', idTouched: true, code: codeOf(edit), content: clone(existing[edit]), newSources: [] };
   }
@@ -56,23 +54,27 @@ function initialDraft(problem, from, edit, existing, codeOf) {
     content.name = `${content.name} (variant)`;
     return { problem, mode: 'new', author: 'human', idTouched: false, code: syncMeta(codeOf(from), content), content, newSources: [] };
   }
-  return { problem, mode: 'new', author: 'human', idTouched: false, code: codeTemplates[problem], content: blankContent(problem), newSources: [] };
+  const hasWeights = Object.values(existing).some((a) => 'weights' in a);
+  return { problem, mode: 'new', author: 'human', idTouched: false, code: template, content: blankContent(problem, { weights: hasWeights }), newSources: [] };
 }
 
 export async function authorView(params) {
   const problem = params.get('problem') ?? 'tsp';
-  const algos = problems[problem] ? await loadAlgorithms(problem) : null;
-  if (!algos) return null;
-  const existingContent = await loadAlgorithmContent(problem);
-  const codeFiles = await loadSources(algos.map((m) => `src/algorithms/${problem}/${m.meta.id}.js`));
-  const codeOf = (id) => codeFiles[`src/algorithms/${problem}/${id}.js`];
+  const pm = problems[problem] ? await loadProblemModule(problem) : null;
+  if (!pm) return null;
+  const algos = pm.algorithms;
+  const [existingContent, adapter] = await Promise.all([loadAlgorithmContent(problem), adapterFor(pm), prepareSandbox(problem)]);
+  const codeFiles = await loadSources(algos.map((m) => `src/problems/${problem}/${m.meta.id}.js`));
+  const codeOf = (id) => codeFiles[`src/problems/${problem}/${id}.js`];
+  const template = pm.codeTemplate ?? genericTemplate(pm);
+  const notes = pm.codeNotes ?? genericNotes(pm);
   const from = params.get('from');
   const edit = params.get('edit');
   const key = `af-draft:${problem}:${edit ? `edit-${edit}` : from ? `from-${from}` : 'new'}`;
   const restored = store.get(key);
-  const draft = restored ?? initialDraft(problem, from, edit, existingContent, codeOf);
+  const draft = restored ?? initialDraft(problem, from, edit, existingContent, codeOf, template);
   const c = draft.content;
-  const presets = presetsFor[problem];
+  const presets = pm.presets;
   const others = () => algos.filter((m) => m.meta.id !== c.id);
 
   let module = null;
@@ -182,7 +184,6 @@ export async function authorView(params) {
   );
 
   // ---- 2. Code ----
-  const notes = codeNotes[problem];
   const codeArea = track(h('textarea.code-editor', { rows: 24, spellcheck: false, wrap: 'off', 'aria-label': 'Algorithm code' }));
   codeArea.value = draft.code;
   codeArea.addEventListener('input', () => {
@@ -205,7 +206,7 @@ export async function authorView(params) {
         const v = copyFrom.value;
         copyFrom.value = '';
         if (!v) return;
-        const text = v === '__template' ? codeTemplates[problem] : codeOf(v);
+        const text = v === '__template' ? template : codeOf(v);
         draft.code = syncMeta(text, { id: c.id, name: c.name });
         codeArea.value = draft.code;
         codeChanged();
@@ -279,7 +280,7 @@ export async function authorView(params) {
     h('div.field-row', field('complexity.time', 'Time', 'e.g. O(n²)', textInput(() => c.complexity.time, (v) => (c.complexity.time = v))), field('complexity.space', 'Memory', 'e.g. O(n)', textInput(() => c.complexity.space, (v) => (c.complexity.space = v)))),
     field('complexity.reasoning', 'Why that running time', 'The reasoning, not just the bound.', textArea(() => c.complexity.reasoning, (v) => (c.complexity.reasoning = v), 3)),
     field('guarantee', 'Guarantee', 'Exact? Within a factor of the best? Observed quality? Cite it.', textArea(() => c.guarantee, (v) => (c.guarantee = v), 2)),
-    problem === 'shortest-path' ? field('weights', 'Weights', 'e.g. "non-negative only" or "any, including negative".', textInput(() => c.weights, (v) => (c.weights = v))) : null,
+    'weights' in c ? field('weights', 'Weights', 'e.g. "non-negative only" or "any, including negative".', textInput(() => c.weights, (v) => (c.weights = v))) : null,
     field('correctness', 'Why it works (or fails)', 'A proof sketch or a counterexample.', textArea(() => c.correctness, (v) => (c.correctness = v), 4)),
     field('history', 'History', 'Who invented it and when, with a citation.', textArea(() => c.history, (v) => (c.history = v), 2)),
     field('variantNote', 'Note on variants (optional)', 'Anything about other versions readers may meet.', textArea(() => c.variantNote, (v) => (c.variantNote = v || undefined), 2)),
@@ -543,7 +544,7 @@ export async function authorView(params) {
   const checkSection = h(
     'section.block.author-section#a-check',
     h('h2', '6. Check and preview'),
-    h('p', 'Runs your code on every example input and checks the answers', problem === 'tsp' ? ' (valid tour, correct length, gap to the optimum on small inputs)' : ' (valid path, distance against Bellman–Ford)', '. Then try it in the playground.'),
+    h('p', 'Runs your code on every example input and checks each answer with this problem\'s own checks (is the answer valid, and how does it compare with a trusted method). Then try it in the playground.'),
     h(
       'div.tools',
       h('button.btn.btn-primary', { type: 'button', onclick: doChecks }, 'Run checks'),
@@ -560,7 +561,7 @@ export async function authorView(params) {
       checksOut.replaceChildren(h('p.warn', 'Fix the code first: ', loadError));
       return;
     }
-    const rows = runChecks(problem, module);
+    const rows = runChecks(pm, module, adapter.run);
     const counts = rows.reduce((m, r) => ((m[r.status] = (m[r.status] ?? 0) + 1), m), {});
     checksOut.replaceChildren(
       h('p', h('strong', `${counts.pass ?? 0} passed`), counts.fail ? h('span.warn', `, ${counts.fail} failed`) : '', counts.warn ? `, ${counts.warn} to look at` : '', counts.info ? `, ${counts.info} for information` : '', '.'),
@@ -590,7 +591,7 @@ export async function authorView(params) {
     preview = createPlayground({
       problem: problems[problem],
       algorithms: list,
-      adapter: adapters[problem],
+      adapter,
       initialAlgo: [module.meta.id, compareId].filter(Boolean).join(','),
       useUrl: false,
     });
@@ -674,7 +675,7 @@ export async function authorView(params) {
 
   function renderIssues() {
     reviewCmd.textContent = `npm run review -- mark algorithm/${problem}/${c.id || '<id>'} --by "Name"`;
-    const issues = validateDraft(draft, { module, loadError, algoIds: algos.map((m) => m.meta.id) });
+    const issues = validateDraft(draft, { module, loadError, algoIds: algos.map((m) => m.meta.id), presetIds: presets.map((p) => p.id) });
     const errors = issues.filter((i) => i.level === 'error');
     const warns = issues.filter((i) => i.level === 'warn');
     saveBtn.disabled = !!errors.length;

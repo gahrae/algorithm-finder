@@ -1,0 +1,61 @@
+{
+  "id": "count-days",
+  "problem": "calendar-calculations",
+  "name": "Count days from a reference date",
+  "primarySource": "skiena-repo-calendar",
+  "draftedBy": "ai",
+  "summary": "Turn the date into a day number by adding up the lengths of all the years and months before it, counting from 1 January of year 1. The weekday is the day number mod 7.",
+  "intuition": [
+    "Skiena describes the basic approach behind calendar systems: start from a reference date and count from there. A calendar needs one function from a date to a day count and another from a day count back to a date [@skiena-repo-calendar].",
+    "Once you have day numbers, everything else is arithmetic: weekdays are day numbers mod 7, and the gap between two dates is a subtraction [@wiki-day-of-week|Rata Die]."
+  ],
+  "complexity": {
+    "time": "O(year) as written",
+    "space": "O(1)",
+    "reasoning": "This version adds one year at a time so each step is visible, so the work grows with the year. Counting the leap years with a formula (year/4 − year/100 + year/400) gives the same total in constant time."
+  },
+  "guarantee": "Exact for the proleptic Gregorian calendar. Also gives the day number, which the weekday formulas do not.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "You need differences between dates or dates n days ahead, as well as weekdays.",
+  "worksWell": [
+    {
+      "text": "13 August 2009 is day 733,632 counted from 1 January of year 1, which is a Thursday, matching Wikipedia's Rata Die example [@wiki-day-of-week|Rata Die].",
+      "preset": "rata-die"
+    },
+    {
+      "text": "The leap-year rule is applied year by year, so 1900 gets 365 days and 2000 gets 366, with no special cases to remember.",
+      "preset": "not-leap-1900",
+      "compare": [
+        "zeller"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Slow when counted year by year: 10,009 loop steps for 31 December 9999, where Zeller's formula needs none.",
+      "preset": "far-future",
+      "compare": [
+        "zeller"
+      ]
+    },
+    {
+      "text": "Even for 1 January 2000 it takes 1,999 loop steps.",
+      "preset": "y2k",
+      "compare": [
+        "doomsday"
+      ]
+    }
+  ],
+  "correctness": "Day 1 is 1 January of year 1, a Monday (JavaScript's Date agrees), so day numbers mod 7 give 0 for Sunday, 1 for Monday and so on. Adding the exact length of every earlier year and month gives the date's day number, and the weekday is that number mod 7 [@wiki-day-of-week|Rata Die].",
+  "history": "This is the Rata Die method: add up the days that have passed since a date whose weekday is known, here 1 January of year 1 [@wiki-day-of-week|Rata Die]. Skiena compares the two conversions, date to day count and back, to ranking and unranking permutations [@skiena-repo-calendar].",
+  "learnMore": [
+    {
+      "source": "skiena-repo-calendar"
+    },
+    {
+      "source": "wiki-day-of-week",
+      "locator": "Rata Die"
+    }
+  ]
+}

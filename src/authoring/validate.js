@@ -2,7 +2,6 @@
 // { level: 'error'|'warn', field, message }. `field` matches data-field on
 // the form, so the page can jump to it.
 import { sources } from '../content/index.js';
-import { presetsFor } from '../playground/presets.js';
 
 export const ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -21,12 +20,11 @@ const REQUIRED = [
 
 const get = (obj, path) => path.split('.').reduce((o, k) => o?.[k], obj);
 
-export function validateDraft(draft, { module, loadError, algoIds }) {
+export function validateDraft(draft, { module, loadError, algoIds, presetIds }) {
   const issues = [];
   const add = (level, field, message) => issues.push({ level, field, message });
   const c = draft.content;
   const allSources = { ...sources, ...Object.fromEntries(draft.newSources.filter((s) => s.id).map((s) => [s.id, s])) };
-  const presetIds = presetsFor[draft.problem].map((p) => p.id);
   const existing = algoIds.includes(c.id);
 
   if (!ID_RE.test(c.id)) add('error', 'id', 'Id must be lowercase words joined by hyphens, like "greedy-edge".');
@@ -34,7 +32,7 @@ export function validateDraft(draft, { module, loadError, algoIds }) {
 
   for (const [path, label] of REQUIRED) if (!String(get(c, path) ?? '').trim()) add('error', path, `${label} is empty.`);
   if (!c.intuition.some((p) => p.trim())) add('error', 'intuition', 'Write at least one paragraph of explanation.');
-  if (draft.problem === 'shortest-path' && !String(c.weights ?? '').trim()) add('warn', 'weights', 'Say which edge weights it handles.');
+  if ('weights' in c && !String(c.weights ?? '').trim()) add('warn', 'weights', 'Say which edge weights it handles.');
 
   if (!c.primarySource) add('error', 'primarySource', 'Choose a main source.');
   else if (!allSources[c.primarySource]) add('error', 'primarySource', `Main source "${c.primarySource}" doesn't exist.`);

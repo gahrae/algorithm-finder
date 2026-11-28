@@ -1,0 +1,91 @@
+{
+  "id": "nearest-neighbor-search",
+  "name": "Nearest neighbour search",
+  "short": "Nearest neighbour",
+  "family": "geometry",
+  "catalogueId": "Nearest_Neighbor_Search",
+  "inputKind": "points",
+  "summary": "Given a set of points and a query point, find the point in the set that is closest to the query.",
+  "statement": {
+    "input": "A set of points in the plane and a query point. On this page point 0 is the query and every other point is in the set.",
+    "output": "The point of the set nearest to the query (straight-line distance). If several are equally near, any of them."
+  },
+  "primarySource": "skiena-repo-nearest-neighbor",
+  "draftedBy": "ai",
+  "aka": ["nearest neighbor search", "NN search", "closest point query", "post-office problem", "proximity search", "1-NN", "k nearest neighbours"],
+  "phrasings": [
+    "find the closest fire station to an address",
+    "which store is nearest to this customer",
+    "snap a click to the nearest point",
+    "closest point to the cursor on a scatter plot",
+    "nearest neighbour classifier",
+    "find the most similar item by distance"
+  ],
+  "cues": [
+    "There is a fixed set of points and you ask **which one is closest** to a new point, often many times.",
+    "One query against a few hundred points: just measure them all. Many queries: build an index once.",
+    "For all points within a box or radius, rather than the single closest, see range search.",
+    "In many dimensions (dozens or more), exact indexes lose their edge and approximate methods take over [@wiki-nearest-neighbor-search|Linear search]."
+  ],
+  "intro": [
+    "Skiena's classic example is dispatching an emergency vehicle: once the location of a fire is known, find the closest firehouse. The same question appears whenever customers are matched to service providers, and in nearest-neighbour classifiers [@skiena-repo-nearest-neighbor].",
+    "A linear scan answers one query in O(n) [@wiki-nearest-neighbor-search|Linear search]. For many queries over the same points, an index such as a grid or a k-d tree lets most points be skipped; for random points a k-d tree query takes O(log n) on average [@wiki-nearest-neighbor-search|Space partitioning]. The catch is the input: grids suffer when the data is clustered [@algs4-geometric-search|2-D orthogonal range searching], and every index degrades when many points are almost equally far from the query [@algs4-geometric-search]."
+  ],
+  "recommendations": [
+    { "when": "One query, or a few hundred points", "use": "brute-force", "why": "No index to build, and O(n) per query is fast at this size [@wiki-nearest-neighbor-search|Linear search]." },
+    { "when": "Many queries, any spread of points", "use": "kd-tree", "why": "O(log n) average per query on random points, and it adapts to clusters [@wiki-nearest-neighbor-search|Space partitioning]." },
+    { "when": "Many queries, points spread evenly over a known area", "use": "grid", "why": "Cheapest index to build and very fast on uniform data, but can be bad for skewed data [@algs4-geometric-search|2-D orthogonal range searching]." },
+    { "when": "In everyday JavaScript", "use": null, "why": "Flatbush has a k-nearest-neighbours query on a static index [@flatbush], and d3-quadtree's find returns the closest datum to a position [@d3-quadtree]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "queries", "text": "How many queries against the same points?", "options": [
+        { "value": "one", "label": "One or a few" },
+        { "value": "many", "label": "Many" }
+      ] },
+      { "id": "spread", "text": "How are the points spread?", "options": [
+        { "value": "even", "label": "Fairly evenly over an area" },
+        { "value": "clustered", "label": "Clustered or uneven" },
+        { "value": "unknown", "label": "Not sure" }
+      ] },
+      { "id": "js", "text": "Are you working in JavaScript?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "queries": "one" }, "use": "brute-force", "reason": "Building an index costs more than one scan saves [@wiki-nearest-neighbor-search|Linear search]." },
+      { "if": { "js": "yes" }, "use": null, "reason": "Use Flatbush's neighbors query [@flatbush] or d3-quadtree's find [@d3-quadtree] rather than writing your own index." },
+      { "if": { "spread": "even" }, "use": "grid", "reason": "Gridding is good for uniform data [@algs4-geometric-search|2-D orthogonal range searching]." },
+      { "if": {}, "use": "kd-tree", "reason": "The safe choice for many queries: it adapts to the data, with O(log n) average queries on random points [@wiki-nearest-neighbor-search|Space partitioning]." }
+    ]
+  },
+  "related": [
+    { "type": "uses", "target": "Kd-Trees", "note": "The standard index for nearest neighbour search in low dimensions [@wiki-k-d-tree]." },
+    { "type": "related", "target": "Range_Search", "note": "The same indexes answer 'all points in this box' questions. Listed as related by Skiena's repository [@skiena-repo-nearest-neighbor]." },
+    { "type": "related", "target": "Voronoi_Diagrams", "note": "Listed as related by Skiena's repository [@skiena-repo-nearest-neighbor]." },
+    { "type": "related", "target": "Point_Location", "note": "Listed as related by Skiena's repository [@skiena-repo-nearest-neighbor]." }
+  ],
+  "libraries": [
+    { "name": "Flatbush", "lang": "JavaScript", "source": "flatbush", "note": "Static index for points and rectangles with a k-nearest-neighbours query [@flatbush]." },
+    { "name": "d3-quadtree", "lang": "JavaScript", "source": "d3-quadtree", "note": "quadtree.find(x, y) returns the closest datum, optionally within a radius [@d3-quadtree]." },
+    { "name": "KDBush", "lang": "JavaScript", "source": "kdbush", "note": "Static k-d tree for points; its within(x, y, r) finds all points in a radius, which you can use to look for the nearest [@kdbush]." }
+  ],
+  "workedExample": {
+    "title": "Snapping clicks to the nearest point",
+    "steps": [
+      "**Situation.** A chart shows a few hundred points, and each mouse move should highlight the one nearest the cursor.",
+      "**Recognise.** A fixed set of points, a stream of query positions, the single closest point each time: nearest neighbour search.",
+      "**One query is cheap.** [#uniform-200|Load 200 points|brute-force,kd-tree]. The linear scan measures all 200. The 2-d tree measures 14, after spending 4,686 comparisons to build. Over many mouse moves the tree wins easily.",
+      "**Check the data.** If points bunch up, a grid wastes its effort. [#clustered|Load a clustered set|grid,kd-tree]: the grid measures 182 points, the tree 15 [@algs4-geometric-search|2-D orthogonal range searching].",
+      "**Know the limit.** [#circle|Query the centre of a circle|brute-force,kd-tree]. Every point is about equally far, so even the tree measures 99 of 100 [@algs4-geometric-search]. That is rare for a cursor, so a tree (or Flatbush in JavaScript [@flatbush]) is the right choice."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-nearest-neighbor-search" },
+    { "source": "wiki-k-d-tree" },
+    { "source": "algs4-geometric-search" },
+    { "source": "skiena-adm", "locator": "catalogue entry on nearest neighbor search" },
+    { "source": "deberg-cgaa", "locator": "chapter 5 (kd-trees) and chapter 7 (Voronoi diagrams)" }
+  ]
+}

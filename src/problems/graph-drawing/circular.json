@@ -1,0 +1,34 @@
+{
+  "id": "circular",
+  "problem": "graph-drawing",
+  "name": "Circular layout",
+  "primarySource": "wiki-circular-layout",
+  "draftedBy": "ai",
+  "summary": "Put the vertices evenly spaced around a circle, in their given order, and draw each edge as a straight chord.",
+  "intuition": [
+    "A circular layout places the vertices on a circle, often evenly spaced like the corners of a regular polygon [@wiki-circular-layout].",
+    "Nothing sits in the middle, so no vertex looks more important than another [@wiki-circular-layout]. The order round the circle decides everything: a good order gives few crossings, a bad one many."
+  ],
+  "complexity": {
+    "time": "O(V)",
+    "space": "O(V)",
+    "reasoning": "One position per vertex. Choosing the order that minimises crossings is the hard part, and is NP-complete in general [@wiki-circular-layout]; this version does not try."
+  },
+  "guarantee": "Always gives a valid drawing. No crossings only if the graph is outerplanar and the order is right [@wiki-circular-layout].",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "Rings, ring networks and other graphs with a natural cyclic order, or when you want every vertex treated alike.",
+  "worksWell": [
+    { "text": "A ring in ring order: 0 crossings and every edge the same length (spread 0%).", "preset": "ring", "compare": ["fruchterman-reingold"] }
+  ],
+  "fallsShort": [
+    { "text": "If the order mixes up the groups, the chords criss-cross: 60 crossings for two groups of five joined by one edge, against 8 for the spring embedder.", "preset": "groups", "compare": ["spring"] },
+    { "text": "A tree drawn round a circle: 30 crossings where a tree needs none.", "preset": "tree", "compare": ["spring"] }
+  ],
+  "correctness": "There is nothing to prove about the positions; the quality depends on the order. A circular drawing with all edges inside the circle has no crossings only for outerplanar graphs [@wiki-circular-layout].",
+  "history": "Circular layouts suit ring and star network topologies and the cyclic parts of metabolic networks [@wiki-circular-layout].",
+  "learnMore": [
+    { "source": "wiki-circular-layout" },
+    { "source": "graphology-layout" }
+  ]
+}

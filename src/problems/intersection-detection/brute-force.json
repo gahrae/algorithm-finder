@@ -1,0 +1,40 @@
+{
+  "id": "brute-force",
+  "problem": "intersection-detection",
+  "name": "Test every pair",
+  "primarySource": "cp-intersecting-segments",
+  "draftedBy": "ai",
+  "summary": "Test each pair of segments for an intersection. With n segments that is n(n − 1)/2 tests.",
+  "intuition": [
+    "The obvious method: two nested loops and an exact two-segment test [@cp-intersecting-segments].",
+    "The two-segment test needs no division: two segments cross when each one's ends lie on opposite sides of the other's line, with a separate check for segments on the same line [@cp-check-segments-intersection|Algorithm]."
+  ],
+  "complexity": {
+    "time": "O(n²)",
+    "space": "O(1) extra",
+    "reasoning": "One constant-time test per pair. Shamos and Hoey point out that finding all intersecting pairs can need O(n²) time anyway, since there can be that many pairs [@shamos-hoey-1976|Abstract]."
+  },
+  "guarantee": "Exact. Reports every intersecting pair.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "A few hundred segments, or when most pairs really do intersect.",
+  "worksWell": [
+    {
+      "text": "When nearly every pair crosses, nothing is wasted: 12 segments through one point give 66 tests and 66 intersecting pairs. The isect library's author reports brute force beating Bentley–Ottmann by far on inputs with very many intersections [@isect|Brute force algorithm].",
+      "preset": "star"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Sparse inputs: 435 tests to find 2 crossings among 30 short segments, where sweep and prune needs 31.",
+      "preset": "short-30",
+      "compare": ["sweep-and-prune"]
+    }
+  ],
+  "correctness": "Every pair is tested with an exact test, so every intersecting pair is reported.",
+  "history": "The baseline that sweep-line methods were invented to beat; Shamos and Hoey's 1976 paper opens by contrasting the quadratic cost of all pairs with an O(n log n) test for whether any pair intersects [@shamos-hoey-1976|Abstract].",
+  "learnMore": [
+    { "source": "cp-check-segments-intersection" },
+    { "source": "isect", "locator": "Brute force algorithm" }
+  ]
+}

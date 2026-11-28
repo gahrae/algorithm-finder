@@ -1,0 +1,210 @@
+{
+  "id": "graph-drawing",
+  "name": "Drawing graphs nicely",
+  "short": "Graph drawing",
+  "family": "graph-polynomial",
+  "catalogueId": "Drawing_Graphs_Nicely",
+  "draftedBy": "ai",
+  "summary": "Place the vertices of a graph on the page so that its structure is easy to see.",
+  "statement": {
+    "input": "A graph (here undirected), and optionally a starting drawing.",
+    "output": "A position for every vertex, with edges drawn as straight lines, scoring well on measures such as few edge crossings and even edge lengths."
+  },
+  "primarySource": "skiena-repo-drawing",
+  "aka": [
+    "graph layout",
+    "network layout",
+    "force-directed layout",
+    "spring layout",
+    "node-link diagram",
+    "network visualization",
+    "untangle a graph"
+  ],
+  "phrasings": [
+    "lay out a network diagram automatically",
+    "draw a social network so the groups show",
+    "untangle this hairball of nodes and links",
+    "arrange nodes so lines don't cross",
+    "visualise dependencies between modules",
+    "position boxes and arrows in a diagram"
+  ],
+  "cues": [
+    "The answer is a **picture**: coordinates for each vertex, not a number or a path.",
+    "There is no single right answer. You judge a drawing by measures such as crossings, edge lengths, area and symmetry [@skiena-repo-drawing].",
+    "If the graph is a tree, use a tree drawing method instead; if it has a natural direction (a flow chart), a layered drawing is usually clearer."
+  ],
+  "intro": [
+    "Skiena calls the problem inherently ill-defined: we want a drawing that shows the structure and looks good, but those are soft criteria. Harder measures help: few crossings, small area, short edges and a suitable aspect ratio. They pull against each other, and finding the best drawing for most combinations of them is likely NP-complete [@skiena-repo-drawing].",
+    "Force-directed methods are the usual general-purpose answer. Springs pull the ends of each edge together and a repulsion pushes vertices apart; at equilibrium edges tend to be of similar length and unrelated vertices end up far apart [@wiki-force-directed]. Their weakness is that they only find a local minimum of the energy, so the result depends on where they start [@wiki-force-directed].",
+    "This page scores each drawing by its number of edge crossings and by how much its edge lengths vary (the spread: standard deviation over mean). Both are common quality measures [@wiki-graph-drawing]."
+  ],
+  "recommendations": [
+    {
+      "when": "General small graphs (up to a few hundred vertices)",
+      "use": "fruchterman-reingold",
+      "why": "The standard force-directed method; results are usually good for medium graphs and show symmetry [@wiki-force-directed]."
+    },
+    {
+      "when": "You want the simplest physical model, or a starting drawing is already close",
+      "use": "spring",
+      "why": "Eades's original: springs on edges and repulsion between non-neighbours, about 100 rounds [@kobourov-force|Spring Systems and Electrical Forces]."
+    },
+    {
+      "when": "Rings, or graphs where no vertex should look more central than another",
+      "use": "circular",
+      "why": "Evenly spaced on a circle, no vertex is in a privileged position [@wiki-circular-layout]."
+    },
+    {
+      "when": "In the browser",
+      "use": null,
+      "why": "d3-force simulates forces on particles for interactive layouts [@d3-force]; graphology has circular and random layouts [@graphology-layout] and ForceAtlas2 [@graphology-fa2]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "shape",
+        "text": "What kind of graph is it?",
+        "options": [
+          {
+            "value": "ring",
+            "label": "A ring, or a cycle with a few extras"
+          },
+          {
+            "value": "tree",
+            "label": "A tree"
+          },
+          {
+            "value": "general",
+            "label": "A general network"
+          }
+        ]
+      },
+      {
+        "id": "size",
+        "text": "How many vertices?",
+        "options": [
+          {
+            "value": "small",
+            "label": "Up to a few hundred"
+          },
+          {
+            "value": "large",
+            "label": "Thousands or more"
+          }
+        ]
+      },
+      {
+        "id": "start",
+        "text": "Do you already have a reasonable drawing to start from?",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes, just tidy it"
+          },
+          {
+            "value": "no",
+            "label": "No, or it is a mess"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "shape": "tree"
+        },
+        "use": null,
+        "reason": "Use a tree drawing method (see Drawing trees): it places the vertices level by level, so the hierarchy shows."
+      },
+      {
+        "if": {
+          "shape": "ring"
+        },
+        "use": "circular",
+        "reason": "With the vertices in ring order, a circular layout has no crossings; for a general graph that is possible only if it is outerplanar [@wiki-circular-layout]."
+      },
+      {
+        "if": {
+          "size": "large"
+        },
+        "use": null,
+        "reason": "Plain force-directed methods cost O(n²) per round; for thousands of vertices use a library with an n log n approximation [@wiki-force-directed], such as Graphviz's layout engines [@graphviz-layouts] or ForceAtlas2 [@graphology-fa2]."
+      },
+      {
+        "if": {
+          "start": "yes"
+        },
+        "use": "spring",
+        "reason": "Force-directed methods only reach a local minimum near where they start, so a good start matters more than the method [@wiki-force-directed]."
+      },
+      {
+        "if": {},
+        "use": "fruchterman-reingold",
+        "reason": "The usual choice for general graphs of medium size [@wiki-force-directed]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "special-case",
+      "target": "Drawing_Trees",
+      "note": "Trees get their own methods, which draw them level by level. Listed as related by Skiena's repository [@skiena-repo-drawing]."
+    },
+    {
+      "type": "related",
+      "target": "Planarity_Detection_and_Embedding",
+      "note": "A graph can be drawn with no crossings at all only if it is planar [@wiki-graph-drawing]."
+    },
+    {
+      "type": "uses",
+      "target": "Edge_and_Vertex_Connectivity",
+      "note": "Circular layouts can be improved by arranging each biconnected component separately [@wiki-circular-layout]."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "d3-force",
+      "lang": "JavaScript",
+      "source": "d3-force",
+      "note": "A velocity Verlet simulation of forces on particles, with link, many-body and centring forces; the usual choice for interactive force-directed drawings on the web."
+    },
+    {
+      "name": "graphology-layout and graphology-layout-forceatlas2",
+      "lang": "JavaScript",
+      "source": "graphology-fa2",
+      "note": "ForceAtlas2 for graphology graphs; graphology-layout adds circular, random and circle-pack layouts."
+    },
+    {
+      "name": "Graphviz",
+      "lang": "C, with bindings for many languages",
+      "source": "graphviz-layouts",
+      "note": "Several layout engines, including dot, neato, fdp, sfdp, circo and twopi."
+    }
+  ],
+  "workedExample": {
+    "title": "Untangling a street grid",
+    "steps": [
+      "**Situation.** You have a small street network (a 3 by 4 grid) but only a jumbled list of junctions. The first drawing has 34 crossings.",
+      "**Recognise.** You want positions for the vertices that make the structure visible: graph drawing.",
+      "**Run.** [#grid|Load the tangled grid|circular,fruchterman-reingold]. Putting the junctions on a circle in their listed order still leaves 18 crossings. Fruchterman–Reingold untangles the grid completely: 0 crossings.",
+      "**Compare.** [#grid|Try Eades's spring embedder|spring,fruchterman-reingold]. It also reaches 0 crossings, with more even streets (spread 6%, against 20%). Fruchterman–Reingold's frame and repulsion between all pairs stretch the outer edges.",
+      "**Caution.** On the [#ring|tangled ring|spring,fruchterman-reingold] Fruchterman–Reingold is left with one crossing. Force-directed methods stop at a local minimum that depends on the start [@wiki-force-directed]."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "kobourov-force"
+    },
+    {
+      "source": "wiki-force-directed"
+    },
+    {
+      "source": "wiki-graph-drawing"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on drawing graphs nicely"
+    }
+  ]
+}

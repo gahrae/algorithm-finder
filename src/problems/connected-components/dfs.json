@@ -1,0 +1,34 @@
+{
+  "id": "dfs",
+  "problem": "connected-components",
+  "name": "Depth-first search",
+  "primarySource": "erickson-graphs",
+  "draftedBy": "ai",
+  "summary": "Start at any vertex not yet reached and search as far as you can, marking everything you reach. That is one component. Repeat until every vertex is marked.",
+  "intuition": [
+    "A search from one vertex marks exactly the vertices it can reach, which is its whole component [@erickson-graphs|Whatever-First Search]. Looping over the vertices and starting a new search at each one still unmarked finds the components one after another [@erickson-graphs|Disconnected Graphs].",
+    "This version keeps the vertices waiting to be explored on a stack. Erickson calls the waiting set a bag: a stack gives depth-first search, a queue gives breadth-first search [@erickson-graphs|Important Variants]."
+  ],
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V + E)",
+    "reasoning": "Each vertex is marked once and each edge is looked at once from each end, so with an adjacency list the whole sweep costs O(V + E) [@erickson-graphs|Disconnected Graphs]. The stack can hold one entry per edge, because a vertex may be pushed once by each neighbour before it is marked."
+  },
+  "guarantee": "Exact. On a directed graph it ignores direction and finds weak components.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "The graph is undirected (or direction does not matter) and you have it all in memory.",
+  "worksWell": [
+    { "text": "Finds the three groups and the loner in one sweep, looking at each of the 12 edges once from each end: 24 looks.", "preset": "clusters" }
+  ],
+  "fallsShort": [
+    { "text": "It follows one-way streets in both directions, so it reports 1 component. Following the arrows, Kosaraju–Sharir finds 4 strong components.", "preset": "one-way", "compare": ["kosaraju"] }
+  ],
+  "correctness": "A search from s marks every vertex reachable from s and nothing else, and the edges it arrives by form a spanning tree of that component [@erickson-graphs|Whatever-First Search]. A new search starts only at a vertex no earlier search marked, so it finds a component that no earlier search touched, and every vertex ends up in exactly one.",
+  "history": "Charles Pierre Trémaux studied a version of depth-first search in the 19th century as a way to solve mazes [@wiki-dfs]. Hopcroft and Tarjan described finding every component by repeated searches in 1973, and said the method was already well known [@wiki-component|Algorithms].",
+  "learnMore": [
+    { "source": "erickson-graphs", "locator": "Whatever-First Search; Important Variants" },
+    { "source": "algs4-graph" },
+    { "source": "wiki-dfs" }
+  ]
+}

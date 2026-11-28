@@ -1,0 +1,70 @@
+{
+  "id": "huffman",
+  "problem": "text-compression",
+  "name": "Huffman coding",
+  "primarySource": "wiki-huffman-coding",
+  "draftedBy": "ai",
+  "summary": "Count the characters, then repeatedly join the two rarest into a tree. Each character's code is its path from the root, so common characters get short codes.",
+  "intuition": [
+    "If e is far more common than z, give e a short code and z a long one. To decode without separators, no code may be the start of another (a prefix-free code) [@algs4-compression|Variable-length codes].",
+    "Building the tree from the bottom up, always joining the two lightest trees, is what makes the code optimal. Shannon and Fano's earlier top-down method did not guarantee that [@wiki-huffman-coding|History].",
+    "The decoder needs the tree too. This page counts it as 1 bit per tree node plus 8 bits per character, one of the simple schemes Wikipedia describes [@wiki-huffman-coding|Decompression]."
+  ],
+  "complexity": {
+    "time": "O(n + k log k)",
+    "space": "O(k)",
+    "reasoning": "Counting takes one pass over the n characters. Building the tree with a priority queue takes O(k log k) for k distinct characters, since there are 2k − 1 nodes and each queue operation costs O(log k) [@wiki-huffman-coding|Compression]. Encoding is one more pass."
+  },
+  "guarantee": "Optimal among codes that give each character its own fixed codeword: no prefix-free code uses fewer bits for these counts [@algs4-compression|Huffman codes]. Not optimal once you may code groups of characters or repeated strings [@wiki-huffman-coding|Optimality].",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Some characters are much more common than others, or as the back end of a dictionary method (deflate does this).",
+  "worksWell": [
+    {
+      "text": "Random DNA: four letters, about equally common, get 2-bit codes each, so 200 letters take exactly 400 bits plus 39 for the tree. With a power-of-two number of equally likely symbols, Huffman coding becomes a plain fixed-length code [@wiki-huffman-coding|Optimality].",
+      "preset": "dna"
+    },
+    {
+      "text": "An English sentence: 635 bits from 680, the smallest of the four methods here. LZW needs 675.",
+      "preset": "english",
+      "compare": [
+        "lzw"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Every character costs at least one bit, so long runs still take 180 data bits for 180 characters. Run-length encoding needs 80 bits in total.",
+      "preset": "runs",
+      "compare": [
+        "run-length"
+      ]
+    },
+    {
+      "text": "It codes characters one at a time and never notices repeated phrases: 409 bits for a phrase repeated six times, against 360 for LZ77.",
+      "preset": "repeated",
+      "compare": [
+        "lz77"
+      ]
+    },
+    {
+      "text": "On short texts the tree can cost more than it saves: with 36 different characters the tree alone takes 359 bits, and the total of 547 is nearly twice the original 288.",
+      "preset": "all-different"
+    }
+  ],
+  "correctness": "The two rarest characters can always be placed as siblings at the deepest level of some optimal tree. Joining them and treating the pair as one character gives a smaller problem of the same kind, so by induction the greedy tree is optimal; Sedgewick and Wayne state the result as \"no prefix-free code uses fewer bits\" [@algs4-compression|Huffman codes]. Decoding reads bits until they spell a codeword, which is unambiguous because the code is prefix-free.",
+  "history": "David Huffman found the method in 1951 as a term paper for Robert Fano's information theory class at MIT, and published it in 1952 [@wiki-huffman-coding|History].",
+  "learnMore": [
+    {
+      "source": "wiki-huffman-coding"
+    },
+    {
+      "source": "algs4-compression",
+      "locator": "Huffman codes"
+    },
+    {
+      "source": "clrs",
+      "locator": "section 16.3"
+    }
+  ]
+}

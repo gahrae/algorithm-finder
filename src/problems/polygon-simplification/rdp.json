@@ -1,0 +1,37 @@
+{
+  "id": "rdp",
+  "problem": "polygon-simplification",
+  "name": "Ramer–Douglas–Peucker",
+  "primarySource": "wiki-ramer-douglas-peucker-algorithm",
+  "draftedBy": "ai",
+  "summary": "Join the two ends with a straight edge. If the point farthest from it is more than ε away, keep it and do the same on both halves; otherwise drop everything in between.",
+  "intuition": [
+    "Start with the crudest outline, one edge between the end points. The point farthest from that edge is the worst error, so if anything must be kept, it is that point [@wiki-ramer-douglas-peucker-algorithm|Algorithm].",
+    "Splitting at that point gives two smaller problems of the same kind. When every point in a stretch is within ε of its edge, the whole stretch can be replaced by that edge without the result being worse than ε [@wiki-ramer-douglas-peucker-algorithm|Algorithm].",
+    "A polygon has no ends, so this version keeps point 0 and the point farthest from it, and simplifies the two chains between them."
+  ],
+  "complexity": {
+    "time": "O(n²) worst case, O(n log n) when splits are balanced",
+    "space": "O(n)",
+    "reasoning": "Each call scans its stretch for the farthest point. If the split always lands next to one end the total is O(n²); if it lands in the middle it is n log n [@wiki-ramer-douglas-peucker-algorithm|Complexity]. Hershberger and Snoeyink showed how to do it in O(n log n) using convex hulls [@wiki-ramer-douglas-peucker-algorithm|Complexity]. psimpl describes the cost as O(nm) in the worst case and O(n log m) on average, where m is the number of points kept [@psimpl-douglas-peucker]."
+  },
+  "guarantee": "Every dropped point is within ε of the edge that replaced it. It does not promise the fewest points for that ε, and the result can cross itself if ε is too coarse [@wiki-ramer-douglas-peucker-algorithm|Application].",
+  "exact": false,
+  "ease": "Easy (a short recursion)",
+  "chooseWhen": "You have a distance tolerance and need every point of the result to respect it.",
+  "worksWell": [
+    { "text": "Noisy outlines: the 120-point coastline goes down to 17 points with a worst error of 8.7, inside ε = 10. Visvalingam–Whyatt with the same 17 points has a worst error of 13.3.", "preset": "coastline", "compare": ["visvalingam"] },
+    { "text": "Thin spikes survive, because the tip is far from any shortcut edge: worst error 7.7 on the circle with a spike, where Visvalingam–Whyatt cuts the spike off and is 40 units out.", "preset": "spike", "compare": ["visvalingam"] }
+  ],
+  "fallsShort": [
+    { "text": "On a closed polygon the starting point is always kept, even when it sits in the middle of a straight edge: the hand-drawn rectangle keeps 5 points, the 4 corners plus point 0.", "preset": "shaky-rectangle" },
+    { "text": "It does more work than the one-pass methods: 1,210 distance checks on the 300-point outline. Wikipedia describes it as the most accurate method but also more time-consuming [@wiki-ramer-douglas-peucker-algorithm].", "preset": "dense", "compare": ["radial-distance"] }
+  ],
+  "correctness": "A stretch is replaced by one edge only after checking that every point in it is within ε of that edge. Otherwise the farthest point is kept and both halves are handled the same way. Every dropped point is therefore within ε of the edge that replaced it, and the recursion stops because each split leaves strictly shorter stretches.",
+  "history": "Published by Urs Ramer in 1972 and by David Douglas and Thomas Peucker in 1973 [@wiki-ramer-douglas-peucker-algorithm|Further reading]. It was one of the earliest successful algorithms for cartographic generalization, and in robotics it is known as split-and-merge [@wiki-ramer-douglas-peucker-algorithm].",
+  "learnMore": [
+    { "source": "wiki-ramer-douglas-peucker-algorithm" },
+    { "source": "psimpl-douglas-peucker" },
+    { "source": "simplify-js" }
+  ]
+}

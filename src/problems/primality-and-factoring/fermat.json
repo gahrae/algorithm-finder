@@ -1,0 +1,36 @@
+{
+  "id": "fermat",
+  "problem": "primality-and-factoring",
+  "name": "Fermat test",
+  "primarySource": "cp-primality",
+  "draftedBy": "ai",
+  "summary": "Pick random bases a and check whether a^(n−1) mod n is 1. If not, n is certainly composite. If every base passes, n is probably prime.",
+  "intuition": [
+    "Fermat's little theorem says that for a prime p and any a not divisible by p, a^(p−1) ≡ 1 (mod p). A base that breaks this is a Fermat witness: proof that n is composite, without finding a factor [@cp-primality|Fermat primality test].",
+    "A composite n can still pass for some bases (Fermat liars), so the test is repeated with several random bases; this version uses 5. The power is computed by repeated squaring, so each round costs about 2 log₂ n multiplications."
+  ],
+  "complexity": {
+    "time": "O(k log n) multiplications mod n",
+    "space": "O(1) numbers",
+    "reasoning": "Each of the k rounds computes one modular power by binary exponentiation [@cp-primality|Fermat primality test]."
+  },
+  "guarantee": "One-sided. \"Composite\" is always right. \"Probably prime\" can be wrong, and for Carmichael numbers it is wrong for every base that shares no factor with n [@cp-primality|Fermat primality test].",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "A quick filter that throws out most composites, followed by a stronger test. Not on its own when inputs could be chosen by an adversary.",
+  "worksWell": [
+    { "text": "Fast on primes: 1,000,000,007 passes 5 rounds with 220 modular multiplications, against 516 for Miller–Rabin's 12 bases and 15,811 trial divisions.", "preset": "prime-1e9", "compare": ["miller-rabin"] },
+    { "text": "Most composites fail at the first base: 999,985,999,949 is shown composite with 60 multiplications (but without its factors).", "preset": "semiprime" }
+  ],
+  "fallsShort": [
+    { "text": "Carmichael numbers fool it: 56,052,361 = 211 × 421 × 631 passes all 5 rounds and is reported \"probably prime\". Miller–Rabin catches it with the first base.", "preset": "carmichael-big", "compare": ["miller-rabin"] },
+    { "text": "It catches the smallest Carmichael number, 561 = 3 × 11 × 17, only because a random base happens to share a factor with it, which cp-algorithms calls the only way the test can spot such numbers [@cp-primality|Fermat primality test].", "preset": "carmichael-561" }
+  ],
+  "correctness": "If n is prime, Fermat's little theorem guarantees every base passes, so a failing base proves n composite. The converse does not hold: Carmichael numbers satisfy a^(n−1) ≡ 1 for every a coprime to n, and there are infinitely many of them [@wiki-fermat-test|Flaw].",
+  "history": "cp-algorithms notes the Fermat test is still used in practice because it is very fast and Carmichael numbers are rare: only 646 below 10⁹ [@cp-primality|Fermat primality test].",
+  "learnMore": [
+    { "source": "cp-primality", "locator": "Fermat primality test" },
+    { "source": "wiki-fermat-test" },
+    { "source": "wiki-carmichael" }
+  ]
+}

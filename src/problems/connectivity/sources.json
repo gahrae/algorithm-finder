@@ -1,0 +1,53 @@
+{
+  "skiena-repo-connectivity": {
+    "title": "Edge and Vertex Connectivity",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Edge_and_Vertex_Connectivity.html",
+    "free": true,
+    "kind": "web"
+  },
+  "erickson-maxflowapps": {
+    "title": "Chapter 11: Applications of Flows and Cuts",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/11-maxflowapps.pdf",
+    "free": true,
+    "kind": "book-chapter",
+    "note": "Edge-disjoint and vertex-disjoint paths, bipartite matching and other reductions to flow."
+  },
+  "cp-bridges": {
+    "title": "Finding bridges in a graph in O(N+M)",
+    "authors": "cp-algorithms",
+    "url": "https://cp-algorithms.com/graph/bridge-searching.html",
+    "free": true,
+    "kind": "web"
+  },
+  "cp-cutpoints": {
+    "title": "Finding articulation points in a graph in O(N+M)",
+    "authors": "cp-algorithms",
+    "url": "https://cp-algorithms.com/graph/cutpoints.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-biconnected": { "title": "Biconnected component", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Biconnected_component", "free": true, "kind": "encyclopedia" },
+  "wiki-bridge": { "title": "Bridge (graph theory)", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Bridge_(graph_theory)", "free": true, "kind": "encyclopedia" },
+  "wiki-connectivity": { "title": "Connectivity (graph theory)", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Connectivity_(graph_theory)", "free": true, "kind": "encyclopedia" },
+  "wiki-edge-connectivity": { "title": "Edge connectivity", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Edge_connectivity", "free": true, "kind": "encyclopedia" },
+  "wiki-menger": { "title": "Menger's theorem", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Menger%27s_theorem", "free": true, "kind": "encyclopedia" },
+  "networkx-connectivity": {
+    "title": "Connectivity (NetworkX reference)",
+    "authors": "NetworkX developers",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/connectivity.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "networkx-articulation": {
+    "title": "articulation_points (NetworkX reference)",
+    "authors": "NetworkX developers",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.components.articulation_points.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

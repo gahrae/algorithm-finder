@@ -1,0 +1,216 @@
+{
+  "id": "graph-isomorphism",
+  "name": "Graph isomorphism",
+  "short": "Graph isomorphism",
+  "family": "graph-hard",
+  "catalogueId": "Graph_Isomorphism",
+  "summary": "Decide whether two graphs are the same apart from the names of their vertices, and if so, find the matching.",
+  "statement": {
+    "input": "Two graphs G and H. Here they share one drawing: G left of the dashed line, H right of it.",
+    "output": "Yes with a one-to-one matching of vertices that keeps every edge and every non-edge, or no."
+  },
+  "primarySource": "skiena-repo-graph-isomorphism",
+  "draftedBy": "ai",
+  "aka": [
+    "isomorphism test",
+    "same graph",
+    "exact graph matching",
+    "graph canonization",
+    "automorphism",
+    "relabelling",
+    "Weisfeiler–Leman"
+  ],
+  "phrasings": [
+    "are these two networks the same structure",
+    "is this molecule already in the database",
+    "find duplicate graphs in a collection",
+    "do the circuit schematic and the layout match",
+    "are these two diagrams the same apart from labels",
+    "match the nodes of one graph to another"
+  ],
+  "cues": [
+    "You have **two** graphs and the question is whether they have the same shape, ignoring vertex names and how they are drawn.",
+    "The answer is yes or no, plus a matching of vertices when the answer is yes.",
+    "If you want to know whether one graph appears **inside** another, that is subgraph isomorphism, a harder problem.",
+    "If you want how *similar* two graphs are, not whether they are identical, this is not the right problem."
+  ],
+  "intro": [
+    "Skiena gives two uses: spotting duplicates in a collection of graphs, so work is not repeated, and finding a graph's symmetries (its automorphisms) [@skiena-repo-graph-isomorphism]. Chemical databases use it to identify compounds, and chip design uses it to check that a circuit layout matches its schematic [@wiki-gi-problem|Applications].",
+    "Its difficulty is famously unsettled: graph isomorphism is not known to be solvable in polynomial time, nor to be NP-complete. Babai announced a quasi-polynomial time algorithm in 2015 [@wiki-gi-problem|State of the art]. Trees, planar graphs and several other classes have polynomial-time methods [@wiki-gi-problem|Solved special cases], and in practice the problem can often be solved efficiently [@wiki-gi-problem]. The simple trick of colour refinement proves most pairs of different graphs different, but cannot separate some, including all regular graphs of the same size and degree [@wiki-colour-refinement]."
+  ],
+  "recommendations": [
+    {
+      "when": "A quick first check",
+      "use": "colour-refinement",
+      "why": "Fast, and when it says no it is right. It identifies almost all random graphs [@wiki-colour-refinement|Expressivity], but can't decide every pair."
+    },
+    {
+      "when": "You need a definite answer and a mapping",
+      "use": "refined-backtracking",
+      "why": "Refinement prunes the search, and backtracking settles what refinement cannot."
+    },
+    {
+      "when": "Tiny graphs, or testing your own code",
+      "use": "brute-force",
+      "why": "Directly checks the definition, so it is easy to trust."
+    },
+    {
+      "when": "In Python",
+      "use": null,
+      "why": "NetworkX is_isomorphic uses the VF2 algorithm [@networkx-is-isomorphic]; weisfeiler_lehman_graph_hash gives colour-refinement style hashes, equal for isomorphic graphs [@networkx-wl-hash]."
+    },
+    {
+      "when": "Large or highly symmetric graphs",
+      "use": null,
+      "why": "Use a dedicated tool such as nauty, which Skiena's repository rates 10 out of 10 [@skiena-repo-graph-isomorphism]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "size",
+        "text": "How many vertices in each graph?",
+        "options": [
+          {
+            "value": "tiny",
+            "label": "8 or fewer"
+          },
+          {
+            "value": "medium",
+            "label": "Up to a few dozen"
+          },
+          {
+            "value": "large",
+            "label": "Hundreds or more"
+          }
+        ]
+      },
+      {
+        "id": "answer",
+        "text": "What do you need?",
+        "options": [
+          {
+            "value": "filter",
+            "label": "Rule out obvious non-matches quickly"
+          },
+          {
+            "value": "definite",
+            "label": "A definite yes or no"
+          }
+        ]
+      },
+      {
+        "id": "regular",
+        "text": "Do all vertices have the same number of neighbours?",
+        "help": "Grids, cycles and many symmetric graphs are like this.",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes, or nearly"
+          },
+          {
+            "value": "no",
+            "label": "No"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "answer": "filter"
+        },
+        "use": "colour-refinement",
+        "reason": "A 'no' from colour refinement is always right, and it is fast [@wiki-colour-refinement|Complexity]."
+      },
+      {
+        "if": {
+          "size": "large"
+        },
+        "use": null,
+        "reason": "Use a dedicated tool such as nauty [@skiena-repo-graph-isomorphism]; simple search can take exponential time [@wiki-gi-problem|State of the art]."
+      },
+      {
+        "if": {
+          "size": "tiny"
+        },
+        "use": "brute-force",
+        "reason": "At 8 vertices there are only 40,320 mappings to try."
+      },
+      {
+        "if": {
+          "regular": "yes"
+        },
+        "use": "degree-backtracking",
+        "reason": "On regular graphs colour refinement splits nothing [@wiki-colour-refinement], so plain backtracking does just as well, with less code."
+      },
+      {
+        "if": {},
+        "use": "refined-backtracking",
+        "reason": "Refinement settles most cases and narrows the search for the rest."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "related",
+      "target": "Generating_Graphs",
+      "note": "Listed as related by Skiena's repository: generating graphs without duplicates needs isomorphism tests [@skiena-repo-graph-isomorphism]."
+    },
+    {
+      "type": "related",
+      "target": "Shape_Similarity",
+      "note": "When two graphs are only nearly the same, you need a similarity measure rather than an exact test [@skiena-repo-graph-isomorphism]."
+    },
+    {
+      "type": "related",
+      "target": "String_Matching",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-graph-isomorphism]."
+    },
+    {
+      "type": "related",
+      "target": "Vertex_Coloring",
+      "note": "Colour refinement colours vertices, but its colours are labels for structure, not a proper colouring."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "NetworkX is_isomorphic",
+      "lang": "Python",
+      "source": "networkx-is-isomorphic",
+      "note": "Exact test using the VF2 algorithm; can also match node and edge attributes [@networkx-is-isomorphic]."
+    },
+    {
+      "name": "NetworkX weisfeiler_lehman_graph_hash",
+      "lang": "Python",
+      "source": "networkx-wl-hash",
+      "note": "A Weisfeiler–Leman hash: isomorphic graphs always get the same hash, so different hashes prove the graphs differ [@networkx-wl-hash]."
+    }
+  ],
+  "workedExample": {
+    "title": "Same shape, different drawing",
+    "steps": [
+      "**Situation.** Two people drew a network of 8 machines, each linked to 3 others. Are the drawings the same network?",
+      "**Recognise.** Same shape regardless of labels and layout: graph isomorphism.",
+      "**Run.** [#cube|Load the two drawings|brute-force,degree-backtracking]. Trying every mapping finds one after 170 tries; backtracking with degree pruning needs 12 steps. Same colour means matched vertices.",
+      "**Try the fast test.** [#cube|Run colour refinement|colour-refinement,refined-backtracking]. Every vertex has degree 3, so the colours never split and it can only say 'can't tell'. That is a known limit on regular graphs [@wiki-colour-refinement].",
+      "**Where it shines.** [#different-degrees|Two graphs with different degrees|colour-refinement,brute-force]. Colour refinement proves they differ in 3 rounds, while trying every mapping takes all 40,320.",
+      "**A hard pair.** [#rook-shrikhande|Rook's graph vs Shrikhande graph|degree-backtracking,colour-refinement]. Same size, same degrees, same number of common neighbours for every pair [@wiki-shrikhande], yet different. Refinement can't tell; backtracking proves it after 4,096 steps."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "skiena-repo-graph-isomorphism"
+    },
+    {
+      "source": "wiki-gi-problem"
+    },
+    {
+      "source": "wiki-colour-refinement"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on graph isomorphism"
+    }
+  ]
+}

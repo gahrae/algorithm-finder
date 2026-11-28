@@ -1,0 +1,64 @@
+{
+  "id": "misra-gries",
+  "problem": "edge-coloring",
+  "name": "Misra–Gries (Δ + 1 colours)",
+  "primarySource": "wiki-misra-gries",
+  "draftedBy": "ai",
+  "summary": "Colour the edges one by one using only Δ + 1 colours. When the new edge xv has no colour free at both ends, rearrange nearby colours first: swap two colours along a path from x, then shift colours along a 'fan' of edges at x.",
+  "intuition": [
+    "With Δ + 1 colours every vertex always has a free colour, but the free colour at x may not be free at v. A fan is a list of neighbours of x, starting with v, where the colour of each next fan edge is free at the previous fan vertex. Shifting colours down a fan moves the uncoloured edge along it without breaking anything [@wiki-misra-gries|Key concepts].",
+    "To make the shift end well, the method first picks a colour c free at x and a colour d free at the last fan vertex, and swaps c and d along the path from x that uses only those two colours. After that, some fan vertex has d free while x does too, so the edge there can take d [@wiki-misra-gries|Algorithm]."
+  ],
+  "complexity": {
+    "time": "O(V · E)",
+    "space": "O(V + E)",
+    "reasoning": "Each edge needs one fan and at most one path swap, each O(V) long [@wiki-misra-gries]. Faster methods are known, including an O(E log Δ) algorithm published in 2025 [@wiki-misra-gries]."
+  },
+  "guarantee": "Always a proper colouring with at most Δ + 1 colours on a simple graph: never more than one colour above the minimum [@wiki-misra-gries].",
+  "exact": false,
+  "ease": "Hard (fans and path swaps need care)",
+  "chooseWhen": "You want a guarantee of at most one colour more than the minimum, on any simple graph.",
+  "worksWell": [
+    {
+      "text": "Round robin for 9 teams: 9 colours, which is the minimum, because a complete graph on an odd number of vertices needs n colours [@wiki-edge-coloring|Examples]. Greedy uses 15.",
+      "preset": "round-robin-9",
+      "compare": [
+        "greedy"
+      ]
+    },
+    {
+      "text": "The Petersen graph needs 4 colours although every vertex has degree 3 [@wiki-edge-coloring|Regular graphs]. Δ + 1 = 4 is exactly right here.",
+      "preset": "petersen",
+      "compare": [
+        "backtracking"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It aims for Δ + 1, not Δ. A bipartite graph can always be coloured with Δ colours [@wiki-edge-coloring|Vizing's theorem], and this interview schedule needs only 5, but Misra–Gries uses 6.",
+      "preset": "interviews",
+      "compare": [
+        "backtracking"
+      ]
+    },
+    {
+      "text": "Not always better than plain greedy: on the 14-team league it uses 7 colours, greedy 6.",
+      "preset": "league",
+      "compare": [
+        "greedy"
+      ]
+    }
+  ],
+  "correctness": "Rotating a fan keeps the colouring proper, because each fan edge takes a colour that was free at its end. Swapping c and d along a maximal two-colour path keeps it proper, because the path's end vertices were missing the other colour. The proof then shows that after the swap there is always a fan prefix ending at a vertex where d is free, so the last step gives a proper colour [@wiki-misra-gries|Proof of correctness].",
+  "history": "Published by Jayadev Misra and David Gries in 1992 as a simplification of an earlier algorithm by Béla Bollobás. It turns Vizing's 1964 theorem, that Δ + 1 colours always suffice, into an efficient procedure [@wiki-misra-gries] [@wiki-edge-coloring|Vizing's theorem].",
+  "learnMore": [
+    {
+      "source": "wiki-misra-gries"
+    },
+    {
+      "source": "wiki-edge-coloring",
+      "locator": "Vizing's theorem"
+    }
+  ]
+}

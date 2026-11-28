@@ -1,0 +1,214 @@
+{
+  "id": "connectivity",
+  "name": "Edge and vertex connectivity",
+  "short": "Connectivity",
+  "family": "graph-polynomial",
+  "catalogueId": "Edge_and_Vertex_Connectivity",
+  "draftedBy": "ai",
+  "summary": "Find the weak points of a network: the fewest links or nodes whose loss would split it in two.",
+  "statement": {
+    "input": "An undirected graph.",
+    "output": "Its single points of failure (cut vertices and bridges), or its edge connectivity λ and vertex connectivity κ: the fewest edges, or vertices, whose removal disconnects it, with such a set."
+  },
+  "primarySource": "skiena-repo-connectivity",
+  "aka": [
+    "articulation points",
+    "cut vertices",
+    "bridges",
+    "cut edges",
+    "biconnected components",
+    "2-edge-connected",
+    "k-connected",
+    "minimum cut",
+    "network reliability",
+    "single point of failure"
+  ],
+  "phrasings": [
+    "which router failing would cut the network in two",
+    "which roads have no alternative route",
+    "how many cables must be cut to split the network",
+    "find single points of failure",
+    "is the network still connected if any one link fails",
+    "critical connections in a network"
+  ],
+  "cues": [
+    "You care about what happens when parts **fail or are removed**, not about the shortest route.",
+    "One failure: you want **cut vertices** (articulation points) or **bridges** (cut edges). One depth-first search finds them all.",
+    "Several failures: you want the edge or vertex connectivity, which comes from maximum flows between pairs of vertices.",
+    "Vertex connectivity is never larger than edge connectivity, and both are at most the smallest degree [@skiena-repo-connectivity]."
+  ],
+  "intro": [
+    "Skiena's repository frames connectivity as network reliability: the vertex connectivity is the smallest number of switching stations whose loss splits a telephone network, and the edge connectivity the smallest number of wires that must be cut [@skiena-repo-connectivity].",
+    "For one failure there is a linear-time answer: a depth-first search with low links finds every cut vertex and every bridge in O(V + E) [@cp-cutpoints] [@cp-bridges]. For more, Menger's theorem says the fewest edges separating two vertices equals the most edge-disjoint paths between them, and that is a maximum flow with unit capacities [@wiki-menger] [@erickson-maxflowapps|Edge-Disjoint Paths]."
+  ],
+  "recommendations": [
+    {
+      "when": "Find every single point of failure",
+      "use": "dfs-lowlink",
+      "why": "All cut vertices and bridges in one O(V + E) depth-first search [@cp-cutpoints] [@cp-bridges]."
+    },
+    {
+      "when": "A quick check you can trust, on a small graph",
+      "use": "brute-force",
+      "why": "Removing each vertex or edge and searching again is the definition itself; it costs O(V + E) per removal."
+    },
+    {
+      "when": "How many links must fail",
+      "use": "flow-edge",
+      "why": "V − 1 unit-capacity maximum flows from one fixed vertex give the edge connectivity [@wiki-edge-connectivity]."
+    },
+    {
+      "when": "How many nodes must fail",
+      "use": "flow-vertex",
+      "why": "Split each vertex in two so paths cannot share it, then take the smallest flow over non-adjacent pairs [@erickson-maxflowapps|Vertex Capacities and Vertex-Disjoint Paths] [@wiki-connectivity]."
+    },
+    {
+      "when": "In production code",
+      "use": null,
+      "why": "NetworkX has articulation_points and bridges, plus node_connectivity, edge_connectivity and minimum_edge_cut [@networkx-connectivity]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "failures",
+        "text": "How many failures do you want to survive?",
+        "options": [
+          {
+            "value": "one",
+            "label": "One: find single points of failure"
+          },
+          {
+            "value": "many",
+            "label": "Several: how many must fail"
+          }
+        ]
+      },
+      {
+        "id": "what",
+        "text": "What fails?",
+        "options": [
+          {
+            "value": "edges",
+            "label": "Links (edges)"
+          },
+          {
+            "value": "vertices",
+            "label": "Nodes (vertices)"
+          }
+        ]
+      },
+      {
+        "id": "size",
+        "text": "How big is the graph?",
+        "options": [
+          {
+            "value": "small",
+            "label": "A few dozen vertices"
+          },
+          {
+            "value": "large",
+            "label": "Thousands or more"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "failures": "one"
+        },
+        "use": "dfs-lowlink",
+        "reason": "One depth-first search finds every cut vertex and bridge in O(V + E) [@cp-cutpoints] [@cp-bridges]."
+      },
+      {
+        "if": {
+          "what": "vertices"
+        },
+        "use": "flow-vertex",
+        "reason": "Vertex connectivity is the smallest number of vertex-disjoint paths over non-adjacent pairs, each a maximum flow after splitting vertices [@wiki-connectivity] [@erickson-maxflowapps|Vertex Capacities and Vertex-Disjoint Paths]."
+      },
+      {
+        "if": {
+          "size": "large"
+        },
+        "use": null,
+        "reason": "Pairwise flows get slow. For edge connectivity of large graphs, Gabow's O(n³) method or the randomised Karger–Stein algorithm are faster [@wiki-edge-connectivity]; libraries such as NetworkX implement these problems [@networkx-connectivity]."
+      },
+      {
+        "if": {},
+        "use": "flow-edge",
+        "reason": "V − 1 maximum flows from a fixed vertex give the edge connectivity and a smallest cut [@wiki-edge-connectivity]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "uses",
+      "target": "Network_Flow",
+      "note": "Edge and vertex connectivity are maximum flows with unit capacities [@erickson-maxflowapps|Edge-Disjoint Paths]."
+    },
+    {
+      "type": "special-case-of",
+      "target": "Connected_Components",
+      "note": "Each test here asks whether the graph is still in one piece after a removal [@skiena-repo-connectivity]."
+    },
+    {
+      "type": "related",
+      "target": "Graph_Partition",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-connectivity]."
+    },
+    {
+      "type": "related",
+      "target": "Planarity_Detection_and_Embedding",
+      "note": "The planarity test on this site works on each biconnected piece separately; the pieces meet at the cut vertices found here."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "NetworkX (connectivity)",
+      "lang": "Python",
+      "source": "networkx-connectivity",
+      "note": "node_connectivity, edge_connectivity, minimum_node_cut, minimum_edge_cut and stoer_wagner."
+    },
+    {
+      "name": "NetworkX articulation_points",
+      "lang": "Python",
+      "source": "networkx-articulation",
+      "note": "A non-recursive depth-first search that tracks how high back edges reach, the method on this page. There is no widely used JavaScript package for these; the low-link search is short enough to copy from this page."
+    }
+  ],
+  "workedExample": {
+    "title": "Single points of failure in an office network",
+    "steps": [
+      "**Situation.** Two offices are linked through one router, D, and a printer hangs off G by a single cable. Which failures cut someone off?",
+      "**Recognise.** One failure at a time: that is cut vertices (a router dying) and bridges (a cable cut).",
+      "**Run.** [#offices|Load the office network|dfs-lowlink,brute-force]. Both find cut vertices D and G and the bridge G–H. The depth-first search looks at each edge from each end once, 22 looks in all; removing things one at a time takes 418.",
+      "**Why the search works.** Each vertex records how far back up the search tree its subtree can reach with one back edge (its low link). If no vertex below a child of v reaches above v, removing v cuts that child off [@cp-cutpoints].",
+      "**Go further.** [#offices|How many cables must fail?|flow-edge,flow-vertex] Both connectivities are 1 here. On the [#cube|cube|flow-edge,flow-vertex] both are 3: no two failures can split it."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "cp-cutpoints"
+    },
+    {
+      "source": "cp-bridges"
+    },
+    {
+      "source": "erickson-dfs",
+      "locator": "exercises on cut vertices and bridges"
+    },
+    {
+      "source": "erickson-maxflowapps",
+      "locator": "Edge-Disjoint Paths; Vertex Capacities and Vertex-Disjoint Paths"
+    },
+    {
+      "source": "wiki-menger"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on edge and vertex connectivity"
+    }
+  ]
+}

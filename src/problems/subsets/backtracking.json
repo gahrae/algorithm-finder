@@ -1,0 +1,33 @@
+{
+  "id": "backtracking",
+  "problem": "subsets",
+  "name": "Recursive include or exclude",
+  "primarySource": "erickson-backtracking",
+  "draftedBy": "ai",
+  "summary": "Decide the items one at a time. For each item, first explore every subset without it, then add it and explore every subset with it, then take it out again.",
+  "intuition": [
+    "Every subset either contains a given item or it doesn't, so the subsets split into two smaller families, and recursion handles each [@erickson-backtracking|Subset Sum].",
+    "The calls form a complete binary tree of depth n whose 2ⁿ leaves are the subsets. A backtracking search uses the same tree but can stop exploring a branch as soon as the partial choice is hopeless."
+  ],
+  "complexity": {
+    "time": "O(2ⁿ)",
+    "space": "O(n) for the recursion",
+    "reasoning": "Each call makes two calls on one fewer item, so T(n) = 2T(n − 1) + O(1) = O(2ⁿ); in the worst case the recursion tree is a complete binary tree of depth n and every one of the 2ⁿ subsets is considered [@erickson-backtracking|Subset Sum]."
+  },
+  "guarantee": "Lists every subset exactly once.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "You are searching for a good subset and can rule out partial choices early (prune), as in subset sum or knapsack.",
+  "worksWell": [
+    { "text": "Natural for search: the tree of partial choices is where pruning happens. Erickson's subset sum algorithm uses exactly this include or exclude split [@erickson-backtracking|Subset Sum]. For n = 3 it lists { }, {3}, {2}, {2, 3}, {1}, {1, 3}, {1, 2}, {1, 2, 3}: all subsets without item 1 come first.", "preset": "n-3" }
+  ],
+  "fallsShort": [
+    { "text": "With nothing to prune it does more bookkeeping than counting: 2,047 calls and 2,046 adds and removes for n = 10 (it also undoes its choices at the end), against 1,023 changes in Gray code order.", "preset": "n-10", "compare": ["gray-code"] },
+    { "text": "For n = 4: 31 calls and 30 changes, against binary counting's 26 changes with no recursion.", "preset": "n-4", "compare": ["binary-counting"] }
+  ],
+  "correctness": "By induction on the number of undecided items: choose(j) lists every way to decide items j + 1 … n once, because those ways split into the ones without item j + 1 and the ones with it, and each half is listed by choose(j + 1) [@erickson-backtracking|Subset Sum].",
+  "history": "This is the branching pattern of backtracking, a standard way to search a space of choices; Erickson presents it for subset sum [@erickson-backtracking|Subset Sum].",
+  "learnMore": [
+    { "source": "erickson-backtracking", "locator": "Subset Sum" }
+  ]
+}

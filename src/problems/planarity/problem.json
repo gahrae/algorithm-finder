@@ -1,0 +1,88 @@
+{
+  "id": "planarity",
+  "name": "Planarity detection and embedding",
+  "short": "Planarity",
+  "family": "graph-polynomial",
+  "catalogueId": "Planarity_Detection_and_Embedding",
+  "draftedBy": "ai",
+  "summary": "Decide whether a graph can be drawn on paper with no two edges crossing, and if so, find such a drawing.",
+  "statement": {
+    "input": "An undirected graph (loops and repeated edges make no difference, so they are ignored).",
+    "output": "Planar or not. For a planar graph, an embedding: the faces of a crossing-free drawing, given as the cycle of vertices round each face."
+  },
+  "primarySource": "skiena-repo-planarity",
+  "aka": ["planarity testing", "planar embedding", "plane graph", "crossing-free drawing", "Kuratowski's theorem", "combinatorial embedding", "rotation system"],
+  "phrasings": [
+    "can this circuit be laid out on one layer without wires crossing",
+    "draw this network with no crossing lines",
+    "three houses and three utilities puzzle",
+    "can these roads be built without bridges or tunnels",
+    "check whether a graph is planar",
+    "untangle game: is it even possible"
+  ],
+  "cues": [
+    "You care whether **any** drawing avoids crossings, not whether the one you have does.",
+    "Road maps and printed circuit boards are naturally planar, because they come from surfaces [@skiena-repo-planarity].",
+    "A planar simple graph with v ≥ 3 vertices has at most 3v − 6 edges, so a dense graph is ruled out by counting alone [@wiki-planar-graph]."
+  ],
+  "intro": [
+    "Skiena's repository explains why planarity matters: crossing edges are easily mistaken for extra vertices, many real graphs are planar, and planar graphs have properties that give faster algorithms, chief among them that they are sparse [@skiena-repo-planarity]. Testing planarity and constructing an embedding can both be done in linear time [@skiena-repo-planarity].",
+    "Kuratowski's theorem says a graph is planar exactly when it does not contain a subdivision of K5 or of K3,3 (the three houses and three utilities) [@wiki-kuratowski]. Searching for those directly would take exponential time [@patrignani-planarity|History of Planarity Algorithms], so practical tests build a drawing instead and stop when one is impossible.",
+    "This page has three methods with very different promises. The edge count can only ever say \"not planar\". Trying every rotation system is exact but exponential. Path addition is exact and polynomial, and returns the faces of a drawing."
+  ],
+  "recommendations": [
+    { "when": "A quick first filter", "use": "euler-bound", "why": "If e > 3v − 6 the graph is not planar, with no search at all [@wiki-planar-graph]. If the counts pass, it proves nothing." },
+    { "when": "An exact answer and an embedding, written by hand", "use": "dmp", "why": "Path addition is about O(V²) and only ever adds to its drawing, never undoing earlier choices [@kohnert-dmp] [@patrignani-planarity|Cycle-Based Algorithms]." },
+    { "when": "Checking a tiny graph by brute force", "use": "rotation-search", "why": "Simple to trust: a rotation system with E − V + 2 faces is a plane embedding [@wiki-combinatorial-map]." },
+    { "when": "In production code", "use": null, "why": "Use a linear-time implementation, such as NetworkX's check_planarity, based on the left-right planarity test [@networkx-planarity]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "need", "text": "What do you need?", "options": [
+        { "value": "yesno", "label": "Just yes or no" },
+        { "value": "drawing", "label": "A crossing-free embedding too" }
+      ] },
+      { "id": "size", "text": "How big is the graph?", "options": [
+        { "value": "tiny", "label": "A handful of vertices" },
+        { "value": "small", "label": "Dozens to hundreds" },
+        { "value": "large", "label": "Thousands or more" }
+      ] },
+      { "id": "dense", "text": "Does it have more than 3v − 6 edges (v = vertices)?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No, or not sure" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "dense": "yes" }, "use": "euler-bound", "reason": "Too many edges: no planar simple graph with v ≥ 3 has more than 3v − 6 [@wiki-planar-graph]." },
+      { "if": { "size": "large" }, "use": null, "reason": "Use a linear-time test from a library, such as NetworkX's check_planarity [@networkx-planarity]; linear time is possible for both testing and embedding [@skiena-repo-planarity]." },
+      { "if": { "size": "tiny" }, "use": "rotation-search", "reason": "Exhaustive, so easy to trust, and fast when every vertex has small degree [@wiki-combinatorial-map]." },
+      { "if": {}, "use": "dmp", "reason": "Exact, polynomial, and it builds the embedding as it goes [@kohnert-dmp]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Drawing_Graphs_Nicely", "note": "A planar embedding is a starting point for drawing a graph without crossings [@skiena-repo-planarity]." },
+    { "type": "uses", "target": "Edge_and_Vertex_Connectivity", "note": "A common strategy is to split the graph into its biconnected blocks and test each one separately [@patrignani-planarity|Properties and Characterizations of Planar Graphs]." },
+    { "type": "related", "target": "Graph_Partition", "note": "Listed as related by Skiena's repository [@skiena-repo-planarity]." },
+    { "type": "related", "target": "Drawing_Trees", "note": "Listed as related by Skiena's repository [@skiena-repo-planarity]." }
+  ],
+  "libraries": [
+    { "name": "NetworkX check_planarity", "lang": "Python", "source": "networkx-planarity", "note": "Returns whether the graph is planar and, if so, a combinatorial embedding (the cyclic order of edges round each vertex); it can also return a Kuratowski subgraph. Based on the left-right planarity test. We know of no widely used JavaScript library for planarity testing." }
+  ],
+  "workedExample": {
+    "title": "Three houses and three utilities",
+    "steps": [
+      "**Situation.** The old puzzle: join each of three houses to water, gas and electricity without any pipes crossing.",
+      "**Recognise.** That asks whether K3,3 is planar.",
+      "**Count first.** [#k33|Load the puzzle|euler-bound,dmp]. With 6 vertices, 9 edges is under 3v − 6 = 12, so the basic count passes. But the graph has no triangles, and then the limit is 2v − 4 = 8 [@wiki-planar-graph]: 9 is too many, so it is not planar.",
+      "**When counting is not enough.** [#petersen|Try the Petersen graph|euler-bound,dmp]. 15 edges on 10 vertices passes both counts, yet path addition shows it is not planar: after one path, a fragment is left with no face that holds all its attachment points.",
+      "**And the other way.** [#octahedron|The octahedron|euler-bound,dmp] is drawn with crossings, but path addition finds a drawing with none: 8 faces, exactly what Euler's formula requires for 6 vertices and 12 edges."
+    ]
+  },
+  "learnMore": [
+    { "source": "patrignani-planarity" },
+    { "source": "kohnert-dmp" },
+    { "source": "wiki-planarity-testing" },
+    { "source": "wiki-kuratowski" },
+    { "source": "skiena-adm", "locator": "catalogue entry on planarity detection and embedding" }
+  ]
+}

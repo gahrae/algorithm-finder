@@ -1,0 +1,40 @@
+{
+  "id": "x-sweep",
+  "problem": "nearest-neighbor-search",
+  "name": "Sort by x, scan outward",
+  "primarySource": "algs4-geometric-search",
+  "draftedBy": "ai",
+  "summary": "Sort the points by x once. For a query, find its place in that order by binary search, then step outward to the left and right, always taking the side that is nearer in x. Stop when the gap in x alone is bigger than the best distance found.",
+  "intuition": [
+    "In one dimension, sorting plus binary search answers range questions quickly, but there is no single order for points in the plane [@algs4-geometric-search|1-D range searching]. This method uses the x-order anyway and accepts that y can still make a point far away.",
+    "A point whose x differs from the query's by more than the best distance cannot be closer, and neither can anything beyond it in the sorted order."
+  ],
+  "complexity": {
+    "time": "O(log n) plus the number of points in the vertical band of width twice the answer, per query",
+    "space": "O(n)",
+    "reasoning": "Binary search finds the start. The scan measures exactly the points whose x is within the best distance of the query, plus one point on each side to know when to stop. If many points share nearly the same x, that band holds most of them."
+  },
+  "guarantee": "Exact.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "A quick improvement over a linear scan when the points are spread out in x and you want almost no code.",
+  "worksWell": [
+    {
+      "text": "Evenly spread points: only 10 distance computations for 200 points, the fewest of the four methods on this input.",
+      "preset": "uniform-200",
+      "compare": ["kd-tree"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Points with nearly equal x: the band of possible answers holds almost everything, so it measures 101 of 150 points. The 2-d tree, which also splits on y, measures 30.",
+      "preset": "vertical-band",
+      "compare": ["kd-tree"]
+    }
+  ],
+  "correctness": "Points are taken in order of their x-distance from the query. When the next point's x-gap alone is at least the best distance, its true distance is at least as large, and every later point has an even larger x-gap, so the search can stop.",
+  "history": "A simple sweep that uses one coordinate as a filter. Sedgewick and Wayne note that sorting and binary search solve the one-dimensional range problem but do not generalise to the plane [@algs4-geometric-search|1-D range searching], which is exactly where this method weakens.",
+  "learnMore": [
+    { "source": "algs4-geometric-search", "locator": "1-D range searching" }
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "id": "satisfiability",
+  "name": "Satisfiability (SAT)",
+  "short": "Satisfiability",
+  "family": "combinatorial",
+  "catalogueId": "Satisfiability",
+  "summary": "Decide whether true/false values can be given to some variables so that every clause of a formula holds, and find such values if they exist.",
+  "statement": {
+    "input": "A formula in conjunctive normal form: a list of clauses, each an OR of literals, where a literal is a variable x or its negation ¬x.",
+    "output": "Either an assignment of true or false to each variable that makes at least one literal in every clause true, or a statement that none exists."
+  },
+  "primarySource": "skiena-repo-satisfiability",
+  "draftedBy": "ai",
+  "aka": [
+    "SAT",
+    "boolean satisfiability",
+    "CNF-SAT",
+    "3-SAT",
+    "2-SAT",
+    "SAT solver",
+    "propositional satisfiability"
+  ],
+  "phrasings": [
+    "can all these yes/no constraints be met at once",
+    "find settings that satisfy every rule",
+    "solve a logic puzzle with a computer",
+    "check if a configuration is possible",
+    "resolve package version conflicts",
+    "place map labels so none overlap"
+  ],
+  "cues": [
+    "Every decision is **yes or no** (true or false), and the rules say which combinations are allowed.",
+    "Each rule can be written as \"at least one of these must hold\", for example \"x1 or not x2 or x3\".",
+    "If every rule mentions at most **two** decisions, the problem is 2-SAT and can be solved in linear time [@wiki-2sat|Algorithms]."
+  ],
+  "intro": [
+    "Skiena calls satisfiability the original NP-complete problem, and the root from which other NP-completeness proofs start. It turns up whenever a configuration must meet a set of constraints, such as placing city labels on a map so that none overlap [@skiena-repo-satisfiability].",
+    "No algorithm is known that solves every SAT instance in polynomial time, and Stephen Cook proved in 1971 that SAT is NP-complete [@wiki-sat|Complexity]. Even so, modern solvers handle practical instances with tens of thousands of variables, using DPLL, clause learning and local search such as WalkSAT [@wiki-sat|Algorithms for solving SAT].",
+    "Formulas here are written in the DIMACS style: one clause per line, with 3 meaning x3 and −3 meaning ¬x3."
+  ],
+  "recommendations": [
+    {
+      "when": "In everyday JavaScript",
+      "use": null,
+      "why": "Use a solver library. Logic Solver contains a copy of MiniSat compiled to JavaScript, and handles problems with thousands of variables [@logic-solver]."
+    },
+    {
+      "when": "Every clause has at most two literals",
+      "use": "two-sat",
+      "why": "The implication graph and its strongly connected components give an answer in linear time [@wiki-2sat|Strongly connected components]."
+    },
+    {
+      "when": "You need a definite yes or no",
+      "use": "dpll",
+      "why": "Backtracking with unit propagation is complete: it either finds an assignment or proves there is none [@wiki-dpll]."
+    },
+    {
+      "when": "Large formulas that are probably satisfiable",
+      "use": "walksat",
+      "why": "Local search often finds an assignment quickly, but it cannot prove that none exists [@wiki-walksat]."
+    },
+    {
+      "when": "A handful of variables, or checking another method",
+      "use": "brute-force",
+      "why": "Trying all 2ⁿ assignments is simple and certainly correct, but exponential [@erickson-nphard|A Game You Can't Win]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "width",
+        "text": "How many literals can a clause have?",
+        "options": [
+          {
+            "value": "two",
+            "label": "At most two"
+          },
+          {
+            "value": "more",
+            "label": "Three or more"
+          }
+        ]
+      },
+      {
+        "id": "proof",
+        "text": "Do you need to know for certain when there is no solution?",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "No, a solution if one is easy to find is enough"
+          }
+        ]
+      },
+      {
+        "id": "size",
+        "text": "How many variables?",
+        "options": [
+          {
+            "value": "tiny",
+            "label": "Up to about 15"
+          },
+          {
+            "value": "more",
+            "label": "More"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "width": "two"
+        },
+        "use": "two-sat",
+        "reason": "With two literals per clause, satisfiability is decided in linear time from the implication graph [@wiki-2sat|Strongly connected components]."
+      },
+      {
+        "if": {
+          "proof": "no",
+          "size": "more"
+        },
+        "use": "walksat",
+        "reason": "Local search is often fast on satisfiable formulas, though it may give up and cannot prove unsatisfiability [@wiki-walksat]."
+      },
+      {
+        "if": {
+          "size": "tiny"
+        },
+        "use": "brute-force",
+        "reason": "With few variables, 2ⁿ is small enough to try every assignment [@erickson-nphard|A Game You Can't Win]."
+      },
+      {
+        "if": {},
+        "use": "dpll",
+        "reason": "Complete and usually far faster than brute force; it is the basis of the solvers that won the 2004 and 2005 SAT competitions [@wiki-dpll|Implementations and applications]. For real work use a library built on it [@logic-solver]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "related",
+      "target": "Traveling_Salesman_Problem",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-satisfiability]."
+    },
+    {
+      "type": "related",
+      "target": "Constrained_and_Unconstrained_Optimization",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-satisfiability]."
+    },
+    {
+      "type": "related",
+      "target": "Finite_State_Machine_Minimization",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-satisfiability]."
+    },
+    {
+      "type": "used-inside",
+      "target": "Connected_Components",
+      "note": "2-SAT is solved by finding strongly connected components of the implication graph [@wiki-2sat|Strongly connected components]."
+    },
+    {
+      "type": "related",
+      "target": "Clique",
+      "note": "SAT is the starting point for NP-hardness proofs, such as the reduction from 3SAT to finding large cliques and independent sets [@erickson-nphard|Maximum Independent Set (from 3SAT)]."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "logic-solver",
+      "lang": "JavaScript",
+      "source": "logic-solver",
+      "note": "MiniSat compiled to JavaScript with Emscripten; also supports small integer sums and minimising or maximising an expression [@logic-solver]."
+    }
+  ],
+  "workedExample": {
+    "title": "Why unit propagation matters",
+    "steps": [
+      "**Situation.** A chain of rules: x1 must hold, x1 implies x2, x2 implies x3, and so on up to x16. Only one assignment works: everything true.",
+      "**Run.** [#chain|Load the chain|brute-force,dpll]. Trying every assignment in binary order reaches the all-true one last, after 65,536 tries. DPLL makes no decisions at all: 16 unit propagations settle every variable.",
+      "**Why.** A clause with one unset literal left forces that literal, so no choice is needed, and in practice this often sets off a cascade of further forced values [@wiki-dpll|The algorithm].",
+      "**Local search can struggle here.** [#chain|Compare with WalkSAT|dpll,walksat]. With seed 1, WalkSAT gives up after its limit of 1,600 flips, because random flips keep breaking the chain. It does better on random formulas: [#random-40|load 40 random variables|dpll,walksat] and it finds an assignment in 37 flips, where DPLL makes 601 decisions.",
+      "**When every clause has two literals.** [#map-labels|Load the map labelling example|dpll,two-sat]. Each city's label goes above or below it, and each clause forbids one overlapping pair, as in Skiena's example [@skiena-repo-satisfiability]. The 2-SAT method answers in linear time [@wiki-2sat|Strongly connected components]."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "erickson-nphard",
+      "locator": "Reductions and SAT, and 3SAT"
+    },
+    {
+      "source": "wiki-sat"
+    },
+    {
+      "source": "wiki-dpll"
+    },
+    {
+      "source": "wiki-2sat"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on satisfiability"
+    },
+    {
+      "source": "clrs",
+      "locator": "chapter 34, NP-completeness"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "half-plane",
+  "problem": "voronoi-diagrams",
+  "name": "Cut each cell by every bisector",
+  "primarySource": "wiki-voronoi-diagram",
+  "draftedBy": "ai",
+  "summary": "For each site, start with the whole area and cut it by the perpendicular bisector between this site and every other site, keeping the side nearer to this site. What is left is the site's cell.",
+  "intuition": [
+    "The places nearer to site s than to one other site t form a half-plane bounded by the perpendicular bisector of s and t. The cell of s is the intersection of these n − 1 half-planes, so it is a convex polygon [@wiki-voronoi-diagram|Simplest case].",
+    "Cutting a convex polygon by a line keeps it convex, so each cut is a simple pass around the polygon."
+  ],
+  "complexity": {
+    "time": "O(n²) cuts",
+    "space": "O(n) per cell",
+    "reasoning": "n cells, each cut n − 1 times. Each cut walks around the current cell, which has only a handful of sides on average."
+  },
+  "guarantee": "Exact cells (up to floating-point rounding of the corner coordinates).",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "A few dozen sites, or you want exact cells with the least code.",
+  "worksWell": [
+    {
+      "text": "Exact cells from the definition alone: 132 cuts for 12 sites, and no triangulation needed.",
+      "preset": "random-12"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Most cuts are wasted, since a cell only has a few neighbours: 9,900 cuts for 100 sites, against 570 when only Delaunay neighbours are used.",
+      "preset": "random-100",
+      "compare": ["delaunay-dual"]
+    }
+  ],
+  "correctness": "A point is in the cell of s exactly when it is at least as close to s as to every other site, which is exactly the intersection of the n − 1 half-planes [@wiki-voronoi-diagram|Simplest case]. Clipping to the drawing area keeps the cells finite.",
+  "history": "Voronoi diagrams are named after Georgy Voronoy, who studied the general case in 1908; informal use goes back to Descartes in 1644 [@wiki-voronoi-diagram|History and research].",
+  "learnMore": [
+    { "source": "wiki-voronoi-diagram", "locator": "Simplest case" },
+    { "source": "deberg-cgaa", "locator": "chapter 7, Voronoi diagrams" }
+  ]
+}

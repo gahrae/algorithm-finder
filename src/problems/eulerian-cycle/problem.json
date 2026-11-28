@@ -1,0 +1,87 @@
+{
+  "id": "eulerian-cycle",
+  "name": "Eulerian cycle / Chinese postman",
+  "short": "Eulerian cycle",
+  "family": "graph-polynomial",
+  "catalogueId": "Eulerian_Cycle_Chinese_Postman",
+  "inputKind": "graph",
+  "summary": "Find a walk that uses every edge of a graph exactly once, or, if none exists, the shortest closed walk that uses every edge at least once.",
+  "statement": {
+    "input": "An undirected graph (parallel edges allowed). For the postman version, non-negative edge weights such as street lengths.",
+    "output": "An Eulerian cycle (closed walk using each edge once) or Eulerian trail (open walk using each edge once) if one exists. Otherwise, a shortest closed walk that covers every edge at least once: a Chinese postman tour."
+  },
+  "primarySource": "skiena-repo-euler",
+  "draftedBy": "ai",
+  "aka": ["Euler tour", "Euler circuit", "Eulerian circuit", "Eulerian path", "Eulerian trail", "route inspection", "postman tour", "Chinese postman problem", "seven bridges of Königsberg", "draw without lifting the pen"],
+  "phrasings": [
+    "draw this figure without lifting the pen",
+    "route a snow plough down every street",
+    "walk every street once and come back to the start",
+    "shortest route for a mail carrier covering every road",
+    "inspect every pipe or power line in a network",
+    "cross every bridge exactly once"
+  ],
+  "cues": [
+    "The **edges** must all be covered (streets, wires, corridors). If it is the vertices that must each be visited, that is the Hamiltonian cycle or travelling salesman problem instead.",
+    "Count the edges at each vertex. Whether every count is even settles at once whether a walk exists.",
+    "If some edges must be walked twice anyway, you want the cheapest repeats: that is the postman version."
+  ],
+  "intro": [
+    "Skiena introduces this problem with garbage trucks, snow ploughs and postmen: every street in the city must be traversed, and you want to minimise the total driving. It is also the children's puzzle of drawing a figure without lifting the pencil or repeating a line [@skiena-repo-euler].",
+    "Whether a perfect walk exists is decided by counting: a connected graph has an Eulerian cycle if and only if every vertex has even degree, and an Eulerian trail if exactly zero or two vertices have odd degree [@wiki-eulerian-path|Properties]. When the test fails, the postman problem asks which edges to walk twice, and it can still be solved in polynomial time, unlike the travelling salesman problem [@wiki-chinese-postman]."
+  ],
+  "recommendations": [
+    { "when": "You need the walk itself", "use": "hierholzer", "why": "Linear time in the number of edges [@wiki-eulerian-path|Hierholzer's algorithm]." },
+    { "when": "Tracing a small figure by hand", "use": "fleury", "why": "One simple rule, never cross a bridge unless forced, but O(E²) by computer [@wiki-eulerian-path|Fleury's algorithm]." },
+    { "when": "Some degrees are odd and every edge must still be covered", "use": "postman", "why": "Repeat the cheapest set of shortest paths that pairs up the odd vertices, then take an Eulerian cycle [@wiki-chinese-postman|Undirected solution and T-joins]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "repeat", "text": "May some edges be walked more than once?", "help": "A mail round may repeat streets; a drawing puzzle may not repeat a line.", "options": [
+        { "value": "yes", "label": "Yes, but keep the total short" },
+        { "value": "no", "label": "No, each edge exactly once" }
+      ] },
+      { "id": "byhand", "text": "Are you working it out by hand on a small figure?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No, in code" }
+      ] },
+      { "id": "directed", "text": "Are the edges one-way?", "options": [
+        { "value": "no", "label": "No, two-way" },
+        { "value": "yes", "label": "Yes, one-way" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "directed": "yes" }, "use": null, "reason": "This page handles two-way edges. For one-way edges the test changes: every vertex needs in-degree equal to out-degree, and the nonzero-degree vertices must be strongly connected; Hierholzer's method still finds the walk [@wiki-eulerian-path|Properties]. The directed postman problem is solved with minimum-cost flow instead of matching [@wiki-chinese-postman|Directed solution]." },
+      { "if": { "repeat": "yes" }, "use": "postman", "reason": "Pair the odd vertices by shortest paths at the least total cost and walk those paths twice [@wiki-chinese-postman|Undirected solution and T-joins]." },
+      { "if": { "byhand": "yes" }, "use": "fleury", "reason": "Start at an odd vertex if there is one and never cross a bridge unless it is the only edge left [@wiki-eulerian-path|Fleury's algorithm]." },
+      { "if": {}, "use": "hierholzer", "reason": "Check the degrees, then walk and splice loops: linear time [@wiki-eulerian-path|Hierholzer's algorithm]." }
+    ]
+  },
+  "related": [
+    { "type": "confused-with", "target": "Hamiltonian_Cycle", "note": "Visit every vertex once rather than every edge. Skiena's repository lists it as a related problem [@skiena-repo-euler]." },
+    { "type": "confused-with", "target": "Traveling_Salesman_Problem", "note": "The travelling salesman must visit every vertex, not traverse every edge, and is NP-hard; the postman problem is polynomial [@wiki-chinese-postman]." },
+    { "type": "uses", "target": "Matching", "note": "The postman tour pairs up the odd vertices with a minimum-weight perfect matching [@wiki-chinese-postman|Undirected solution and T-joins]." },
+    { "type": "uses", "target": "Shortest_Path", "note": "The pairing is priced by shortest paths between the odd vertices [@wiki-chinese-postman|Undirected solution and T-joins]." },
+    { "type": "related", "target": "Connected_Components", "note": "The degree test only works if all the edges are in one connected piece [@wiki-eulerian-path|Properties]." }
+  ],
+  "libraries": [
+    { "name": "Cytoscape.js eles.hierholzer()", "lang": "JavaScript", "source": "cytoscape-js", "note": "Finds an Eulerian trail or circuit with Hierholzer's algorithm, with an option for directed edges [@cytoscape-js]." },
+    { "name": "NetworkX eulerian_circuit", "lang": "Python", "source": "networkx-euler", "note": "Linear-time Eulerian circuit for directed or undirected graphs; raises an error if the graph is not Eulerian [@networkx-euler]." }
+  ],
+  "workedExample": {
+    "title": "The seven bridges of Königsberg",
+    "steps": [
+      "**Situation.** Königsberg had two river banks and two islands joined by seven bridges. Could a walk cross each bridge exactly once [@wiki-konigsberg]?",
+      "**Recognise.** Land masses are vertices and bridges are edges, so this asks for an Eulerian trail. In the drawing each bridge is a small vertex halfway across, so no two edges overlap; that does not change which vertices have odd degree.",
+      "**Test.** [#konigsberg|Load Königsberg|hierholzer,fleury]. One island touches 5 bridges and the other three land masses touch 3 each [@wiki-konigsberg]. Four odd vertices means no trail, and both algorithms stop at the degree test.",
+      "**Relax the rule.** If bridges may be crossed twice, ask for the shortest closed walk instead. [#konigsberg|Compare the postman tour|postman,hierholzer]: it pairs the odd land masses and repeats just 2 of the 7 bridges.",
+      "**Compare a drawable figure.** [#envelope|Load the house|hierholzer,fleury]. Only two corners are odd, so a trail exists from one to the other, and both algorithms find it."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-eulerian-path" },
+    { "source": "wiki-chinese-postman" },
+    { "source": "cp-euler-path" },
+    { "source": "skiena-adm", "locator": "catalogue entry on Eulerian cycle / Chinese postman" }
+  ]
+}

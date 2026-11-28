@@ -1,0 +1,35 @@
+{
+  "id": "brute-force",
+  "problem": "satisfiability",
+  "name": "Try every assignment",
+  "primarySource": "erickson-nphard",
+  "draftedBy": "ai",
+  "summary": "Count through all 2ⁿ ways of setting the n variables to true or false, and stop at the first one that makes every clause true.",
+  "intuition": [
+    "Checking one assignment is easy: look at each clause and see whether some literal in it is true. The hard part is that there are 2ⁿ assignments to check.",
+    "For circuit satisfiability, Erickson notes that nobody knows how to do better in the worst case than trying all 2ⁿ inputs by brute force, which takes exponential time [@erickson-nphard|A Game You Can't Win]."
+  ],
+  "complexity": {
+    "time": "O(2ⁿ · L)",
+    "space": "O(n)",
+    "reasoning": "Up to 2ⁿ assignments, each checked against the whole formula of total length L. Each extra variable doubles the worst case."
+  },
+  "guarantee": "Exact: it finds an assignment if one exists and otherwise proves there is none.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Very small formulas, or as a reference answer to test a faster solver against.",
+  "worksWell": [
+    { "text": "Small formulas: on 5 variables it finds a satisfying assignment on the 9th try out of 32.", "preset": "small" },
+    { "text": "It is certain about \"no\": 4 pigeons cannot share 3 holes, and after all 4,096 assignments of the 12 variables it reports unsatisfiable. WalkSAT can only give up.", "preset": "pigeonhole", "compare": ["walksat"] }
+  ],
+  "fallsShort": [
+    { "text": "Exponential growth: the chain of 16 implications needs all 65,536 assignments, because the only answer is the last one in counting order. DPLL needs no decisions at all.", "preset": "chain", "compare": ["dpll"] },
+    { "text": "40 variables would mean 2⁴⁰, about a trillion assignments, so it refuses; DPLL and WalkSAT solve it.", "preset": "random-40", "compare": ["dpll", "walksat"] }
+  ],
+  "correctness": "Every possible assignment is checked, so if any satisfies the formula it is found, and if the loop ends without one, none exists.",
+  "history": "Trying every possibility is the baseline against which all SAT algorithms are measured. Whether it can always be beaten by a polynomial-time method is the P versus NP question [@wiki-sat|Complexity].",
+  "learnMore": [
+    { "source": "erickson-nphard", "locator": "A Game You Can't Win; P versus NP" },
+    { "source": "wiki-sat" }
+  ]
+}

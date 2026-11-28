@@ -1,0 +1,71 @@
+{
+  "id": "greedy-merge",
+  "problem": "shortest-common-superstring",
+  "name": "Greedy merge (largest overlap first)",
+  "primarySource": "wiki-shortest-common-supersequence",
+  "draftedBy": "ai",
+  "summary": "Repeatedly find the two strings where the end of one overlaps the start of the other the most, and merge them. Stop when one string is left.",
+  "intuition": [
+    "Every character shared by an overlap is a character saved. Taking the biggest overlap first saves the most right away [@wiki-shortest-common-supersequence|Greedy algorithm].",
+    "Genome assemblers built on the same idea grow a sequence by always taking the read with the highest-scoring overlap [@wiki-sequence-assembly]."
+  ],
+  "complexity": {
+    "time": "O(n³ m²) as written here, for n strings of length up to m",
+    "space": "O(n m)",
+    "reasoning": "Each of the n − 1 rounds compares every ordered pair of the remaining strings, and finding one overlap naively takes O(m²) character comparisons. Computing the overlaps once and updating them, or using suffix structures, is much faster."
+  },
+  "guarantee": "Approximate. It is conjectured to be at most twice the shortest length; the proven bound is about 3.4 [@wiki-shortest-common-supersequence|Greedy algorithm].",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "Almost always a good first answer, and the only practical one when there are many strings.",
+  "worksWell": [
+    {
+      "text": "On DNA reads cut from a sequence it rebuilds the 38 letters they cover, the shortest possible, and the exact methods agree.",
+      "preset": "dna-reads",
+      "compare": [
+        "subset-dp"
+      ]
+    },
+    {
+      "text": "With ten words, too many for trying every order, it reaches the shortest length of 30, the same as the subset method.",
+      "preset": "words",
+      "compare": [
+        "subset-dp"
+      ]
+    },
+    {
+      "text": "Strings that sit inside another (nan and ana in banana, band in bandana) are dropped first. The result has length 13, the same as the exact methods.",
+      "preset": "contained",
+      "compare": [
+        "subset-dp"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Merging the largest overlap first can lock in a bad choice. Here it joins c(ab)⁴ with (ab)⁴c first and gets length 18, while the shortest is 12.",
+      "preset": "greedy-bad",
+      "compare": [
+        "subset-dp"
+      ]
+    },
+    {
+      "text": "As written, it recomputes overlaps every round: 1,894 character comparisons on the DNA reads, against 627 for computing every overlap once.",
+      "preset": "dna-reads",
+      "compare": [
+        "subset-dp"
+      ]
+    }
+  ],
+  "correctness": "A merge keeps both strings as substrings of the result, and dropping strings contained in another loses nothing, so the final string contains every input. It is not always shortest: an early large overlap can rule out a better arrangement of the rest.",
+  "history": "Tarhio and Ukkonen conjectured in 1988 that greedy is always within a factor 2 of the shortest superstring, the \"greedy conjecture\". Blum and others proved a factor of 4, later reduced to about 3.396 [@wiki-shortest-common-supersequence|Greedy algorithm].",
+  "learnMore": [
+    {
+      "source": "wiki-shortest-common-supersequence",
+      "locator": "Greedy algorithm"
+    },
+    {
+      "source": "wiki-sequence-assembly"
+    }
+  ]
+}

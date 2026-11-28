@@ -1,0 +1,54 @@
+{
+  "id": "brute-force",
+  "problem": "graph-isomorphism",
+  "name": "Try every mapping",
+  "primarySource": "wiki-graph-isomorphism",
+  "draftedBy": "ai",
+  "summary": "List every way of matching G's vertices one-to-one with H's, and check each: does every pair joined in G land on a pair joined in H, and every unjoined pair on an unjoined pair?",
+  "intuition": [
+    "This is the definition turned into code: an isomorphism is a one-to-one matching of vertices that keeps every adjacency and every non-adjacency [@wiki-graph-isomorphism].",
+    "With n vertices there are n! matchings. A yes can come early; a no means trying them all."
+  ],
+  "complexity": {
+    "time": "O(n! · n²)",
+    "space": "O(n)",
+    "reasoning": "n! matchings, and checking one compares all n(n − 1)/2 pairs. 8! is 40,320, but 10! is already 3,628,800, so this page stops at 8 vertices per graph."
+  },
+  "guarantee": "Exact: always the right answer, with a mapping when the graphs are isomorphic.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Tiny graphs, or as a reference to test a faster method against.",
+  "worksWell": [
+    {
+      "text": "The two drawings of the cube look nothing alike, but it finds a mapping after trying 170 of the 40,320 possible ones.",
+      "preset": "cube"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Proving 'no' means trying everything: 40,320 mappings for two 8-vertex graphs whose degrees already differ. Degree pruning needs 1 search step, and colour refinement settles it without searching.",
+      "preset": "different-degrees",
+      "compare": [
+        "degree-backtracking",
+        "colour-refinement"
+      ]
+    },
+    {
+      "text": "The Petersen graph has 10 vertices, so there are 3,628,800 mappings; this page refuses.",
+      "preset": "petersen",
+      "compare": [
+        "degree-backtracking"
+      ]
+    }
+  ],
+  "correctness": "A mapping is accepted only after every pair of vertices has been checked, so a yes is always right. Every one-to-one matching is tried before answering no, so a no is always right too.",
+  "history": "Checking all matchings is the textbook definition rather than a published algorithm. Skiena notes that a complete graph Kₙ has n! automorphisms, so for some graphs every mapping works [@skiena-repo-graph-isomorphism].",
+  "learnMore": [
+    {
+      "source": "wiki-graph-isomorphism"
+    },
+    {
+      "source": "skiena-repo-graph-isomorphism"
+    }
+  ]
+}

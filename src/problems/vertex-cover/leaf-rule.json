@@ -1,0 +1,56 @@
+{
+  "id": "leaf-rule",
+  "problem": "vertex-cover",
+  "name": "Leaf rule, then greedy",
+  "primarySource": "wiki-vertex-cover",
+  "draftedBy": "ai",
+  "summary": "While some vertex has exactly one edge left, take the vertex at the other end of that edge. When there is no such vertex, take the one with the most remaining edges.",
+  "intuition": [
+    "If x has a single edge to y, the cover must contain x or y. Taking y covers that edge and maybe others too, so it is never worse. This is a safe move: it can always be extended to a smallest cover.",
+    "A tree always has a leaf, so on trees and forests every move is safe and the answer is optimal. Wikipedia describes this leaf-and-parent method for trees [@wiki-vertex-cover|Exact evaluation].",
+    "On graphs with cycles the leaves can run out. This version then falls back to the largest-degree rule, so it is a heuristic there, with no guarantee beyond greedy's."
+  ],
+  "complexity": {
+    "time": "O(n²) here; O(n + m) on trees with a queue of leaves",
+    "space": "O(n + m)",
+    "reasoning": "At most n rounds, each scanning the vertices for a leaf or for the largest degree. On a tree, keeping a queue of current leaves makes each round constant time apart from deleting edges."
+  },
+  "guarantee": "Exact on trees and forests [@wiki-vertex-cover|Exact evaluation]. A heuristic on other graphs.",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "The graph is a tree or forest, or sparse with many degree-1 vertices (for example a network with many dead ends).",
+  "worksWell": [
+    {
+      "text": "Trees: optimal. On the spider it takes the four middle vertices of the legs, where largest-degree-first takes the hub and ends with 5.",
+      "preset": "spider",
+      "compare": [
+        "greedy-degree"
+      ]
+    },
+    {
+      "text": "Sparse graphs with dead ends: on the 50-vertex network it finds the optimum, 29, where plain greedy takes 30.",
+      "preset": "network-50",
+      "compare": [
+        "greedy-degree",
+        "branch-and-bound"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "With no degree-1 vertex to start from, it is just the greedy method: the trap graph fools it the same way, 8 against 6.",
+      "preset": "greedy-trap",
+      "compare": [
+        "branch-and-bound"
+      ]
+    }
+  ],
+  "correctness": "If x has only the edge xy, some smallest cover contains y: take any smallest cover, and if it has x instead of y, swapping x for y still covers xy and every other edge x had (there are none). So each leaf move keeps a smallest cover reachable. On a forest a leaf always exists, so every move is of this kind.",
+  "history": "Wikipedia gives this as the polynomial-time method for trees: find a leaf, add its parent to the cover, delete both and repeat [@wiki-vertex-cover|Exact evaluation].",
+  "learnMore": [
+    {
+      "source": "wiki-vertex-cover",
+      "locator": "Exact evaluation"
+    }
+  ]
+}

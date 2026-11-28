@@ -1,0 +1,11 @@
+{
+  "skiena-repo-polygon-partitioning": { "title": "Polygon Partitioning", "authors": "Steven Skiena", "in": "The Stony Brook Algorithm Repository", "url": "https://algorist.com/problems/Polygon_Partitioning.html", "free": true, "kind": "web" },
+  "wiki-polygon-triangulation": { "title": "Polygon triangulation", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Polygon_triangulation", "free": true, "kind": "encyclopedia" },
+  "wiki-two-ears-theorem": { "title": "Two ears theorem", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Two_ears_theorem", "free": true, "kind": "encyclopedia" },
+  "wiki-polygon-partition": { "title": "Polygon partition", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Polygon_partition", "free": true, "kind": "encyclopedia" },
+  "cgal-partition-2": { "title": "2D Polygon Partitioning (user manual)", "authors": "CGAL project", "in": "CGAL documentation", "url": "https://doc.cgal.org/latest/Partition_2/index.html", "free": true, "kind": "docs" },
+  "cgal-partition-2-refs": { "title": "2D Polygon Partitioning: bibliography", "authors": "CGAL project", "in": "CGAL documentation", "url": "https://doc.cgal.org/latest/Partition_2/citelist.html", "free": true, "kind": "docs" },
+  "polypartition": { "title": "PolyPartition", "authors": "Ivan Fratric", "url": "https://github.com/ivanfratric/polypartition", "free": true, "kind": "docs", "note": "C++ library; its README compares the triangulation and convex partition methods it implements." },
+  "earcut": { "title": "Earcut", "authors": "Mapbox", "url": "https://github.com/mapbox/earcut", "free": true, "kind": "docs" },
+  "poly-decomp-js": { "title": "poly-decomp.js", "authors": "Stefan Hedman", "url": "https://github.com/schteppe/poly-decomp.js", "free": true, "kind": "docs" }
+}

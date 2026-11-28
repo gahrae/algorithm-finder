@@ -1,0 +1,30 @@
+{
+  "skiena-repo-partitions": {
+    "title": "Generating Partitions",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Generating_Partitions.html",
+    "free": true,
+    "kind": "web"
+  },
+  "kelleher-osullivan": {
+    "title": "Generating All Partitions: A Comparison Of Two Encodings",
+    "authors": "Jerome Kelleher and Barry O'Sullivan",
+    "year": 2009,
+    "in": "arXiv:0909.2331",
+    "url": "https://arxiv.org/abs/0909.2331",
+    "free": true,
+    "kind": "paper",
+    "note": "Analyses the reverse lexicographic rule for descending partitions and introduces faster ascending-composition generators."
+  },
+  "wiki-integer-partition": { "title": "Integer partition", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Integer_partition", "free": true, "kind": "encyclopedia" },
+  "wiki-partition-function": { "title": "Partition function (number theory)", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Partition_function_(number_theory)", "free": true, "kind": "encyclopedia" },
+  "wiki-pentagonal-number-theorem": { "title": "Pentagonal number theorem", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Pentagonal_number_theorem", "free": true, "kind": "encyclopedia" },
+  "sympy-iterables": {
+    "title": "Iterables (sympy.utilities.iterables)",
+    "authors": "SymPy Development Team",
+    "url": "https://docs.sympy.org/latest/modules/utilities/iterables.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

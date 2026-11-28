@@ -2,7 +2,7 @@
 
 A problem-first catalogue of algorithms. You arrive with a problem, the site names it, runs the algorithms that solve it side by side on the same input, and says which one to use and why.
 
-Built so far: **Traveling salesman** (6 algorithms) and **Shortest path** (5 algorithms). The other 73 problems in Skiena's catalogue are listed and link to the Stony Brook repository until they are built.
+All 75 problems in Skiena's catalogue are built, across 7 families, with 2 to 6 algorithms each (about 260 in total). Every algorithm runs in the page with step-through, and every quoted number is checked by a test.
 
 ## Running it
 
@@ -13,6 +13,7 @@ npm test           # algorithm, preset and claim tests
 npm run build      # static site in dist/
 npm run review     # review status of every content unit
 npm run add-algorithm -- <draft.json>   # install a draft from the /author/ page
+npm run new-problem -- <id> <kind> <CatalogueId> <family>   # scaffold a new problem
 ```
 
 No backend. Every page has a normal address (`/problem/tsp/two-opt/`), and the build writes an `index.html` for each one, so `dist/` works on any static host.
@@ -47,18 +48,20 @@ Every problem page uses the same order:
 ## Project layout
 
 ```
-src/algorithms/<problem>/<algo>.js   solve() + pseudocode + trace recording
-src/content/problems/<problem>.json  problem page content
-src/content/algorithms/<problem>/<algo>.json
-src/content/sources.json             bibliography (free sources marked)
-src/content/catalogue.json           Skiena's 7 families / 75 problems
-src/content/manifest.json            review units (which files make up each)
-src/content/reviews.json             review ledger (written by the CLI)
-src/playground/                      playground, adapters, presets
-src/viz/                             SVG views for points and graphs
-src/views/                           pages
-test/                                Vitest tests
-scripts/review.mjs                   review CLI
+src/problems/<problem>/          one folder per problem; nothing else needs editing to add one
+  problem.json                   page content
+  index.js                       algorithms, input kind, presets, checks
+  presets.js, sources.json       example inputs, problem-only sources
+  <algo>.js + <algo>.json        one pair per algorithm (code + write-up)
+src/playground/kinds/            input kinds: points, graph, array, text, grid, records, number
+src/viz/                         drawings shared by the kinds
+src/views/                       pages
+src/content/                     shared sources, Skiena's catalogue, the review ledger
+scripts/project.mjs              discovers problems, algorithms and review units from the folders
+scripts/new-problem.mjs          npm run new-problem: scaffold a problem
+scripts/review.mjs               npm run review: review status
+test/all-problems.test.js        runs every algorithm on every preset; checks every citation
+test/problems/<problem>.test.js  locks the numbers quoted in that page's claims
 ```
 
 ## Content rules

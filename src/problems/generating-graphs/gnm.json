@@ -1,0 +1,35 @@
+{
+  "id": "gnm",
+  "problem": "generating-graphs",
+  "name": "G(n, m): draw m distinct edges",
+  "primarySource": "wiki-erdos-renyi",
+  "draftedBy": "ai",
+  "summary": "Pick a random pair of vertices again and again, keep it if it is not already an edge, and stop when there are exactly m edges.",
+  "intuition": [
+    "In this model all graphs with n vertices and m edges are equally likely [@wiki-erdos-renyi|Definition]. Drawing random pairs and throwing away repeats builds a random m-subset of the pairs, one edge at a time.",
+    "When m is small compared with the number of pairs, repeats are rare and almost every draw is kept."
+  ],
+  "complexity": {
+    "time": "O(m) expected when m is at most half the pairs",
+    "space": "O(m)",
+    "reasoning": "Each draw is a repeat with probability (edges so far)/(n(n − 1)/2). Below half full, at most half the draws are wasted, so the expected number of draws is under 2m. Near a complete graph the waste grows sharply."
+  },
+  "guarantee": "Exactly m edges, with every graph with n vertices and m edges equally likely [@wiki-erdos-renyi|Definition].",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "You need an exact number of edges, for example to compare algorithms on graphs of the same size.",
+  "worksWell": [
+    { "text": "Exactly the edges asked for: 16 on 12 vertices, where G(n, p) with the matching expected size gave 18.", "preset": "small", "compare": ["gnp"] },
+    { "text": "Sparse graphs are cheap: 89 edges on 60 vertices took 188 random numbers (5 repeats), against 1,770 for G(n, p).", "preset": "large", "compare": ["gnp"] }
+  ],
+  "fallsShort": [
+    { "text": "Near-complete graphs waste draws: 60 of the 66 possible edges on 12 vertices needed 96 rejected draws. Choosing the 6 missing edges instead would be cheaper.", "preset": "dense" },
+    { "text": "Below the connectivity threshold it is disconnected just like G(n, p): 26 edges on 30 vertices give 10 pieces with seed 1, and none of seeds 1 to 200 gave a connected graph.", "preset": "sparse", "compare": ["prufer-tree"] }
+  ],
+  "correctness": "Each kept edge is a uniformly random pair among those not yet chosen, because repeats are thrown away and redrawn. Building a set one uniform new element at a time gives a uniformly random m-element set of pairs, which is the G(n, m) model.",
+  "history": "Erdős and Rényi introduced this model in 1959, and like Gilbert they first studied when such graphs are connected [@wiki-erdos-renyi|History].",
+  "learnMore": [
+    { "source": "wiki-erdos-renyi", "locator": "Definition; Comparison between the two models" },
+    { "source": "networkx-generators" }
+  ]
+}

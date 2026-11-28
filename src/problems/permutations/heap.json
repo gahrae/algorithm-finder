@@ -1,0 +1,35 @@
+{
+  "id": "heap",
+  "problem": "permutations",
+  "name": "Heap's algorithm",
+  "primarySource": "wiki-heaps-algorithm",
+  "draftedBy": "ai",
+  "summary": "Generate each permutation from the previous one by swapping a single pair of items. Which pair depends on a counter and on whether the current level is odd or even.",
+  "intuition": [
+    "Think of it recursively: list all arrangements of the first k − 1 items with the k-th fixed, then swap a new item into position k and repeat. Heap found a rule for that swap, based on whether k is even or odd, that makes every arrangement appear exactly once [@wiki-heaps-algorithm|Details of the algorithm].",
+    "The loop form here replaces the recursion with an array of counters c, one per level."
+  ],
+  "complexity": {
+    "time": "O(n!) in total, constant amortised work per permutation",
+    "space": "O(n) for the counters",
+    "reasoning": "Exactly one swap per permutation after the first, n! − 1 swaps in all; the other n − 2 items stay where they are [@wiki-heaps-algorithm]."
+  },
+  "guarantee": "Lists every permutation exactly once. The order is not sorted.",
+  "exact": true,
+  "ease": "Moderate (easy to get subtly wrong)",
+  "chooseWhen": "You want to visit every permutation as cheaply as possible and do not care about the order.",
+  "worksWell": [
+    { "text": "One swap per step: 23 swaps for the 24 permutations of 4 items, and 40,319 for the 40,320 permutations of 8, against 62,212 for the lexicographic method [@wiki-heaps-algorithm].", "preset": "n-8", "compare": ["lexicographic"] },
+    { "text": "Its list for n items is the start of its list for n + 1: the first 6 permutations for n = 4 are the 6 for n = 3 with 4 added at the end [@wiki-heaps-algorithm].", "preset": "n-4" }
+  ],
+  "fallsShort": [
+    { "text": "The swaps are not always between neighbours: for n = 4 some swap the first and last items.", "preset": "n-4", "compare": ["sjt"] },
+    { "text": "The order looks arbitrary. For n = 3 it is 123, 213, 312, 132, 231, 321, so you cannot stop at a given point in sorted order.", "preset": "n-3", "compare": ["lexicographic"] }
+  ],
+  "correctness": "By induction on k: the call for k lists all arrangements of the first k items, because it lists all arrangements of the first k − 1 items k times, each time with a different item in position k. Heap's parity rule guarantees those k items in position k are all different [@wiki-heaps-algorithm|Proof].",
+  "history": "First proposed by B. R. Heap in 1963. In a 1977 review of permutation-generating algorithms, Robert Sedgewick concluded that it was the most effective algorithm for generating permutations by computer [@wiki-heaps-algorithm].",
+  "learnMore": [
+    { "source": "wiki-heaps-algorithm" },
+    { "source": "wiki-permutation", "locator": "Generation with minimal changes" }
+  ]
+}

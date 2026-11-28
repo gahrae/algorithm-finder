@@ -1,0 +1,33 @@
+{
+  "id": "brute-force",
+  "problem": "graph-partition",
+  "name": "Brute force (every balanced split)",
+  "primarySource": "wiki-graph-partition",
+  "draftedBy": "ai",
+  "summary": "Try every way to split the vertices into two halves and keep the split that cuts the fewest edges. The first vertex is fixed on one side so each split is counted once.",
+  "intuition": [
+    "The number of balanced splits of n vertices is about 2ⁿ divided by a slowly growing factor, so this only works for small graphs. It is the yardstick the other methods are measured against here.",
+    "Minimum bisection is NP-complete [@wiki-graph-partition|Analysis], so no known method avoids exponential work in the worst case."
+  ],
+  "complexity": {
+    "time": "O(C(n − 1, n/2 − 1) · m), roughly 2ⁿ · m ÷ √n",
+    "space": "O(n)",
+    "reasoning": "With the first vertex fixed, the other half-size − 1 members of its side are chosen from n − 1 vertices, and each split is checked against all m edges. For 20 vertices that is 92,378 splits."
+  },
+  "guarantee": "Exact: returns a balanced split with the fewest edges cut. Limited here to 20 vertices.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Up to about 20 vertices, or to check a heuristic.",
+  "worksWell": [
+    { "text": "Small graphs: it checks all 92,378 splits of the 20-vertex grid in well under a second and confirms that 5 cut edges is the best possible.", "preset": "grid" },
+    { "text": "It shows the true answer when both heuristics are fooled: 6 cut edges on network A, where Kernighan–Lin stops at 10.", "preset": "kl-stuck", "compare": ["kernighan-lin"] }
+  ],
+  "fallsShort": [
+    { "text": "Anything much larger: 40 vertices would mean about 69 billion splits, so this page refuses graphs above 20.", "preset": "network-40" }
+  ],
+  "correctness": "Every balanced split has the first vertex on some side; calling that side S, the split is tried exactly once. The smallest cut among all of them is the answer.",
+  "history": "Exhaustive search is the obvious baseline. Practical partitioners rely on heuristics instead, because the problem is NP-hard and, for balanced partitions, even hard to approximate within any finite factor [@wiki-graph-partition|Problem complexity].",
+  "learnMore": [
+    { "source": "wiki-graph-partition", "locator": "Problem complexity" }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "brute-force",
+  "problem": "minkowski-sum",
+  "name": "All pairs, then hull",
+  "primarySource": "wiki-minkowski-addition",
+  "draftedBy": "ai",
+  "summary": "Add every point of A to every point of B, then take the convex hull of all those sums.",
+  "intuition": [
+    "This is the definition turned into code: the Minkowski sum is the set of all a + b with a in A and b in B [@skiena-repo-minkowski].",
+    "For convex shapes only the outline matters, and the hull of all the sums is exactly the sum of the two hulls, because taking convex hulls and taking Minkowski sums commute [@wiki-minkowski-addition|Convex hulls of Minkowski sums]."
+  ],
+  "complexity": {
+    "time": "O(nm log(nm))",
+    "space": "O(nm)",
+    "reasoning": "There are n × m sums, and a hull of k points by Andrew's monotone chain costs O(k log k) for the sort plus O(k) for the scan."
+  },
+  "guarantee": "Exact for the convex hull of the sum. Here each shape is the hull of its points, so this is the exact sum.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Small inputs, or as a check on a faster method.",
+  "worksWell": [
+    { "text": "Small shapes: for a square plus a triangle it forms 12 sums and finds the 7 corners of the answer.", "preset": "square-triangle" },
+    { "text": "It is hard to get wrong, which makes it a good test oracle. This page uses it to check the other two methods on every input." , "preset": "robot-obstacle", "compare": ["edge-merge"] }
+  ],
+  "fallsShort": [
+    { "text": "The work grows as n × m even though the answer has at most n + m corners [@wiki-minkowski-addition|Two convex polygons in the plane]. A 16-gon plus a 12-gon takes 192 sums and 734 orientation tests, against 28 sums and 98 tests for the edge merge.", "preset": "polygons-16-12", "compare": ["edge-merge"] },
+    { "text": "Points inside the shapes are wasted work. On two clouds of 30 and 15 points it forms 450 sums and makes 1,749 orientation tests; taking the hulls first cuts that to 72 sums and 408 tests.", "preset": "point-clouds", "compare": ["hull-first"] }
+  ],
+  "correctness": "Every point of A + B is some a + b, so every corner of the hull of A + B is one of the n × m sums. The hull of those sums is therefore the hull of A + B. For convex A and B the sum is already convex, so the hull is the sum itself.",
+  "history": "The set sum is named after Hermann Minkowski [@wiki-minkowski-addition]. Computing it by brute force needs no idea beyond the definition, so it serves mainly as a reference.",
+  "learnMore": [
+    { "source": "wiki-minkowski-addition" },
+    { "source": "cp-minkowski" }
+  ]
+}

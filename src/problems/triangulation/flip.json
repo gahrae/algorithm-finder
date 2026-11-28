@@ -1,0 +1,45 @@
+{
+  "id": "flip",
+  "problem": "triangulation",
+  "name": "Sweep, then flip to Delaunay (Lawson)",
+  "primarySource": "wiki-delaunay-triangulation",
+  "draftedBy": "ai",
+  "summary": "Build any triangulation, then look at each pair of triangles sharing an edge. If the fourth point is inside the circle through the other three, swap the shared edge for the other diagonal. Repeat until no swap is needed: the result is the Delaunay triangulation.",
+  "intuition": [
+    "When two triangles fail the empty-circle test, flipping their shared edge gives two triangles that pass it [@wiki-delaunay-triangulation|Visual Delaunay definition: Flipping].",
+    "Construct any triangulation, then flip until no triangle is non-Delaunay [@wiki-delaunay-triangulation|Flip algorithms]."
+  ],
+  "complexity": {
+    "time": "O(n²) flips in the worst case",
+    "space": "O(n)",
+    "reasoning": "Each flip removes a bad edge, but it can take Ω(n²) edge flips in the worst case [@wiki-delaunay-triangulation|Flip algorithms]. Starting from a reasonable triangulation, far fewer are usually needed."
+  },
+  "guarantee": "Exact Delaunay triangulation (with an exact in-circle test, as here). Where four or more points lie on one circle, any of the possible choices is Delaunay.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "You already have a triangulation and want to improve its triangle shapes, or you want an easy-to-understand route to Delaunay.",
+  "worksWell": [
+    {
+      "text": "58 flips turn the sweep's 0.3° smallest angle into 22.9° on the nudged grid.",
+      "preset": "jittered-grid",
+      "compare": ["sweep"]
+    },
+    {
+      "text": "Far fewer in-circle tests than the simple Bowyer–Watson here: 1,884 (plus 1,678 orientation tests for the sweep) against 22,201 for 150 random points.",
+      "preset": "random-150",
+      "compare": ["bowyer-watson"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "The number of flips depends on the starting triangulation: 409 for 150 random points from the sweep, and in the worst case it can be quadratic [@wiki-delaunay-triangulation|Flip algorithms].",
+      "preset": "random-150"
+    }
+  ],
+  "correctness": "A triangulation in which every edge passes the empty-circle test with its two neighbouring triangles is Delaunay. Each flip replaces an edge that fails the test, and the process cannot cycle, so it ends with every edge passing [@wiki-delaunay-triangulation|Flip algorithms].",
+  "history": "Delaunay triangulations are named after Boris Delaunay's work from 1934 [@wiki-delaunay-triangulation]. Flipping is also the core of the incremental method that inserts a point and then flips around it [@wiki-delaunay-triangulation|Incremental].",
+  "learnMore": [
+    { "source": "wiki-delaunay-triangulation", "locator": "Flip algorithms" },
+    { "source": "deberg-cgaa", "locator": "chapter 9, Delaunay triangulations" }
+  ]
+}

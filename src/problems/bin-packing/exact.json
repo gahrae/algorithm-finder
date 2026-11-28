@@ -1,0 +1,35 @@
+{
+  "id": "exact",
+  "problem": "bin-packing",
+  "name": "Exact search (branch and bound)",
+  "primarySource": "wiki-bin-packing-problem",
+  "draftedBy": "ai",
+  "summary": "Ask 'do the items fit in k bins?' for k = the lower bound, then one more, and so on, answering each question by trying every placement with pruning. The first yes is the optimum.",
+  "intuition": [
+    "Two quick numbers bracket the answer. No packing beats ceil(total / capacity) [@wiki-next-fit-bin-packing|Upper bound], and first fit decreasing gives a packing to beat. Often they are equal, and nothing needs searching.",
+    "Otherwise it places items largest first, trying each bin with room. Two bins with the same load lead to the same situation, so only one of them is tried. That simple rule cuts away a large share of the search."
+  ],
+  "complexity": {
+    "time": "Exponential in the worst case",
+    "space": "O(n) for the search stack",
+    "reasoning": "Bin packing is strongly NP-complete [@wiki-bin-packing-problem|Hardness of bin packing], so no known exact method avoids exponential time on hard inputs. This simple version is capped at 24 items and 2 million search nodes. Published exact methods such as MTP and Korf's bin completion are far faster [@wiki-bin-packing-problem|Exact algorithms]."
+  },
+  "guarantee": "Exact: the packing it returns uses the fewest bins possible, because every smaller k was ruled out.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "A small instance where you need the proven minimum.",
+  "worksWell": [
+    { "text": "On 16 random items it finds and proves a 7-bin packing after only 19 search nodes, one bin better than first fit decreasing.", "preset": "random-16", "compare": ["first-fit-decreasing"] },
+    { "text": "When first fit decreasing already meets the lower bound, there is nothing to search: 0 nodes.", "preset": "next-fit-worst" }
+  ],
+  "fallsShort": [
+    { "text": "Hard inputs blow up quickly: proving 6 bins for these 20 items takes 81,892 search nodes.", "preset": "ffd-worst" },
+    { "text": "It refuses 40 items. First fit packs them into 14 bins, which already equals the lower bound.", "preset": "random-40", "compare": ["first-fit"] }
+  ],
+  "correctness": "For each k it tries every way of putting the items into at most k bins, except placements that only differ by swapping two bins with the same load, which lead to the same result. So if it answers no, no k-bin packing exists. It starts at the lower bound and stops at the first yes (or at first fit decreasing's count), so the result is optimal.",
+  "history": "Martello and Toth's MTP is a classic exact method. Korf's bin completion (2002) was faster, and Schreiber and Korf improved it in 2013 [@wiki-bin-packing-problem|Exact algorithms]. The search on this page is a much simpler relative, written for clarity.",
+  "learnMore": [
+    { "source": "wiki-bin-packing-problem", "locator": "Exact algorithms" },
+    { "source": "skiena-adm", "locator": "catalogue entry on bin packing" }
+  ]
+}

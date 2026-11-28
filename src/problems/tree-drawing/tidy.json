@@ -1,0 +1,64 @@
+{
+  "id": "tidy",
+  "problem": "tree-drawing",
+  "name": "Tidy drawing (Reingold–Tilford style)",
+  "primarySource": "mill-trees",
+  "draftedBy": "ai",
+  "summary": "Draw the tree bottom-up. Draw each child's subtree, slide the subtrees together as rigid pieces until they are as close as their outlines (contours) allow, and centre the parent above its first and last child.",
+  "intuition": [
+    "Reingold and Tilford's principle: a subtree should be drawn the same wherever it lies. Then each subtree, once drawn, only ever moves left or right as a unit [@mill-trees].",
+    "To put two subtrees side by side, compare the right contour of the left one (its rightmost x on each level) with the left contour of the right one, and push them apart just enough to keep a gap on every level they share [@mill-trees].",
+    "For binary trees the rule is: place the subtrees 2 apart and the root halfway between, one level above [@rusu-trees|Level-Based Approach]."
+  ],
+  "complexity": {
+    "time": "O(n · height) here; O(n) with threads",
+    "space": "O(n)",
+    "reasoning": "Scanning contours level by level is what costs time; Reingold and Tilford add 'threads', links between successive contour vertices, so contours are followed without walking whole subtrees [@mill-trees]. This page keeps explicit contour lists, which is simpler but costs up to O(height) per merge."
+  },
+  "guarantee": "No crossings, levels on lines, parents centred over their first and last child, identical subtrees drawn identically [@mill-trees]. Not always the narrowest drawing.",
+  "exact": false,
+  "ease": "Moderate",
+  "chooseWhen": "The default for rooted trees: org charts, file trees, search trees.",
+  "worksWell": [
+    {
+      "text": "Company chart: every manager centred over their team, at the cost of one extra column (6 against 5).",
+      "preset": "org-chart",
+      "compare": [
+        "level-slots"
+      ]
+    },
+    {
+      "text": "Complete binary tree: perfectly symmetric, 0 off-centre parents.",
+      "preset": "binary",
+      "compare": [
+        "level-slots"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Wide, shallow trees become very wide: 18 leaves in a row, 31 pixels apart. The radial drawing gives them 58.",
+      "preset": "bushy",
+      "compare": [
+        "radial"
+      ]
+    },
+    {
+      "text": "With several children, small subtrees caught between two big ones can bunch up to one side instead of being spaced evenly; Walker's algorithm, made linear by Buchheim and others, fixes this [@mill-trees]."
+    }
+  ],
+  "correctness": "Each subtree's drawing is crossing-free by induction, and subtrees are separated on every level they share, so edges from different subtrees cannot meet. The parent sits above the interval its children span, so its edges fan out without crossing [@mill-trees].",
+  "history": "Edward Reingold and John Tilford published 'Tidier drawings of trees' in 1981 [@rusu-trees|References]. Walker gave a node-positioning algorithm for general trees in 1990, and Buchheim, Jünger and Leipert made it run in linear time in 2002 [@rusu-trees|References] [@mill-trees].",
+  "learnMore": [
+    {
+      "source": "mill-trees"
+    },
+    {
+      "source": "rusu-trees",
+      "locator": "Level-Based Approach"
+    },
+    {
+      "source": "d3-tree"
+    }
+  ]
+}

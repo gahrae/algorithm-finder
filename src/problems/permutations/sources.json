@@ -1,0 +1,28 @@
+{
+  "skiena-repo-permutations": {
+    "title": "Generating Permutations",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Generating_Permutations.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-permutation": { "title": "Permutation", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Permutation", "free": true, "kind": "encyclopedia" },
+  "wiki-heaps-algorithm": { "title": "Heap's algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Heap%27s_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-sjt": { "title": "Steinhaus–Johnson–Trotter algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Steinhaus%E2%80%93Johnson%E2%80%93Trotter_algorithm", "free": true, "kind": "encyclopedia" },
+  "js-combinatorics": {
+    "title": "js-combinatorics",
+    "authors": "Dan Kogai",
+    "url": "https://github.com/dankogai/js-combinatorics",
+    "free": true,
+    "kind": "code",
+    "note": "MIT-licensed JavaScript module with Permutation, Combination, PowerSet and related classes."
+  },
+  "python-itertools": {
+    "title": "itertools: Functions creating iterators for efficient looping",
+    "authors": "Python Software Foundation",
+    "url": "https://docs.python.org/3/library/itertools.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

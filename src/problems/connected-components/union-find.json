@@ -1,0 +1,34 @@
+{
+  "id": "union-find",
+  "problem": "connected-components",
+  "name": "Union–find (disjoint sets)",
+  "primarySource": "wiki-disjoint-set",
+  "draftedBy": "ai",
+  "summary": "Keep each group as a little tree of parent pointers. For each edge, follow the pointers from both ends to their roots. Different roots mean two groups have just been joined, so hang one tree under the other.",
+  "intuition": [
+    "Each group is a tree, and its root names the group. Two vertices are in the same group exactly when their parent pointers lead to the same root [@wiki-disjoint-set|Representation].",
+    "It never needs the whole graph at once. Edges can come in any order, one at a time, and the groups are correct after every edge [@wiki-component|Algorithms]."
+  ],
+  "complexity": {
+    "time": "O(E α(V))",
+    "space": "O(V)",
+    "reasoning": "With union by size and path compression, m operations on n elements take O(m α(n)) time in total, where α is the inverse Ackermann function. It grows so slowly that it is at most 4 for any n that could actually be written down [@wiki-disjoint-set|Time complexity]. Only the parent and size arrays are stored, not an adjacency list."
+  },
+  "guarantee": "Exact. Direction is ignored, so on a directed graph it finds weak components.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Edges arrive one at a time and are only ever added, or you need to answer 'are these two connected?' while the graph grows.",
+  "worksWell": [
+    { "text": "Reads the friendships one at a time: 8 merges, and the 4 friendships between people who were already linked through others are spotted and skipped.", "preset": "friends" }
+  ],
+  "fallsShort": [
+    { "text": "Once two groups are merged, a standard union–find cannot split them again, so deleting an edge means starting over [@wiki-disjoint-set|Deletion and splitting]." },
+    { "text": "Direction is lost: on the one-way streets it merges everything into 1 group, while Kosaraju–Sharir finds 4 strong components.", "preset": "one-way", "compare": ["kosaraju"] }
+  ],
+  "correctness": "A merge only ever joins two groups that an edge connects, so vertices in one group are always connected. Every edge either causes a merge or finds its two ends already together, so after the last edge any two connected vertices share a group. Path compression and union by size change the shape of the trees, never which root a vertex leads to.",
+  "history": "Bernard Galler and Michael Fischer first described disjoint-set forests in 1964. Robert Tarjan proved the O(m α(n)) bound in 1975 and showed it is tight [@wiki-disjoint-set|History].",
+  "learnMore": [
+    { "source": "wiki-disjoint-set" },
+    { "source": "algs4-uf" }
+  ]
+}

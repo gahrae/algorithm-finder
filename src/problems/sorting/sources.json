@@ -1,0 +1,64 @@
+{
+  "erickson-recursion": {
+    "title": "Chapter 1: Recursion",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/01-recursion.pdf",
+    "free": true,
+    "kind": "book-chapter",
+    "note": "Covers mergesort and quicksort, with their analysis."
+  },
+  "algs4-elementary": {
+    "title": "2.1 Elementary Sorts",
+    "authors": "Robert Sedgewick and Kevin Wayne",
+    "in": "Algorithms, 4th edition (book website)",
+    "url": "https://algs4.cs.princeton.edu/21elementary/",
+    "free": true,
+    "kind": "web"
+  },
+  "algs4-mergesort": {
+    "title": "2.2 Mergesort",
+    "authors": "Robert Sedgewick and Kevin Wayne",
+    "in": "Algorithms, 4th edition (book website)",
+    "url": "https://algs4.cs.princeton.edu/22mergesort/",
+    "free": true,
+    "kind": "web"
+  },
+  "algs4-quicksort": {
+    "title": "2.3 Quicksort",
+    "authors": "Robert Sedgewick and Kevin Wayne",
+    "in": "Algorithms, 4th edition (book website)",
+    "url": "https://algs4.cs.princeton.edu/23quicksort/",
+    "free": true,
+    "kind": "web"
+  },
+  "algs4-pq": {
+    "title": "2.4 Priority Queues",
+    "authors": "Robert Sedgewick and Kevin Wayne",
+    "in": "Algorithms, 4th edition (book website)",
+    "url": "https://algs4.cs.princeton.edu/24pq/",
+    "free": true,
+    "kind": "web",
+    "note": "Includes heapsort."
+  },
+  "skiena-repo-sorting": {
+    "title": "Sorting",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Sorting.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-insertion-sort": { "title": "Insertion sort", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Insertion_sort", "free": true, "kind": "encyclopedia" },
+  "wiki-merge-sort": { "title": "Merge sort", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Merge_sort", "free": true, "kind": "encyclopedia" },
+  "wiki-quicksort": { "title": "Quicksort", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Quicksort", "free": true, "kind": "encyclopedia" },
+  "wiki-heapsort": { "title": "Heapsort", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Heapsort", "free": true, "kind": "encyclopedia" },
+  "mdn-array-sort": {
+    "title": "Array.prototype.sort()",
+    "authors": "MDN Web Docs",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort",
+    "free": true,
+    "kind": "docs"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "walksat",
+  "problem": "satisfiability",
+  "name": "WalkSAT (random local search)",
+  "primarySource": "wiki-walksat",
+  "draftedBy": "ai",
+  "summary": "Start from a random assignment. Repeatedly pick a false clause at random and flip one of its variables, chosen either at random or to break as few true clauses as possible.",
+  "intuition": [
+    "Picking a false clause and flipping one of its variables always makes that clause true. Choosing the variable that breaks the fewest other clauses keeps progress; occasional random flips help escape from dead ends [@wiki-walksat].",
+    "It only ever looks at full assignments, so it never builds a search tree. When a solution is out there and there are many of them, it can find one very quickly."
+  ],
+  "complexity": {
+    "time": "Up to the flip limit",
+    "space": "O(n + m)",
+    "reasoning": "Each flip here costs O(L) for a formula of total length L, to find the false clauses and count what each candidate flip would break. The run stops at the first solution or at the flip limit (100 per variable, at least 1,000, in this version)."
+  },
+  "guarantee": "Incomplete: an assignment it returns is correct, but giving up proves nothing. The noise is 0.5 here, and the random choices come from the seed, so a run can be repeated exactly.",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "Large formulas that are probably satisfiable, where a quick solution matters more than a proof.",
+  "worksWell": [
+    { "text": "Random 3-SAT with 40 variables and 160 clauses: an assignment after 37 flips, where DPLL makes 601 decisions.", "preset": "random-40", "compare": ["dpll"] },
+    { "text": "Map labels: 18 flips from a random start.", "preset": "map-labels" }
+  ],
+  "fallsShort": [
+    { "text": "It cannot prove that no assignment exists. On 4 pigeons in 3 holes it simply gives up after 1,200 flips, where DPLL proves unsatisfiability.", "preset": "pigeonhole", "compare": ["dpll"] },
+    { "text": "Long chains of implications defeat it: with seed 1 it gives up after 1,600 flips on a 16-variable chain that unit propagation solves with no decisions.", "preset": "chain", "compare": ["dpll"] }
+  ],
+  "correctness": "It stops with \"satisfiable\" only after checking that every clause is true, so that answer is always right. Any other stop is a give-up, not a proof.",
+  "history": "GSAT and WalkSAT come from Bart Selman, Henry Kautz and colleagues in the early 1990s; WalkSAT proved particularly useful on problems converted from automated planning [@wiki-walksat].",
+  "learnMore": [
+    { "source": "wiki-walksat" },
+    { "source": "wiki-sat", "locator": "Algorithms for solving SAT" }
+  ]
+}

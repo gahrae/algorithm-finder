@@ -1,0 +1,34 @@
+{
+  "id": "best-fit",
+  "problem": "bin-packing",
+  "name": "Best fit",
+  "primarySource": "wiki-best-fit-bin-packing",
+  "draftedBy": "ai",
+  "summary": "Keep every bin open. Put each item in the fullest bin that still has room for it, so the gap left behind is as small as possible.",
+  "intuition": [
+    "First fit takes the first bin with room. Best fit looks at every open bin and picks the one with the largest load that can still take the item [@wiki-best-fit-bin-packing].",
+    "The idea is to keep the roomy bins free for large items that may come later. It often helps, but not always: neither rule beats the other on every input."
+  ],
+  "complexity": {
+    "time": "O(n²) as written here",
+    "space": "O(n)",
+    "reasoning": "This version looks at every open bin for every item, so up to n checks each. The Fit checks column counts them."
+  },
+  "guarantee": "The same worst case as first fit: at most floor(1.7 OPT) bins, and some inputs reach it [@wiki-best-fit-bin-packing|Approximation ratio].",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "Items arrive one at a time and you want the tightest fit for each.",
+  "worksWell": [
+    { "text": "On this list it uses 5 bins, the lower bound, while first fit uses 6.", "preset": "best-fit-wins", "compare": ["first-fit"] }
+  ],
+  "fallsShort": [
+    { "text": "On a similar list the result flips: first fit uses 5 bins and best fit 6. Their guarantees are the same [@wiki-best-fit-bin-packing].", "preset": "first-fit-wins", "compare": ["first-fit"] },
+    { "text": "It suffers from small items arriving first just as first fit does: 7 bins against 6 for first fit decreasing.", "preset": "small-first", "compare": ["first-fit-decreasing"] }
+  ],
+  "correctness": "Every item goes into a bin only after checking it fits, or into a new bin, so the packing is valid. Like first fit, it never opens a new bin while the item fits in an open one, which is the property the 1.7 bound rests on [@wiki-bin-packing-problem|Single-class algorithms].",
+  "history": "Its analysis followed the same steps as first fit's, from Ullman's 1.7 OPT + 3 in 1971 to Dósa and Sgall's tight floor(1.7 OPT) [@wiki-best-fit-bin-packing|Approximation ratio]. Johnson grouped such rules into the AnyFit and AlmostAnyFit classes [@wiki-bin-packing-problem|Single-class algorithms].",
+  "learnMore": [
+    { "source": "wiki-best-fit-bin-packing" },
+    { "source": "wiki-bin-packing-problem", "locator": "Online heuristics" }
+  ]
+}

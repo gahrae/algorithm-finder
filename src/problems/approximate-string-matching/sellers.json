@@ -1,0 +1,35 @@
+{
+  "id": "sellers",
+  "problem": "approximate-string-matching",
+  "name": "Dynamic programming (Sellers)",
+  "primarySource": "navarro-2001",
+  "draftedBy": "ai",
+  "summary": "Fill the edit distance table between the pattern and the text one text column at a time, with the top row set to zero so a match may start anywhere. Report every column whose bottom cell is at most k.",
+  "intuition": [
+    "The edit distance table for two strings says, for every pair of prefixes, how many insertions, deletions and substitutions turn one into the other [@erickson-dynprog|3.7]. Here the second string is the text, and we do not care where in the text the match starts.",
+    "Setting the top row to zero says exactly that: matching an empty piece of the pattern costs nothing at any text position. Then cell C[i] in column j is the fewest edits that match the first i pattern characters against some piece of text ending at j, and the bottom cell answers the question for the whole pattern [@navarro-2001|5.1.2]."
+  ],
+  "complexity": {
+    "time": "O(mn)",
+    "space": "O(m)",
+    "reasoning": "Each of the m × n cells takes constant time from its three neighbours. Only the previous column is needed, so the space is one column of m + 1 numbers [@navarro-2001|5.1.2]."
+  },
+  "guarantee": "Exact: reports every text position where a match within k edits ends.",
+  "exact": true,
+  "ease": "Easy (the edit distance table with one change)",
+  "chooseWhen": "You want a simple, exact method that also works with weighted edit costs, or k is a large part of the pattern length.",
+  "worksWell": [
+    { "text": "It reproduces Navarro's worked example: searching for survey in the text surgery with k = 2 finds 3 matches, after 42 cells (6 × 7).", "preset": "survey" },
+    { "text": "Its cost does not depend on k. With 4 errors allowed in an 8-letter DNA pattern, it computes 800 cells and Ukkonen's cut-off still needs 761.", "preset": "dna-large-k", "compare": ["ukkonen"] }
+  ],
+  "fallsShort": [
+    { "text": "It always fills every cell, even where the values are already far above k. With 1 error allowed in the DNA example it computes 800 cells, against 337 for Ukkonen's cut-off.", "preset": "dna-small-k", "compare": ["ukkonen"] }
+  ],
+  "correctness": "With C[0] = 0 in every column, the table computes the smallest edit distance between the first i pattern characters and any substring of the text ending at column j. The bottom row is therefore the best match ending at each position, and reporting those at most k is exactly the problem [@navarro-2001|5.1.2] [@wiki-approximate-string-matching].",
+  "history": "The edit distance table was found independently many times; Erickson lists Vintsyuk, Wagner and Fischer, Sankoff and Sellers among others [@erickson-dynprog|3.7]. Sellers turned it into a search algorithm in 1980 [@navarro-2001|5.1].",
+  "learnMore": [
+    { "source": "navarro-2001", "locator": "section 5.1" },
+    { "source": "erickson-dynprog", "locator": "section 3.7, Edit Distance" },
+    { "source": "wiki-approximate-string-matching" }
+  ]
+}

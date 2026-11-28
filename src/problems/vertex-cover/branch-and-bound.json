@@ -1,0 +1,35 @@
+{
+  "id": "branch-and-bound",
+  "problem": "vertex-cover",
+  "name": "Branch and bound (exact)",
+  "primarySource": "wiki-vertex-cover",
+  "draftedBy": "ai",
+  "summary": "Pick the vertex v with the most edges. Either v is in the cover, or it is not and then every neighbour of v must be. Try both, and stop early on any branch that can no longer beat the best cover found so far.",
+  "intuition": [
+    "Every edge at v needs an end in the cover. If v is left out, the only way to cover those edges is to take all of v's neighbours. So two cases cover every possibility. Wikipedia describes this as the bounded search tree method for vertex cover [@wiki-vertex-cover|Fixed-parameter tractability].",
+    "The bound: no vertex covers more than the current largest degree, so at least edges ÷ maxdegree more vertices are needed. If that already reaches the best size, the branch is dropped.",
+    "Because the first case always takes a largest-degree vertex, the first cover it finds is exactly the greedy one. Everything after that is spent improving it or proving it can't be improved."
+  ],
+  "complexity": {
+    "time": "Exponential in the cover size; O(n + m) per search call",
+    "space": "O(n + m)",
+    "reasoning": "Each call adds at least one vertex and the bound stops a branch once it is as large as the best cover, so the search tree has at most 2ᵇ leaves, where b is the size of the first (greedy) cover. Fixing a target size k gives Wikipedia's 2ᵏ·n^O(1) bound, and the best known parameterised algorithm runs in O(1.2738ᵏ + k·n) [@wiki-vertex-cover|Fixed-parameter tractability]."
+  },
+  "guarantee": "Exact: returns a smallest vertex cover. Limited here to 50 vertices and 2,000,000 search calls.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "You need the true minimum and the graph is small or the cover is small. Skiena notes that vertex cover is a relative lightweight among NP-complete problems and can often be solved in practice [@skiena-repo-vertex-cover].",
+  "worksWell": [
+    { "text": "Small sparse graphs: on the 30-vertex network it proves that 16 is the minimum in 99 search calls.", "preset": "network" },
+    { "text": "It starts from the greedy answer and improves it: on the trap graph its first cover has 8 vertices, like greedy's, and it finds the optimum 6 within 19 calls.", "preset": "greedy-trap", "compare": ["greedy-degree"] }
+  ],
+  "fallsShort": [
+    { "text": "The work grows exponentially. The 50-vertex network takes 2,171 search calls against 99 for the 30-vertex one, and this page refuses graphs above 50 vertices.", "preset": "network-50" }
+  ],
+  "correctness": "Every cover either contains v or, to cover v's edges without v, contains all of v's neighbours, so the two branches between them reach every cover. A branch is only dropped when even its most optimistic finish is no smaller than a cover already found, so a smallest cover is never lost.",
+  "history": "Wikipedia presents this kind of exhaustive search, with running time 2ᵏ·n^O(1) for a cover of size k, as the reason vertex cover is fixed-parameter tractable, and notes that the best known bound, O(1.2738ᵏ + k·n), is due to Chen, Kanj and Xia in 2006 [@wiki-vertex-cover|Fixed-parameter tractability].",
+  "learnMore": [
+    { "source": "wiki-vertex-cover", "locator": "Fixed-parameter tractability" },
+    { "source": "erickson-nphard", "locator": "Clique and Vertex Cover (from Independent Set)" }
+  ]
+}

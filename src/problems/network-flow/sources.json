@@ -1,0 +1,61 @@
+{
+  "erickson-maxflow": {
+    "title": "Chapter 10: Maximum Flows & Minimum Cuts",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/10-maxflow.pdf",
+    "free": true,
+    "kind": "book-chapter",
+    "note": "Flows, cuts, the maxflow-mincut theorem, Ford-Fulkerson and the Edmonds-Karp rules."
+  },
+  "erickson-maxflowapps": {
+    "title": "Chapter 11: Applications of Flows and Cuts",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/11-maxflowapps.pdf",
+    "free": true,
+    "kind": "book-chapter",
+    "note": "Edge-disjoint and vertex-disjoint paths, bipartite matching and other reductions to flow."
+  },
+  "skiena-repo-flow": {
+    "title": "Network Flow",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Network_Flow.html",
+    "free": true,
+    "kind": "web"
+  },
+  "cp-edmonds-karp": {
+    "title": "Maximum flow: Ford-Fulkerson and Edmonds-Karp",
+    "authors": "cp-algorithms",
+    "url": "https://cp-algorithms.com/graph/edmonds_karp.html",
+    "free": true,
+    "kind": "web"
+  },
+  "cp-dinic": {
+    "title": "Maximum flow: Dinic's algorithm",
+    "authors": "cp-algorithms",
+    "url": "https://cp-algorithms.com/graph/dinic.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-ford-fulkerson": { "title": "Ford–Fulkerson algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Ford%E2%80%93Fulkerson_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-edmonds-karp": { "title": "Edmonds–Karp algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Edmonds%E2%80%93Karp_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-dinic": { "title": "Dinic's algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Dinic%27s_algorithm", "free": true, "kind": "encyclopedia" },
+  "networkx-flow": {
+    "title": "Flows (NetworkX reference)",
+    "authors": "NetworkX developers",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/flow.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "ortools-maxflow": {
+    "title": "Maximum Flows (OR-Tools)",
+    "authors": "Google",
+    "url": "https://developers.google.com/optimization/flow/maxflow",
+    "free": true,
+    "kind": "docs"
+  }
+}

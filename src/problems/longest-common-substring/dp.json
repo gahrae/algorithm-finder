@@ -1,0 +1,34 @@
+{
+  "id": "dp",
+  "problem": "longest-common-substring",
+  "name": "Dynamic programming table",
+  "primarySource": "wiki-longest-common-substring",
+  "draftedBy": "ai",
+  "summary": "Fill a table whose cell (i, j) holds the length of the longest common piece ending at A[i] and B[j]. The largest cell is the answer.",
+  "intuition": [
+    "A common substring ends somewhere in A and somewhere in B. If the characters there are equal, the piece ending there is one longer than the piece ending one step back in both strings; if they differ, nothing common ends there.",
+    "So L[i][j] = L[i − 1][j − 1] + 1 when A[i] = B[j], and 0 otherwise. The table stores the longest common suffix of each pair of prefixes [@wiki-longest-common-substring|Dynamic programming]."
+  ],
+  "complexity": {
+    "time": "O(nm)",
+    "space": "O(nm), or O(min(n, m)) keeping two rows",
+    "reasoning": "One constant-time step per cell [@wiki-longest-common-substring|Dynamic programming]. Only the previous row is ever read, so two rows (or one, filled backwards) are enough if you only need the length and end position [@wiki-longest-common-substring|Dynamic programming]."
+  },
+  "guarantee": "Exact.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "The strings are up to a few thousand characters, or you want the simplest correct method.",
+  "worksWell": [
+    { "text": "Its cost is exactly n × m whatever the strings look like: 1,600 comparisons for two runs of 40 a's, where brute force needs 22,140.", "preset": "repetitive", "compare": ["brute-force"] },
+    { "text": "Finds every longest answer if you keep all the cells holding the maximum. For BADANAT and CANADAS both ADA and ANA have length 3 [@wiki-longest-common-substring|Examples].", "preset": "badanat" }
+  ],
+  "fallsShort": [
+    { "text": "Quadratic work, even when the answer is short: two random DNA strings of 80 letters take 6,400 comparisons, against 2,562 for the suffix array.", "preset": "dna", "compare": ["suffix-array"] }
+  ],
+  "correctness": "By induction on i + j, L[i][j] is the length of the longest common suffix of A[1..i] and B[1..j]: it extends the diagonal cell by one when the last characters match, and is 0 when they differ. Every common substring is a common suffix of some pair of prefixes, so the largest cell is the longest common substring [@wiki-longest-common-substring|Dynamic programming].",
+  "history": "A standard dynamic programming exercise; Wikipedia gives this formulation and the two-row memory saving [@wiki-longest-common-substring|Dynamic programming].",
+  "learnMore": [
+    { "source": "wiki-longest-common-substring" },
+    { "source": "erickson-dynprog", "locator": "chapter 3, for the method in general" }
+  ]
+}

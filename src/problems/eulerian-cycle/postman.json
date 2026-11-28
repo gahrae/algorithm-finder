@@ -1,0 +1,54 @@
+{
+  "id": "postman",
+  "problem": "eulerian-cycle",
+  "name": "Chinese postman tour (odd-vertex pairing)",
+  "primarySource": "wiki-chinese-postman",
+  "draftedBy": "ai",
+  "summary": "When some degrees are odd, pair up the odd vertices as cheaply as possible, walk the shortest path between each pair twice, and take an Eulerian cycle of the result.",
+  "intuition": [
+    "A closed walk that covers every edge leaves each vertex as often as it enters, so in the walked multigraph every degree is even. The cheapest fix is to repeat a set of edges that makes every odd vertex even [@wiki-chinese-postman|Undirected solution and T-joins].",
+    "That set is made of shortest paths joining the odd vertices in pairs. Choosing the pairs is a minimum-weight perfect matching on the odd vertices. After doubling those paths, any Eulerian cycle is an optimal tour [@wiki-chinese-postman|Undirected solution and T-joins]."
+  ],
+  "complexity": {
+    "time": "O(V³ + 2^k · k)",
+    "space": "O(V² + 2^k)",
+    "reasoning": "Shortest paths between all vertices take O(V³) with Floyd–Warshall. This page then tries every pairing of the k odd vertices with dynamic programming, which is exponential in k, so it stops at 16. With a proper minimum-weight perfect matching algorithm the whole method runs in O(n³) [@wiki-chinese-postman|Undirected solution and T-joins]."
+  },
+  "guarantee": "Exact: the shortest closed walk that covers every edge at least once (for connected graphs with non-negative weights).",
+  "exact": true,
+  "ease": "Moderate (needs shortest paths and a matching)",
+  "chooseWhen": "Every street, wire or corridor must be covered and some must be covered twice: mail, snow ploughs, inspections.",
+  "weights": "Non-negative",
+  "worksWell": [
+    {
+      "text": "Königsberg has no walk that crosses each bridge once, but the postman tour repeats just 2 of the 7 bridges (4 half-crossings in this drawing), for 18 steps in all.",
+      "preset": "konigsberg",
+      "compare": ["hierholzer"]
+    },
+    {
+      "text": "On the street grid it pairs the six odd corners as B–E, C–H and J–K and walks 56 extra on top of the 218 of street, 274 in total.",
+      "preset": "streets"
+    },
+    {
+      "text": "If every degree is already even, nothing is repeated and the tour is simply an Eulerian cycle [@wiki-chinese-postman].",
+      "preset": "loops",
+      "compare": ["hierholzer"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "If the edges are in separate pieces, no closed walk can cover them all [@wiki-chinese-postman|Undirected solution and T-joins].",
+      "preset": "two-loops"
+    },
+    {
+      "text": "This version tries every pairing of the odd vertices, which grows exponentially; it refuses more than 16 odd vertices. Large street maps need a real minimum-weight perfect matching algorithm [@wiki-chinese-postman|Undirected solution and T-joins].",
+      "preset": "streets"
+    }
+  ],
+  "correctness": "Any covering closed walk repeats a set of edges whose odd-degree vertices are exactly the odd vertices of the graph (a T-join). The cheapest such set is a union of shortest paths pairing up the odd vertices, found by a minimum-weight perfect matching. Doubling it makes every degree even, and an Eulerian cycle of that multigraph covers every edge at exactly that cost [@wiki-chinese-postman|Undirected solution and T-joins].",
+  "history": "Meigu Guan (Kwan Mei-ko) studied the problem in 1960, and the name \"Chinese postman problem\" honours him. Edmonds and Johnson gave the polynomial-time matching solution in 1973 [@wiki-chinese-postman].",
+  "learnMore": [
+    { "source": "wiki-chinese-postman" },
+    { "source": "skiena-adm", "locator": "catalogue entry on Eulerian cycle / Chinese postman" }
+  ]
+}

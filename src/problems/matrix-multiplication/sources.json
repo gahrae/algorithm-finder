@@ -1,0 +1,13 @@
+{
+  "skiena-repo-matrix-multiplication": {
+    "title": "Matrix Multiplication",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Matrix_Multiplication.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-strassen": { "title": "Strassen algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Strassen_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-matrix-multiplication-algorithm": { "title": "Matrix multiplication algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Matrix_multiplication_algorithm", "free": true, "kind": "encyclopedia" },
+  "mathjs-multiply": { "title": "Function multiply", "authors": "math.js documentation", "url": "https://mathjs.org/docs/reference/functions/multiply.html", "free": true, "kind": "docs" }
+}

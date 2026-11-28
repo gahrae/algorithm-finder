@@ -1,0 +1,31 @@
+{
+  "id": "edge-list",
+  "problem": "graph-data-structures",
+  "name": "Edge list",
+  "primarySource": "wiki-edge-list",
+  "draftedBy": "ai",
+  "summary": "Just the list of edges, each one a pair of vertices, as in a two-column table.",
+  "intuition": [
+    "Each edge is two numbers, so the whole list is a two-column matrix and the space is Θ(m) [@wiki-edge-list]. It is how graphs often arrive: a file of pairs.",
+    "But nothing is grouped by vertex. To find v's neighbours you must read every pair, so a search pays m reads for every vertex it reaches."
+  ],
+  "complexity": {
+    "time": "Listing neighbours Θ(m); edge test O(m); a full traversal O(n·m)",
+    "space": "Θ(m)",
+    "reasoning": "Each edge holds just two or three numbers, giving Θ(|E|) space [@wiki-edge-list]. With no index by vertex, each neighbour query scans all m pairs."
+  },
+  "guarantee": "Exact. The smallest storage; slow for anything that follows edges.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Storing or reading a graph from a file, or algorithms that process edges one by one (such as sorting edges by weight).",
+  "worksWell": [
+    { "text": "The least space: 98 cells for the 49 grid edges, against 128 for adjacency lists and 900 for the matrix.", "preset": "grid", "compare": ["adjacency-list"] }
+  ],
+  "fallsShort": [
+    { "text": "A search on the grid reads all 49 pairs for each of the 30 vertices: 1,470 reads, against 98 for adjacency lists.", "preset": "grid", "compare": ["adjacency-list"] },
+    { "text": "On a dense graph it is worse still: 224 reads to search 8 vertices, against 56 for adjacency lists.", "preset": "complete", "compare": ["adjacency-list"] }
+  ],
+  "correctness": "The list holds every edge exactly once, so a full scan finds every pair touching v and every pair joining s and t.",
+  "history": "Wikipedia describes it as a variation on the adjacency list [@wiki-edge-list].",
+  "learnMore": [{ "source": "wiki-edge-list" }]
+}

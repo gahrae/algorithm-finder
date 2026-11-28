@@ -1,0 +1,55 @@
+{
+  "erickson-greedy": {
+    "title": "Chapter 4: Greedy Algorithms",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf",
+    "free": true,
+    "kind": "book-chapter",
+    "note": "The section Scheduling Classes proves that earliest finish first is optimal."
+  },
+  "skiena-repo-job-scheduling": {
+    "title": "Job Scheduling",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Job_Scheduling.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-interval-scheduling": {
+    "title": "Interval scheduling",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Interval_scheduling",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-activity-selection": {
+    "title": "Activity selection problem",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Activity_selection_problem",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-single-machine-scheduling": {
+    "title": "Single-machine scheduling",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Single-machine_scheduling",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "ortools-job-shop": {
+    "title": "The Job Shop Problem",
+    "authors": "Google OR-Tools",
+    "url": "https://developers.google.com/optimization/scheduling/job_shop",
+    "free": true,
+    "kind": "docs"
+  },
+  "wiki-shortest-job-next": {
+    "title": "Shortest job next",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Shortest_job_next",
+    "free": true,
+    "kind": "encyclopedia"
+  }
+}

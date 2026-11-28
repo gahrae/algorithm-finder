@@ -1,0 +1,173 @@
+{
+  "id": "calendar-calculations",
+  "name": "Calendar calculations",
+  "short": "Calendar calculations",
+  "family": "combinatorial",
+  "catalogueId": "Calendrical_Calculations",
+  "summary": "Work out facts about dates, such as the day of the week a given date falls on, using the rules of the Gregorian calendar.",
+  "statement": {
+    "input": "A date: year, month and day, in the Gregorian calendar.",
+    "output": "The day of the week it falls on (and whether its year is a leap year)."
+  },
+  "primarySource": "skiena-repo-calendar",
+  "draftedBy": "ai",
+  "aka": [
+    "day of the week",
+    "calendrical calculations",
+    "weekday from date",
+    "perpetual calendar",
+    "leap year rule",
+    "date arithmetic"
+  ],
+  "phrasings": [
+    "what day of the week was I born on",
+    "which weekday is a given date",
+    "is this year a leap year",
+    "how many days between two dates",
+    "what day will a contract fall due",
+    "work out the weekday in my head"
+  ],
+  "cues": [
+    "The question is about **dates**: weekdays, days between dates, leap years, or a date some number of days ahead.",
+    "The answer depends on calendar rules (month lengths, leap years) rather than on clever search.",
+    "Different calendars (Gregorian, Julian, Hebrew, Chinese) have different rules; this page uses the Gregorian one."
+  ],
+  "intro": [
+    "Skiena points out that calendrical algorithms differ from most others: calendars are historical objects, so the work is in stating the rules and implementing them correctly, not in finding faster shortcuts. The basic approach is to count days from a reference date [@skiena-repo-calendar].",
+    "In the Gregorian calendar a year is a leap year if it is divisible by 4, except century years, which are leap years only if divisible by 400. So 1600 and 2000 were leap years and 1700, 1800 and 1900 were not [@wiki-leap-year|Gregorian calendar]. Applying this rule to years before the Gregorian reform gives the proleptic Gregorian calendar [@wiki-leap-year|Gregorian calendar], which is also what JavaScript's Date uses [@ecma-time-values]. Every algorithm here is checked against it.",
+    "Some calendar questions need more than a weekday formula. The date of Western Easter, for example, comes from a longer table of divisions, such as the anonymous Gregorian algorithm submitted to Nature in 1876 [@wiki-easter|Anonymous Gregorian algorithm]."
+  ],
+  "recommendations": [
+    {
+      "when": "In everyday JavaScript",
+      "use": null,
+      "why": "Use the built-in date objects. getDay() returns 0 for Sunday to 6 for Saturday [@mdn-getday]. Watch out: the Date constructor reads a two-digit year as 19xx, so new Date(99, 5, 24) is 24 June 1999 [@mdn-date]. MDN now recommends Temporal for new code; Temporal.PlainDate is a calendar date with no time zone [@mdn-temporal-plaindate]."
+    },
+    {
+      "when": "One weekday, in code",
+      "use": "zeller",
+      "why": "A single formula with no loops or tables [@wiki-zeller|Formula]."
+    },
+    {
+      "when": "One weekday, in your head",
+      "use": "doomsday",
+      "why": "Designed by John Conway for mental calculation; he could usually answer in under two seconds [@wiki-doomsday]."
+    },
+    {
+      "when": "Many date questions (differences, adding days)",
+      "use": "count-days",
+      "why": "Turning every date into a day number makes differences and offsets simple subtraction and addition [@skiena-repo-calendar] [@wiki-day-of-week|Rata Die]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "who",
+        "text": "Who is doing the calculation?",
+        "options": [
+          {
+            "value": "person",
+            "label": "A person, in their head"
+          },
+          {
+            "value": "code",
+            "label": "A program"
+          }
+        ]
+      },
+      {
+        "id": "more",
+        "text": "Do you also need differences between dates, or dates n days ahead?",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "No, just the weekday"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "who": "person"
+        },
+        "use": "doomsday",
+        "reason": "Conway's method was built for mental arithmetic, using easy dates like 4/4, 6/6 and 8/8 that always share a weekday [@wiki-doomsday|Finding the day of the week from a year's doomsday]."
+      },
+      {
+        "if": {
+          "more": "yes"
+        },
+        "use": "count-days",
+        "reason": "A day number answers weekdays, differences and offsets alike; Skiena recommends functions to convert between dates and day counts [@skiena-repo-calendar]. In code, compute the year part with a formula rather than this page's year-by-year loop."
+      },
+      {
+        "if": {},
+        "use": "zeller",
+        "reason": "One line of arithmetic gives the weekday [@wiki-zeller|Formula]. In JavaScript, getDay() does the same job [@mdn-getday]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "related",
+      "target": "Arbitrary-Precision_Arithmetic",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-calendar]."
+    },
+    {
+      "type": "related",
+      "target": "Generating_Permutations",
+      "note": "Converting dates to day numbers and back is like ranking and unranking combinatorial objects such as permutations [@skiena-repo-calendar]."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "Date (getDay, getUTCDay)",
+      "lang": "JavaScript (built in)",
+      "source": "mdn-getday",
+      "note": "Weekday 0 to 6, Sunday first. Uses the proleptic Gregorian calendar [@ecma-time-values]."
+    },
+    {
+      "name": "Temporal.PlainDate",
+      "lang": "JavaScript (built in, newer)",
+      "source": "mdn-temporal-plaindate",
+      "note": "Has dayOfWeek (1 usually Monday) and inLeapYear, and supports other calendars. MDN does not yet list it as working in all widely used browsers [@mdn-temporal-plaindate]."
+    }
+  ],
+  "workedExample": {
+    "title": "The leap-year trap at 1900 and 2000",
+    "steps": [
+      "**Situation.** You want the weekday of 1 March 1900. A simple rule \"every fourth year is a leap year\" would add a 29 February to 1900 and shift the answer by a day.",
+      "**Run.** [#not-leap-1900|Load 1 March 1900|zeller,count-days]. Both methods give Thursday, matching JavaScript's Date, because both use the full Gregorian rule: 1900 is divisible by 100 but not by 400, so it is not a leap year [@wiki-leap-year|Gregorian calendar].",
+      "**Compare 2000.** [#march-2000|Load 1 March 2000|zeller,count-days]. 2000 is divisible by 400, so it was a leap year. Zeller's formula handles both cases by treating January and February as months 13 and 14 of the previous year, which puts the leap day at the end of its year [@wiki-zeller|Formula].",
+      "**A programming trap.** In the textbook form of Zeller's formula, 1 March 2000 gives a total of −24, and −24 mod 7 should be 4. JavaScript's % returns −3 instead [@wiki-zeller|Basic modification]. This page's code uses the rewritten form with +5J, which keeps the total positive (116).",
+      "**Counting is slower but more general.** The day-counting method takes 2,001 loop steps for this date, but it also produces the day number 730,180, from which the number of days between any two dates is a subtraction."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "skiena-repo-calendar"
+    },
+    {
+      "source": "wiki-day-of-week"
+    },
+    {
+      "source": "wiki-zeller"
+    },
+    {
+      "source": "wiki-doomsday"
+    },
+    {
+      "source": "wiki-leap-year",
+      "locator": "Gregorian calendar"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on calendrical calculations"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "skiena-repo-generating-graphs": {
+    "title": "Generating Graphs",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Generating_Graphs.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-erdos-renyi": { "title": "Erdős–Rényi model", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93R%C3%A9nyi_model", "free": true, "kind": "encyclopedia" },
+  "wiki-prufer": { "title": "Prüfer sequence", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Pr%C3%BCfer_sequence", "free": true, "kind": "encyclopedia" },
+  "wiki-random-regular-graph": { "title": "Random regular graph", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Random_regular_graph", "free": true, "kind": "encyclopedia" },
+  "graphology-generators": {
+    "title": "Generators (graphology standard library)",
+    "authors": "Guillaume Plique and contributors",
+    "url": "https://graphology.github.io/standard-library/generators.html",
+    "free": true,
+    "kind": "docs",
+    "note": "Published on npm as graphology-generators."
+  },
+  "networkx-generators": {
+    "title": "Graph generators",
+    "authors": "NetworkX developers",
+    "url": "https://networkx.org/documentation/stable/reference/generators.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

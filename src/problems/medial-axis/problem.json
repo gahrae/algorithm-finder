@@ -1,0 +1,89 @@
+{
+  "id": "medial-axis",
+  "name": "Medial-axis transform",
+  "short": "Medial axis",
+  "family": "geometry",
+  "catalogueId": "Medial-Axis_Transform",
+  "inputKind": "points",
+  "draftedBy": "ai",
+  "summary": "Find the skeleton of a shape: the points inside it that are equally close to two or more parts of its boundary.",
+  "statement": {
+    "input": "A polygon (here, the points taken in order as its corners).",
+    "output": "The set of points inside the polygon with more than one closest point on its boundary, here approximated by a set of points or segments."
+  },
+  "primarySource": "skiena-repo-medial-axis",
+  "aka": ["medial axis", "MAT", "skeleton", "topological skeleton", "skeletonization", "thinning", "grassfire transform", "centre line", "symmetry axis"],
+  "phrasings": [
+    "find the centre line of a shape",
+    "thin a shape down to a stick figure",
+    "skeleton of a letter for character recognition",
+    "centreline of a road or river polygon",
+    "largest circle that fits inside a shape",
+    "describe a shape by its branches"
+  ],
+  "cues": [
+    "You want a **thin, line-like summary** of a filled shape: its middle, not its outline.",
+    "The answer should stay much the same if the strokes get thicker or thinner.",
+    "You care about the widest inscribed circles: each point of the axis is the centre of one, and its radius is the local thickness."
+  ],
+  "intro": [
+    "The medial axis of a shape is the set of points with more than one closest point on its boundary. Together with the radius of the largest circle at each point, it is called the medial axis transform, and it is enough to rebuild the shape [@wiki-medial-axis]. Skiena describes it as a way to thin a shape to a skeleton that captures the shape of a letter whatever the thickness of its strokes [@skiena-repo-medial-axis].",
+    "For a simple polygon the medial axis is a tree whose edges are straight segments or arcs of parabolas [@wiki-medial-axis]. Exact algorithms exist but are fiddly, so in practice the axis is often approximated, from an image's distance transform or from the Voronoi diagram of points sampled along the boundary [@wiki-topological-skeleton|Skeletonization algorithms] [@amenta-power-crust]. **All three methods on this page are approximations.**",
+    "The results table reports a gap for every output point: how much nearer its closest boundary point is than the next closest point elsewhere on the boundary. On the true medial axis the gap is 0."
+  ],
+  "recommendations": [
+    { "when": "You have a polygon and want an accurate, connected skeleton", "use": "voronoi-samples", "why": "Mean gap of at most 0.2 px on every example here; Voronoi vertices of a dense boundary sample lie near the axis [@amenta-power-crust|Section 2]." },
+    { "when": "You have a picture, not a polygon", "use": "grassfire", "why": "Two passes over the pixels give the distance map, and the skeleton lies on its ridges [@wiki-grassfire-transform]. For real work use a library such as scikit-image, which also keeps the skeleton connected [@skimage-morphology|medial_axis]." },
+    { "when": "A quick look at a polygon's skeleton, slanted edges included", "use": "distance-grid", "why": "Straight-line distances avoid the city-block distortion: mean gap 3.7 px on the triangle against 43 px for the grassfire passes." },
+    { "when": "You need straight segments only", "use": null, "why": "Consider the straight skeleton instead. It is similar to the medial axis but made only of straight segments [@wiki-straight-skeleton]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "input", "text": "What do you have?", "options": [
+        { "value": "polygon", "label": "A polygon (list of corners)" },
+        { "value": "image", "label": "A picture (pixels)" }
+      ] },
+      { "id": "accuracy", "text": "How close to the true axis must it be?", "options": [
+        { "value": "close", "label": "Close, and connected" },
+        { "value": "rough", "label": "A rough picture is fine" }
+      ] },
+      { "id": "noise", "text": "Is the boundary noisy or bumpy?", "help": "For example, traced from a scan.", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No, it is clean" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "input": "image" }, "use": "grassfire", "reason": "Distance transforms work straight on pixels, and the skeleton follows the ridges of the distance map [@wiki-grassfire-transform] [@wiki-topological-skeleton|Ridges of the distance function]. scikit-image's medial_axis does this and keeps the result connected [@skimage-morphology|medial_axis]." },
+      { "if": { "noise": "yes" }, "use": "voronoi-samples", "reason": "Every bump grows its own branch, because the medial axis is unstable under small changes [@amenta-power-crust|Introduction]. Smooth or simplify the boundary first, or prune short branches afterwards [@wiki-topological-skeleton|Skeletonization algorithms]." },
+      { "if": { "accuracy": "rough" }, "use": "distance-grid", "reason": "A grid of straight-line distances gives a quick picture. On these examples its mean gap stays under 6 px with 8 px cells, though single cells can be further off." },
+      { "if": {}, "use": "voronoi-samples", "reason": "Voronoi vertices of a dense boundary sample lie near the medial axis [@amenta-power-crust|Section 2]; a library such as d3-delaunay builds the diagram quickly [@d3-delaunay-voronoi]." }
+    ]
+  },
+  "related": [
+    { "type": "uses", "target": "Voronoi_Diagrams", "note": "The Voronoi diagram can be regarded as a discrete form of the medial axis [@wiki-medial-axis|See also]." },
+    { "type": "related", "target": "Shape_Similarity", "note": "Skeletons of a model and an unknown shape can be compared to classify the shape [@skiena-repo-medial-axis]." },
+    { "type": "related", "target": "Minkowski_Sum", "note": "Listed as related by Skiena's repository [@skiena-repo-medial-axis]." },
+    { "type": "related", "target": "Simplifying_Polygons", "note": "Simplifying a noisy boundary first avoids many small branches [@amenta-power-crust|Introduction]." }
+  ],
+  "libraries": [
+    { "name": "d3-delaunay", "lang": "JavaScript", "source": "d3-delaunay-voronoi", "note": "Fast Delaunay triangulation and Voronoi diagrams. Sample the boundary, build the Voronoi diagram, and keep the parts inside the shape, as the third method here does [@d3-delaunay-voronoi]." },
+    { "name": "scikit-image medial_axis and skeletonize", "lang": "Python", "source": "skimage-morphology", "note": "Skeletons of binary images. medial_axis keeps the ridges of the distance transform while preserving connectivity, and can return the distances too [@skimage-morphology|medial_axis]." }
+  ],
+  "workedExample": {
+    "title": "The centre line of an L-shaped corridor",
+    "steps": [
+      "**Situation.** A floor plan has an L-shaped corridor. A robot should drive along its middle, as far from the walls as it can.",
+      "**Recognise.** Points as far as possible from the walls on both sides are points with two closest walls: the medial axis [@wiki-medial-axis].",
+      "**Run.** [#l-shape|Load the L shape|grassfire,voronoi-samples]. The Voronoi method's edges run down the middle of each arm and curve round the inward corner, with a mean gap of 0 px. The grassfire cells follow the same path but are spread out (mean gap 9.7 px).",
+      "**Read the result.** The branch ends point into the five outer corners. A robot only needs the long middle path; the short branches into the corners can be pruned [@wiki-topological-skeleton|Skeletonization algorithms].",
+      "**Use the radius too.** The circle drawn at the end is the widest one centred on the axis: the corridor's widest point, and how much room the robot has there."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-medial-axis" },
+    { "source": "wiki-topological-skeleton" },
+    { "source": "amenta-power-crust" },
+    { "source": "skiena-adm", "locator": "catalogue entry on the medial-axis transform" },
+    { "source": "orourke-cgc", "locator": "chapter 5, Voronoi diagrams" }
+  ]
+}

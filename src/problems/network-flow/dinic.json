@@ -1,0 +1,35 @@
+{
+  "id": "dinic",
+  "problem": "network-flow",
+  "name": "Dinitz's algorithm (blocking flows)",
+  "primarySource": "cp-dinic",
+  "draftedBy": "ai",
+  "summary": "Work in phases. Each phase runs one breadth-first search to number the vertices by distance from s, then pushes flow along many shortest paths at once, only ever stepping from one level to the next, until every such path is blocked.",
+  "intuition": [
+    "Each phase builds the layered network: keep only arcs that go from level i to level i + 1. A blocking flow in it is one where every path from s to t has a full arc [@cp-dinic].",
+    "After a blocking flow, the distance from s to t in the residual graph strictly grows, so there are fewer than V phases [@cp-dinic]. Inside a phase, a pointer at each vertex skips arcs already known to be useless, so dead ends are not explored twice."
+  ],
+  "complexity": {
+    "time": "O(V²·E)",
+    "space": "O(V + E)",
+    "reasoning": "Fewer than V phases, and each blocking flow takes O(VE) with the per-vertex pointers [@cp-dinic]. On unit networks such as bipartite matching it runs in O(E√V) [@cp-dinic]."
+  },
+  "guarantee": "Exact.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Larger networks, and especially matching or disjoint-path problems where every capacity is 1.",
+  "worksWell": [
+    { "text": "Workers and jobs: all 5 augmenting paths are found in 2 phases, so only 2 breadth-first searches label the network.", "preset": "matching" },
+    { "text": "On the road grid it finishes in 2 phases with 4 augmenting paths.", "preset": "grid", "compare": ["edmonds-karp"] }
+  ],
+  "fallsShort": [
+    { "text": "On networks this small the bookkeeping does not pay off: 136 arc scans on the mixed network, against 37 for Edmonds-Karp. Its advantage is the better worst-case bound on large inputs.", "preset": "mixed", "compare": ["edmonds-karp"] }
+  ],
+  "correctness": "If the algorithm stops, no path from s to t remains in the residual graph, so the flow is maximum; and the level of t increases every phase, so it does stop [@cp-dinic].",
+  "history": "Yefim Dinitz devised it in 1969 as a master's student in Georgy Adelson-Velsky's group and published it in 1970. Shimon Even later lectured on it and popularised it, and the usual way of presenting it, combining breadth-first and depth-first search, comes from Even and Alon Itai [@wiki-dinic]. Erickson tells the same classroom story [@erickson-maxflow|Edmonds and Karp's Algorithms].",
+  "learnMore": [
+    { "source": "cp-dinic" },
+    { "source": "wiki-dinic" },
+    { "source": "erickson-maxflow", "locator": "Further Progress" }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "id": "bin-packing",
+  "name": "Bin packing",
+  "short": "Bin packing",
+  "family": "geometry",
+  "catalogueId": "Bin_Packing",
+  "inputKind": "records",
+  "summary": "Put items of different sizes into as few fixed-size bins as possible.",
+  "statement": {
+    "input": "A list of items, each with a size, and a bin capacity. Every item is no larger than a bin.",
+    "output": "An assignment of every item to a bin so that no bin holds more than its capacity, using as few bins as possible."
+  },
+  "primarySource": "skiena-repo-bin-packing",
+  "draftedBy": "ai",
+  "aka": ["bin packing problem", "one-dimensional packing", "cutting stock", "container loading", "first fit", "first fit decreasing"],
+  "phrasings": [
+    "fit these boxes into the fewest trucks",
+    "split files across the fewest disks or backup volumes",
+    "cut lengths of pipe from as few standard lengths as possible",
+    "pack virtual machines onto the fewest servers",
+    "group tasks into batches that each fit a time limit",
+    "how many containers do I need for these items"
+  ],
+  "cues": [
+    "Every bin has the **same capacity**, and you want to use as **few bins** as possible.",
+    "Each item goes in exactly one bin, whole. You are not choosing which items to take (that is the knapsack problem).",
+    "Only one size per item matters here: a length, a weight or a file size. Fitting 2D shapes on a sheet is a harder relative."
+  ],
+  "intro": [
+    "Skiena's examples are cutting parts from sheets of metal or bolts of cloth with as little waste as possible, then loading the finished boxes into as few trucks as possible [@skiena-repo-bin-packing].",
+    "The problem is NP-hard, and no polynomial-time method can promise fewer than 3/2 times the optimum on every input unless P = NP [@wiki-bin-packing-problem|Hardness of bin packing]. Simple greedy rules still do well in practice. First fit decreasing never uses more than 11/9 of the optimum plus 6/9 of a bin [@wiki-first-fit-decreasing-bin-packing|Performance analysis], and a quick lower bound tells you how close you are: no packing can use fewer bins than the total size divided by the capacity, rounded up [@wiki-next-fit-bin-packing|Upper bound]."
+  ],
+  "recommendations": [
+    { "when": "You have the whole list in advance", "use": "first-fit-decreasing", "why": "Sorting largest first, then using first fit, guarantees at most 11/9 OPT + 6/9 bins, and the bound is tight [@wiki-first-fit-decreasing-bin-packing|Performance analysis]." },
+    { "when": "Items arrive one at a time and must be placed straight away", "use": "first-fit", "why": "No sorting needed, and it never uses more than floor(1.7 OPT) bins [@wiki-first-fit-bin-packing|Approximation ratio]." },
+    { "when": "Only one bin can be open at a time (a truck leaves when full)", "use": "next-fit", "why": "It needs only the current bin and runs in O(n) time, at the cost of up to 2 OPT − 1 bins [@wiki-next-fit-bin-packing]." },
+    { "when": "A small instance where you need the true minimum", "use": "exact", "why": "It proves the optimum by search, starting from the lower bound. The search grows exponentially, so keep it to a couple of dozen items." },
+    { "when": "Large instances that must be solved exactly", "use": null, "why": "Use a dedicated exact method such as Martello and Toth's MTP or Korf's bin completion [@wiki-bin-packing-problem|Exact algorithms], or an integer programming solver with the standard formulation [@wiki-bin-packing-problem|Formal statement]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "arrival", "text": "Do you know all the items before you start packing?", "options": [
+        { "value": "offline", "label": "Yes, I have the whole list" },
+        { "value": "online", "label": "No, each item must be placed as it arrives" }
+      ] },
+      { "id": "open", "text": "How many bins can be open at once?", "help": "For example, a loading dock with room for only one truck.", "options": [
+        { "value": "one", "label": "Only one" },
+        { "value": "any", "label": "As many as needed" }
+      ] },
+      { "id": "need", "text": "Do you need the proven minimum number of bins?", "options": [
+        { "value": "optimal", "label": "Yes" },
+        { "value": "good", "label": "No, close is fine" }
+      ] },
+      { "id": "n", "text": "How many items?", "options": [
+        { "value": "small", "label": "About 20 or fewer" },
+        { "value": "large", "label": "More" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "open": "one" }, "use": "next-fit", "reason": "Next fit is the method that keeps only one bin open; its price is up to 2 OPT − 1 bins [@wiki-next-fit-bin-packing]." },
+      { "if": { "need": "optimal", "n": "small", "arrival": "offline" }, "use": "exact", "reason": "At this size a search that starts from the lower bound can usually prove the optimum quickly, though some inputs take far longer than others." },
+      { "if": { "need": "optimal", "arrival": "offline" }, "use": null, "reason": "Use an exact bin packing code such as MTP or bin completion [@wiki-bin-packing-problem|Exact algorithms]. Skiena's repository rates Martello and Toth's codes highest, 9 out of 10 [@skiena-repo-bin-packing]." },
+      { "if": { "arrival": "online" }, "use": "first-fit", "reason": "Without the whole list you cannot sort. First fit keeps within floor(1.7 OPT) bins [@wiki-first-fit-bin-packing|Approximation ratio]." },
+      { "if": {}, "use": "first-fit-decreasing", "reason": "With the whole list, sort it largest first and use first fit: at most 11/9 OPT + 6/9 bins [@wiki-first-fit-decreasing-bin-packing|Performance analysis]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Knapsack_Problem", "note": "With a single bin and a value on each item, choosing the most valuable set that fits is the knapsack problem [@wiki-bin-packing-problem]." },
+    { "type": "related", "target": "Job_Scheduling", "note": "Listed as related by Skiena's repository [@skiena-repo-bin-packing]." },
+    { "type": "related", "target": "Set_Packing", "note": "Listed as related by Skiena's repository [@skiena-repo-bin-packing]." },
+    { "type": "uses", "target": "Sorting", "note": "First fit decreasing sorts the items by size before packing [@wiki-first-fit-decreasing-bin-packing]." }
+  ],
+  "libraries": [
+    { "name": "prtpy", "lang": "Python", "source": "prtpy", "note": "Several exact and approximate bin packing and number partitioning algorithms. Wikipedia points to it for a first fit implementation [@wiki-first-fit-bin-packing|Implementations]. We did not find a well-established JavaScript library for one-dimensional bin packing, so none is listed." }
+  ],
+  "workedExample": {
+    "title": "Loading pallets onto trucks",
+    "steps": [
+      "**Situation.** Twelve pallets wait at a depot: six light ones (20 units of weight) that arrived first and six heavy ones (70 units). Each truck carries 100.",
+      "**Recognise.** Every truck has the same limit and we want as few trucks as possible. Each pallet rides whole on one truck: bin packing.",
+      "**Bound.** The total is 540, so at least ceil(540 / 100) = 6 trucks are needed whatever we do [@wiki-next-fit-bin-packing|Upper bound].",
+      "**Run.** [#small-first|Load the pallets in arrival order|first-fit,first-fit-decreasing]. First fit fills the first truck with five light pallets, so each heavy pallet then needs a truck of its own: 7 trucks.",
+      "**Fix.** First fit decreasing loads the heavy pallets first, one per truck, then puts a light one beside each: 6 trucks, which meets the bound, so it is optimal.",
+      "**Check.** Sorting first does not always reach the optimum. [#ffd-worst|On this list|first-fit-decreasing,exact] it uses 8 bins where 6 are enough, which is exactly the worst case 11/9 × 6 + 6/9 = 8 [@wiki-first-fit-decreasing-bin-packing|Worst-case example]."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-bin-packing-problem" },
+    { "source": "erickson-approx", "locator": "exercise 14, on next fit and first fit" },
+    { "source": "skiena-repo-bin-packing" },
+    { "source": "skiena-adm", "locator": "catalogue entry on bin packing" }
+  ]
+}

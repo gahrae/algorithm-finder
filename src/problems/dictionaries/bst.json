@@ -1,0 +1,31 @@
+{
+  "id": "bst",
+  "problem": "dictionaries",
+  "name": "Binary search tree (unbalanced)",
+  "primarySource": "algs4-bst",
+  "draftedBy": "ai",
+  "summary": "Store each key in a node with two links: smaller keys to the left, larger keys to the right. Search by walking down from the root.",
+  "intuition": [
+    "Every node's key is larger than all keys in its left subtree and smaller than all keys in its right subtree, so one comparison at each node says which way to go [@algs4-bst|Definition].",
+    "An insert is a failed search that hangs a new node where the search fell off the tree. No shifting is needed, which is what the sorted array lacks [@algs4-bst|Insert]."
+  ],
+  "complexity": {
+    "time": "O(height) per operation: about 1.39 lg n on average for random keys, n in the worst case",
+    "space": "O(n)",
+    "reasoning": "For keys inserted in random order, searches and inserts take about 2 ln n (1.39 lg n) comparisons on average [@algs4-bst|Analysis]. But the shape depends on the insertion order, and an unbalanced tree can degenerate into a linked list, making the worst case O(n) [@wiki-bst|Searching]."
+  },
+  "guarantee": "Exact. Good on average, no worst-case guarantee.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Keys arrive in no particular order and you want them kept sorted, with little code.",
+  "worksWell": [
+    { "text": "Random insertion order gives a bushy tree: height 9 for 20 keys, and 121 comparisons against 336 for the unsorted array.", "preset": "random", "compare": ["unsorted-array"] },
+    { "text": "It keeps the keys in order, so smallest, largest and range questions are easy, which a hash table can't offer [@algs4-bst|Order-based methods and deletion].", "preset": "tiny", "compare": ["hash-table"] }
+  ],
+  "fallsShort": [
+    { "text": "Keys inserted in increasing order make every new node a right child, so the tree is a path of height 20. It makes 250 comparisons, exactly as many as the unsorted array, while an AVL tree makes 87.", "preset": "sorted-inserts", "compare": ["avl"] }
+  ],
+  "correctness": "The ordering rule (smaller left, larger right) means that if the key is in the tree, it lies on the one path the search follows. Insert puts the new key exactly where that search ended, and delete replaces a node with two children by its successor, the next larger key, which keeps the rule true everywhere.",
+  "history": "Binary search trees were discovered independently by several people around 1960, including Windley, Booth, Colin and Hibbard [@wiki-bst|History].",
+  "learnMore": [{ "source": "algs4-bst" }, { "source": "wiki-bst" }]
+}

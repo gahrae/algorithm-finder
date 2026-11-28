@@ -1,0 +1,37 @@
+{
+  "id": "fruchterman-reingold",
+  "problem": "graph-drawing",
+  "name": "Fruchterman–Reingold",
+  "primarySource": "kobourov-force",
+  "draftedBy": "ai",
+  "summary": "Every pair of vertices repels, every edge attracts, and the size of each move is capped by a temperature that falls to zero. The drawing settles inside a fixed frame.",
+  "intuition": [
+    "Forces are defined from an ideal distance k = C·√(area / number of vertices): attraction d²/k along edges and repulsion k²/d between all pairs [@kobourov-force|Spring Systems and Electrical Forces]. Here C = 1.",
+    "The temperature limits how far a vertex may move. It starts at a tenth of the frame width and falls linearly to 0, so big moves happen early and the drawing then settles; vertices are kept inside the frame [@kobourov-force|Spring Systems and Electrical Forces]. This page runs 50 rounds, the number Fruchterman and Reingold used [@kobourov-force|Spring Systems and Electrical Forces]."
+  ],
+  "complexity": {
+    "time": "O(V² + E) per round",
+    "space": "O(V)",
+    "reasoning": "Each round computes O(E) attractive and O(V²) repulsive forces; a grid variant that ignores distant pairs brings repulsion to about O(V) for evenly spread sparse graphs [@kobourov-force|Spring Systems and Electrical Forces]."
+  },
+  "guarantee": "A heuristic: no promise about crossings. The result is a local minimum that depends on the starting drawing [@wiki-force-directed].",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "A general-purpose layout for small and medium graphs.",
+  "worksWell": [
+    { "text": "Tangled grid: from 34 crossings to 0.", "preset": "grid", "compare": ["circular"] },
+    { "text": "On the cube, the most even edges of the three methods: spread 9%, against 18% for the spring embedder.", "preset": "cube", "compare": ["spring"] },
+    { "text": "Two dense groups: 6 crossings, the fewest of the three here (spring 8, circle 60).", "preset": "groups", "compare": ["circular"] }
+  ],
+  "fallsShort": [
+    { "text": "Tangled ring: it is left with 1 crossing and uneven edges (spread 30%), a local minimum. The spring embedder and the circle both reach 0 crossings here.", "preset": "ring", "compare": ["spring"] },
+    { "text": "On the grid the frame and the all-pairs repulsion stretch the outer streets: spread 20%, against 6% for the spring embedder.", "preset": "grid", "compare": ["spring"] }
+  ],
+  "correctness": "Like any force-directed heuristic, it reaches a local minimum of its energy, which can be much worse than the global one; the cooling schedule makes it stop, but does not guarantee a true minimum [@wiki-force-directed].",
+  "history": "Thomas Fruchterman and Edward Reingold published it in 1991, adding even vertex distribution to Eades's aims of uniform edge lengths and symmetry [@kobourov-force|Spring Systems and Electrical Forces] [@wiki-force-directed].",
+  "learnMore": [
+    { "source": "kobourov-force", "locator": "Spring Systems and Electrical Forces" },
+    { "source": "wiki-force-directed" },
+    { "source": "d3-force" }
+  ]
+}

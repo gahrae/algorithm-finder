@@ -1,0 +1,46 @@
+{
+  "id": "exact",
+  "problem": "geometric-primitives",
+  "name": "Exact arithmetic (BigInt)",
+  "primarySource": "shewchuk-robust",
+  "draftedBy": "ai",
+  "summary": "Every double is exactly an integer times a power of two. Scale all six coordinates by the same power of two, compute the determinant with big integers, and take its sign. No rounding happens anywhere.",
+  "intuition": [
+    "Exact arithmetic removes the problem at its source: every test answers correctly, so the algorithm built on it behaves as on paper [@shewchuk-robust|1].",
+    "The cost is speed. Shewchuk reports that implementations slowed by factors of ten or more because of exact arithmetic are common [@shewchuk-robust|1]."
+  ],
+  "complexity": {
+    "time": "O(1) for fixed-size inputs, but with big-integer work on every call",
+    "space": "O(1)",
+    "reasoning": "The integers can have a few hundred bits when coordinates have very different magnitudes, and every call pays for that, even when the answer is obvious."
+  },
+  "guarantee": "Always correct for any finite double coordinates.",
+  "exact": true,
+  "ease": "Easy with BigInt, harder without",
+  "chooseWhen": "Correctness matters more than speed, or as the fallback inside a filtered test.",
+  "worksWell": [
+    {
+      "text": "Kettner's near-degenerate example: 0 wrong answers in the 256-position sign map, where plain floating point gets 114 wrong.",
+      "preset": "kettner-a",
+      "compare": ["float-naive"]
+    },
+    {
+      "text": "It finds the correct side, left, where plain floating point says right.",
+      "preset": "sign-flip",
+      "compare": ["float-naive"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It pays for exact arithmetic on every call: 257 big-integer evaluations for this easy case, where the filtered test needs none.",
+      "preset": "clear",
+      "compare": ["filtered"]
+    }
+  ],
+  "correctness": "A double is m · 2^e with integer m. Multiplying all six coordinates by the same power of two multiplies the determinant by a positive number, so its sign is unchanged, and the scaled determinant is a whole number that big-integer arithmetic computes exactly.",
+  "history": "Exact geometric computation is the approach taken by the LEDA, CGAL and CORE libraries [@kettner-classroom|7].",
+  "learnMore": [
+    { "source": "shewchuk-robust", "locator": "section 1" },
+    { "source": "kettner-classroom", "locator": "section 7" }
+  ]
+}

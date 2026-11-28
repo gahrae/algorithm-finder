@@ -1,0 +1,37 @@
+{
+  "id": "hausdorff-brute",
+  "problem": "shape-similarity",
+  "name": "Hausdorff distance (all pairs)",
+  "primarySource": "mcgill-hausdorff",
+  "draftedBy": "ai",
+  "summary": "For every point, find its nearest point on the other shape. The Hausdorff distance is the worst of those nearest distances.",
+  "intuition": [
+    "Two shapes are close in the Hausdorff sense when every point of either one is close to some point of the other. It is the furthest anyone can be forced to travel from one set to reach the other [@wiki-hausdorff-distance].",
+    "The distance from A to B and the distance from B to A are usually different, so the symmetric version takes the larger of the two [@mcgill-hausdorff|2. What is Hausdorff distance?].",
+    "This version works on the vertices only, as Shapely's discrete Hausdorff distance does by default [@shapely-hausdorff]."
+  ],
+  "complexity": {
+    "time": "O(nm)",
+    "space": "O(nm) here, O(1) if the table is not kept",
+    "reasoning": "One distance for every pair of a vertex of A and a vertex of B. The brute force algorithm on point sets runs in O(nm) time [@mcgill-hausdorff|2. What is Hausdorff distance?]. This version keeps the whole table so it can read both directions from one pass."
+  },
+  "guarantee": "Exact for the two vertex sets. For the full curves (every point along the edges) it is only an approximation.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Small inputs, or as the reference answer to check a faster method against.",
+  "worksWell": [
+    { "text": "Small, similar shapes: 100 distance computations for two 10-point waves, and the answer (69.4) is exact for the vertex sets.", "preset": "similar" }
+  ],
+  "fallsShort": [
+    { "text": "It ignores order. The same path walked the other way scores only 20, while the discrete Fréchet distance, which follows the order, is 480.4. A small Hausdorff distance with a large Fréchet distance is possible in general [@wiki-frechet-distance|Formal definition].", "preset": "reversed", "compare": ["discrete-frechet"] },
+    { "text": "One stray point decides the whole answer: moving a single vertex of B away gives 198.3, because the distance is the worst case over all points.", "preset": "outlier" },
+    { "text": "Vertices only. On two parallel lines 40 apart with staggered vertices it reports 107.7. Splitting the edges into short pieces brings the value down to 40, which is why Shapely offers a densify option [@shapely-hausdorff].", "preset": "sparse" },
+    { "text": "On two 120-point waves it computes all 14,400 distances, against 4,025 for the early-break version.", "preset": "large-similar", "compare": ["hausdorff-early-break"] }
+  ],
+  "correctness": "The definition is the larger of two values: the largest distance from a point of A to its nearest point of B, and the same from B to A [@wiki-hausdorff-distance|Definition]. With every pairwise distance in the table, the nearest point of the other set is found by scanning a row or a column, so both values are computed exactly.",
+  "history": "Felix Hausdorff introduced the distance in his 1914 book Grundzüge der Mengenlehre, though a close relative appeared in Maurice Fréchet's 1906 thesis [@wiki-hausdorff-distance]. In computer vision it is used to find a template in an image after edge detection [@wiki-hausdorff-distance|Applications].",
+  "learnMore": [
+    { "source": "mcgill-hausdorff", "locator": "sections 2 and 3" },
+    { "source": "wiki-hausdorff-distance" }
+  ]
+}

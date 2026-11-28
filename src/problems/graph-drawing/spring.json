@@ -1,0 +1,64 @@
+{
+  "id": "spring",
+  "problem": "graph-drawing",
+  "name": "Eades's spring embedder",
+  "primarySource": "kobourov-force",
+  "draftedBy": "ai",
+  "summary": "Replace each edge by a spring and let vertices that are not neighbours repel each other. Move every vertex a little along the total force on it, 100 times.",
+  "intuition": [
+    "Eades's description: vertices are steel rings and edges are springs; place them somewhere, let go, and the system moves to a state of minimal energy [@kobourov-force|Spring Systems and Electrical Forces].",
+    "The springs are logarithmic, c₁·log(d/c₂), because ordinary linear springs are too strong when vertices are far apart, and non-adjacent vertices repel with c₃/d². The suggested constants are c₁ = 2, c₂ = 1, c₃ = 1, with each move 0.1 times the force, for 100 rounds [@kobourov-force|Spring Systems and Electrical Forces]. This page uses exactly those."
+  ],
+  "complexity": {
+    "time": "O(V² + E) per round",
+    "space": "O(V)",
+    "reasoning": "Each round computes a spring force per edge and a repulsion per pair of vertices; 100 rounds in all. Force-directed methods are often considered cubic overall, because the number of rounds needed tends to grow with n [@wiki-force-directed]."
+  },
+  "guarantee": "A heuristic: no promise about crossings. It settles at a local minimum of the energy near where it starts [@wiki-force-directed].",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "Small graphs, especially when you already have a rough drawing to tidy.",
+  "worksWell": [
+    {
+      "text": "Tangled grid: 0 crossings and very even street lengths (spread 6%, against 20% for Fruchterman–Reingold).",
+      "preset": "grid",
+      "compare": [
+        "fruchterman-reingold"
+      ]
+    },
+    {
+      "text": "Tangled tree: 0 crossings, where Fruchterman–Reingold leaves 1.",
+      "preset": "tree",
+      "compare": [
+        "fruchterman-reingold"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Two dense groups of five: 8 crossings remain, against 6 for Fruchterman–Reingold. Nothing in the spring model aims at fewer crossings.",
+      "preset": "groups",
+      "compare": [
+        "fruchterman-reingold"
+      ]
+    },
+    {
+      "text": "On the cube it stops with 2 crossings and a spread of 18%; Fruchterman–Reingold also has 2 crossings but evener edges (9%).",
+      "preset": "cube",
+      "compare": [
+        "fruchterman-reingold"
+      ]
+    }
+  ],
+  "correctness": "There is no correctness to prove: the method moves each vertex down its local energy gradient and stops after a fixed number of rounds, which damping cannot guarantee is a true minimum [@wiki-force-directed].",
+  "history": "Peter Eades introduced the combination of attraction along edges and repulsion between vertices in 1984 [@wiki-force-directed], for graphs of up to about 30 vertices drawn on plotters and screens [@kobourov-force|Spring Systems and Electrical Forces]. Force-directed drawing goes back further, to Tutte's 1963 barycentric method [@wiki-force-directed].",
+  "learnMore": [
+    {
+      "source": "kobourov-force",
+      "locator": "Spring Systems and Electrical Forces"
+    },
+    {
+      "source": "wiki-force-directed"
+    }
+  ]
+}

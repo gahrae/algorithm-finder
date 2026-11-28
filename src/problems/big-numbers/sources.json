@@ -1,0 +1,38 @@
+{
+  "skiena-repo-bignum": {
+    "title": "Arbitrary-Precision Arithmetic",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Arbitrary-Precision_Arithmetic.html",
+    "free": true,
+    "kind": "web"
+  },
+  "erickson-intro": {
+    "title": "Chapter 0: Introduction",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/00-intro.pdf",
+    "free": true,
+    "kind": "book-chapter",
+    "note": "Lattice (schoolbook) multiplication and its O(mn) running time."
+  },
+  "erickson-recursion": {
+    "title": "Chapter 1: Recursion",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/01-recursion.pdf",
+    "free": true,
+    "kind": "book-chapter",
+    "note": "Covers mergesort and quicksort, with their analysis."
+  },
+  "wiki-karatsuba": { "title": "Karatsuba algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Karatsuba_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-multiplication-algorithm": { "title": "Multiplication algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Multiplication_algorithm", "free": true, "kind": "encyclopedia" },
+  "wiki-bignum": { "title": "Arbitrary-precision arithmetic", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Arbitrary-precision_arithmetic", "free": true, "kind": "encyclopedia" },
+  "cp-big-integer": { "title": "Arbitrary-Precision Arithmetic", "authors": "cp-algorithms", "url": "https://cp-algorithms.com/algebra/big-integer.html", "free": true, "kind": "web" },
+  "gmp-mul": { "title": "Multiplication Algorithms (GNU MP manual, 15.1)", "authors": "The GMP project", "url": "https://gmplib.org/manual/Multiplication-Algorithms", "free": true, "kind": "docs" },
+  "gmp-karatsuba": { "title": "Karatsuba Multiplication (GNU MP manual, 15.1.2)", "authors": "The GMP project", "url": "https://gmplib.org/manual/Karatsuba-Multiplication", "free": true, "kind": "docs" },
+  "mdn-bigint": { "title": "BigInt", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt", "free": true, "kind": "docs" },
+  "bignumber-js": { "title": "bignumber.js", "authors": "Michael Mclaughlin", "url": "https://github.com/MikeMcl/bignumber.js", "free": true, "kind": "software" }
+}

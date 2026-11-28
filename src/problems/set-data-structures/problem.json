@@ -1,0 +1,82 @@
+{
+  "id": "set-data-structures",
+  "name": "Set data structures",
+  "short": "Set data structures",
+  "family": "data-structures",
+  "catalogueId": "Set_Data_Structures",
+  "summary": "Represent a collection of sets so you can test membership and combine sets quickly. This page covers the most common case: sets that never overlap and are merged over time (union-find).",
+  "statement": {
+    "input": "Elements 0 to n − 1, each starting in a set of its own, and a sequence of operations: union p q (merge the sets holding p and q) and find p q (are p and q in the same set?).",
+    "output": "The answer to each find, and whether each union merged two different sets."
+  },
+  "primarySource": "skiena-repo-set-ds",
+  "draftedBy": "ai",
+  "aka": ["union-find", "disjoint-set", "disjoint set union", "DSU", "merge-find set", "set partition", "equivalence classes"],
+  "phrasings": [
+    "group items that are connected",
+    "check whether two computers are on the same network",
+    "merge accounts that share an email address",
+    "find clusters as links are added",
+    "detect when adding an edge would make a cycle"
+  ],
+  "cues": [
+    "Every element is in **exactly one** group, and groups only ever **merge**. That is union-find, the case this page runs.",
+    "If sets can overlap, or you need intersections and differences, use bit vectors (for a small fixed universe) or sorted lists or hash sets [@skiena-repo-set-ds].",
+    "If order matters inside a group, it is a string or list, not a set [@skiena-repo-set-ds]."
+  ],
+  "intro": [
+    "Skiena separates general subsets of a fixed universe, best stored as bit vectors or as dictionaries holding just the members, from other kinds of collections [@skiena-repo-set-ds]. A very common special case is a partition: a collection of non-overlapping sets that get merged, which a disjoint-set (union-find) structure handles [@wiki-disjoint-set].",
+    "The simple methods make either merging or finding slow, in the worst case linear. Weighting the merges keeps every find within lg n steps, and adding path compression makes operations nearly constant time on average [@algs4-uf|Union-find cost model] [@cp-dsu|Union by size / rank]."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "For general sets use the built-in Set, which now has union, intersection and difference methods [@mdn-set]. For union-find, mnemonist's StaticDisjointSet works on elements numbered from 0 [@mnemonist-disjoint-set], or write the twenty lines yourself." },
+    { "when": "Union-find in general", "use": "path-compression", "why": "Nearly constant amortised time per operation: O(α(n)) [@cp-dsu|Union by size / rank]." },
+    { "when": "You want a worst-case bound on every single operation", "use": "weighted-quick-union", "why": "No tree is ever taller than lg n, so no find costs more than about 2 lg n accesses [@algs4-uf|Union-find cost model]." },
+    { "when": "A small number of elements, few merges, many questions", "use": "quick-find", "why": "Each question is one comparison of two labels [@algs4-uf|Union-find cost model]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "unions", "text": "How often do sets merge, compared with same-set questions?", "options": [
+        { "value": "few", "label": "Rarely; mostly questions" },
+        { "value": "many", "label": "Often" }
+      ] },
+      { "id": "size", "text": "How many elements?", "options": [
+        { "value": "small", "label": "A few dozen" },
+        { "value": "large", "label": "Thousands or more" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "unions": "few", "size": "small" }, "use": "quick-find", "reason": "With few merges on few elements, the linear-time unions don't matter and every question is one comparison [@algs4-uf|Union-find cost model]." },
+      { "if": {}, "use": "path-compression", "reason": "Union by size with path compression takes nearly constant amortised time per operation [@cp-dsu|Union by size / rank]." }
+    ]
+  },
+  "related": [
+    { "type": "used-inside", "target": "Minimum_Spanning_Tree", "note": "Kruskal's algorithm uses union-find to tell whether an edge would join two trees or close a cycle [@wiki-disjoint-set]." },
+    { "type": "related", "target": "Connected_Components", "note": "Union-find tracks the connected components of a graph as edges are added [@algs4-uf|Dynamic connectivity]." },
+    { "type": "related", "target": "Graph_Data_Structures", "note": "Listed as related by Skiena's repository [@skiena-repo-set-ds]." },
+    { "type": "related", "target": "Set_Cover", "note": "Listed as related by Skiena's repository [@skiena-repo-set-ds]." },
+    { "type": "related", "target": "Generating_Partitions", "note": "Listed as related by Skiena's repository [@skiena-repo-set-ds]." }
+  ],
+  "libraries": [
+    { "name": "Set", "lang": "JavaScript (built in)", "source": "mdn-set", "note": "General sets of any values, with union, intersection and difference methods [@mdn-set]." },
+    { "name": "mnemonist (StaticDisjointSet)", "lang": "JavaScript", "source": "mnemonist-disjoint-set", "note": "Union-find over a fixed range of indices starting at 0 [@mnemonist-disjoint-set]." }
+  ],
+  "workedExample": {
+    "title": "When union-find trees grow tall",
+    "steps": [
+      "**Situation.** You track which of 16 machines can reach each other, and machine 0 is connected to each of the others in turn.",
+      "**Run.** [#chain|Load the chain of unions|quick-union,weighted-quick-union]. Plain quick-union ends with a tree of height 15 and 367 array accesses.",
+      "**Why.** Quick-union always links the first tree's root under the second's. Here the growing set is always the first, so each union adds a level, and finds cost 1 plus twice the depth [@algs4-uf|Union-find cost model].",
+      "**Fix.** Weighted quick-union links the smaller tree under the larger, which keeps every depth below lg n [@algs4-uf|Union-find cost model]. Its tallest tree has height 1 and it makes 89 accesses.",
+      "**Going further.** [#deep-finds|Many finds on the tallest trees weighting allows|weighted-quick-union,path-compression]: path compression flattens the paths it walks, ending at height 2 instead of 5 and using 535 accesses instead of 595."
+    ]
+  },
+  "learnMore": [
+    { "source": "algs4-uf" },
+    { "source": "cp-dsu" },
+    { "source": "wiki-disjoint-set" },
+    { "source": "skiena-repo-set-ds" },
+    { "source": "skiena-adm", "locator": "catalogue entry on set data structures" },
+    { "source": "clrs", "locator": "chapter 21" }
+  ]
+}

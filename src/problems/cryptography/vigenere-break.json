@@ -1,0 +1,35 @@
+{
+  "id": "vigenere-break",
+  "problem": "cryptography",
+  "name": "Breaking Vigenère (coincidence index, then frequencies)",
+  "primarySource": "wiki-vigenere-cipher",
+  "draftedBy": "ai",
+  "summary": "Guess the key length by splitting the ciphertext into columns and measuring how English-like their letter counts are. Then break each column as a Caesar cipher.",
+  "intuition": [
+    "If the key has length L, every L-th letter was shifted by the same key letter, so the ciphertext is L interleaved Caesar ciphers [@wiki-vigenere-cipher|Cryptanalysis].",
+    "The index of coincidence is the chance that two letters picked from a column are equal: about 0.067 for English and 0.038 for random letters. Splitting the ciphertext into L columns and averaging this index for each L, the right length scores highest [@wiki-vigenere-cipher|Friedman test].",
+    "Multiples of the right length score just as high, so this version takes the shortest length within 10% of the best. Each column is then broken by matching its letter counts to English [@wiki-vigenere-cipher|Frequency analysis]."
+  ],
+  "complexity": {
+    "time": "O(n · Lmax + 26² · Lmax)",
+    "space": "O(n)",
+    "reasoning": "For each candidate length up to Lmax (12 here), every letter is counted once. Breaking the chosen columns costs 26 scores of 26 letters each."
+  },
+  "guarantee": "Usually works when the message is many times longer than the keyword. Fails on short messages and on keys longer than it tries.",
+  "exact": false,
+  "ease": "Moderate",
+  "chooseWhen": "You have a Vigenère ciphertext without the key, or want to see why repeating keys are weak.",
+  "worksWell": [
+    { "text": "A 250-letter paragraph encrypted with LEMON: the attack finds the length 5, then the keyword LEMON, and recovers the text.", "preset": "paragraph" }
+  ],
+  "fallsShort": [
+    { "text": "ATTACK AT DAWN is too short: with 12 letters the columns hold two or three letters each, and the attack guesses HEBKW.", "preset": "attack-at-dawn" },
+    { "text": "An 18-letter keyword is longer than the 12 lengths tried, so it fails (guessing CSNXTO). Even with more lengths, each column would hold only about 14 letters.", "preset": "long-key" }
+  ],
+  "correctness": "With the right length, each column is a single Caesar cipher of English-like text, so its index of coincidence is close to English's and its best shift is the key letter. Both steps are statistical, so they become reliable only as the columns get longer; Wikipedia notes the estimate's accuracy increases with the length of the text [@wiki-vigenere-cipher|Friedman test].",
+  "history": "Friedrich Kasiski published the first general attack in 1863. William Friedman introduced the index of coincidence test in the 1920s [@wiki-vigenere-cipher|Cryptanalysis].",
+  "learnMore": [
+    { "source": "wiki-vigenere-cipher", "locator": "Cryptanalysis" },
+    { "source": "wiki-frequency-analysis" }
+  ]
+}

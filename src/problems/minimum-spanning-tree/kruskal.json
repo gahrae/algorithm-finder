@@ -1,0 +1,47 @@
+{
+  "id": "kruskal",
+  "problem": "minimum-spanning-tree",
+  "name": "Kruskal's algorithm",
+  "primarySource": "erickson-mst",
+  "draftedBy": "ai",
+  "summary": "Look at the edges from lightest to heaviest and keep each one that joins two pieces not yet connected.",
+  "intuition": [
+    "Every vertex starts as a tree of its own. Taking the edges in order of weight, an edge whose ends lie in different trees is the lightest way to join them, so it is safe to add; an edge inside one tree would close a cycle and is skipped [@erickson-mst|Kruskal's Algorithm].",
+    "The only question it ever asks is \"are these two vertices already connected?\", which a union-find (disjoint-set) structure answers in nearly constant amortised time [@erickson-mst|Kruskal's Algorithm]."
+  ],
+  "complexity": {
+    "time": "O(E log V)",
+    "space": "O(V + E)",
+    "reasoning": "Sorting the edges takes O(E log E) = O(E log V). After that, the union-find work is O(E + V log V) even with a simple structure, so the sort dominates [@erickson-mst|Kruskal's Algorithm]. Wikipedia makes the same point: the running time is dominated by sorting the edges [@wiki-kruskal]."
+  },
+  "guarantee": "Exact. With equal weights there can be several minimum trees; it returns one of them.",
+  "exact": true,
+  "ease": "Easy (with union-find)",
+  "chooseWhen": "You have a list of edges, the graph may be in several pieces, or you want the simplest correct code.",
+  "weights": "Any, including negative",
+  "worksWell": [
+    {
+      "text": "A graph in several pieces: it returns a minimum spanning forest, one tree per piece, with no extra work [@wiki-kruskal].",
+      "preset": "islands"
+    },
+    {
+      "text": "It can stop as soon as the tree has V − 1 edges. On 10 sites it looked at only 11 of the 45 sorted edges, while lazy Prim took all 45 out of its queue.",
+      "preset": "complete",
+      "compare": ["prim"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It must sort every edge before it starts, even the 34 it never looks at on this graph. On large dense graphs that sort is the main cost [@erickson-mst|Kruskal's Algorithm].",
+      "preset": "complete"
+    }
+  ],
+  "correctness": "Because edges arrive in increasing order, an edge whose ends are in different trees is the lightest edge leaving either tree, so it belongs to the minimum spanning tree (the cut property). An edge inside one tree would close a cycle, so it can never be added [@erickson-mst|Kruskal's Algorithm]. Ties need no special care: any consistent order of equal edges gives a minimum tree [@erickson-mst|Distinct Edge Weights].",
+  "history": "Joseph Kruskal published it in 1956, and Loberman and Weinberger rediscovered it in 1957 [@wiki-kruskal]. Kruskal was working from a translation of Borůvka's 1926 paper, which he found \"unnecessarily elaborate\" [@erickson-mst|Kruskal's Algorithm].",
+  "learnMore": [
+    { "source": "erickson-mst", "locator": "Kruskal's Algorithm" },
+    { "source": "algs4-mst" },
+    { "source": "wiki-kruskal" },
+    { "source": "clrs", "locator": "section 23.2" }
+  ]
+}

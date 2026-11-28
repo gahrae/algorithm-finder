@@ -1,0 +1,65 @@
+{
+  "id": "gnp",
+  "problem": "generating-graphs",
+  "name": "G(n, p): flip a coin for every pair",
+  "primarySource": "wiki-erdos-renyi",
+  "draftedBy": "ai",
+  "summary": "Go through every pair of vertices and add the edge with probability p, independently of all the others.",
+  "intuition": [
+    "Each possible edge gets its own biased coin. That independence makes the model easy to analyse: the number of edges averages n(n − 1)p/2, and each vertex's degree follows a binomial distribution [@wiki-erdos-renyi|Properties of G(n, p)].",
+    "The number of edges is itself random, so two runs with the same n and p usually differ in size."
+  ],
+  "complexity": {
+    "time": "O(n²)",
+    "space": "O(n + m)",
+    "reasoning": "One random number for each of the n(n − 1)/2 pairs, whatever p is. Libraries offer a sparse version that skips straight to the next edge and runs in O(m + n) [@graphology-generators]."
+  },
+  "guarantee": "Exactly the G(n, p) distribution: each edge present with probability p, independently [@wiki-erdos-renyi|Definition].",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "You want the standard random graph, with edges independent and equally likely.",
+  "worksWell": [
+    {
+      "text": "Above the connectivity threshold it is almost always connected: with n = 30 and p = 0.2 it was connected for 195 of seeds 1 to 200. The threshold is ln n / n, about 0.113 here [@wiki-erdos-renyi|Properties of G(n, p)].",
+      "preset": "connected"
+    },
+    {
+      "text": "Degrees vary but stay balanced: on 60 vertices with p = 0.05 the largest degree is 7, against an average of 3.4.",
+      "preset": "large"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Below the threshold it is almost always disconnected: with n = 30 and p = 0.06 it was connected for only 1 of 200 seeds. Seed 1 gives 4 pieces. A random tree is always connected.",
+      "preset": "sparse",
+      "compare": [
+        "prufer-tree"
+      ]
+    },
+    {
+      "text": "The edge count is not fixed: 12 vertices with p = 0.25 expect 16.5 edges, and seed 1 gives 18. G(n, m) gives exactly the number asked for.",
+      "preset": "small",
+      "compare": [
+        "gnm"
+      ]
+    },
+    {
+      "text": "It draws one random number per pair even when few edges result: 1,770 numbers for 102 edges on 60 vertices.",
+      "preset": "large",
+      "compare": [
+        "gnm"
+      ]
+    }
+  ],
+  "correctness": "Every pair is visited once and included with probability p using a fresh random number, so the edges are independent and each has probability p, which is the definition of G(n, p) [@wiki-erdos-renyi|Definition].",
+  "history": "This model was first introduced by Edgar Gilbert in 1959, in a paper on the connectivity threshold; Erdős and Rényi introduced G(n, m) in the same year [@wiki-erdos-renyi|History].",
+  "learnMore": [
+    {
+      "source": "wiki-erdos-renyi"
+    },
+    {
+      "source": "graphology-generators",
+      "locator": "Erdos-Renyi"
+    }
+  ]
+}

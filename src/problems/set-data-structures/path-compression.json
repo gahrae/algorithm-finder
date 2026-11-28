@@ -1,0 +1,30 @@
+{
+  "id": "path-compression",
+  "problem": "set-data-structures",
+  "name": "Weighted quick-union with path compression",
+  "primarySource": "algs4-uf",
+  "draftedBy": "ai",
+  "summary": "Weighted quick-union, plus one extra step: after each find, point every element on the path straight at the root.",
+  "intuition": [
+    "Ideally every element would link directly to its root. Rather than paying to keep it that way, make the elements a find has just walked over point at the root, since the walk has already found it [@algs4-uf|Weighted quick-union with path compression].",
+    "Each find costs a little more, but later finds on the same elements become almost free, and the trees stay nearly flat."
+  ],
+  "complexity": {
+    "time": "O(α(n)) amortised per operation, where α is the inverse Ackermann function",
+    "space": "O(n)",
+    "reasoning": "With both union by size and path compression, a sequence of operations takes O(α(n)) amortised time each, and α(n) grows so slowly that it does not exceed 4 for any reasonable n [@cp-dsu|Union by size / rank]. Tarjan proved this bound in 1975 [@wiki-disjoint-set|History]."
+  },
+  "guarantee": "Exact, with nearly constant amortised time.",
+  "exact": true,
+  "ease": "Easy (two extra lines in find)",
+  "chooseWhen": "The standard choice for union-find, for example in Kruskal's minimum spanning tree algorithm.",
+  "worksWell": [
+    { "text": "Repeated finds on deep trees: they flatten as it goes, so the tallest tree ends at height 2 instead of 5, and the total is 535 accesses against 595 without compression.", "preset": "deep-finds", "compare": ["weighted-quick-union"] }
+  ],
+  "fallsShort": [
+    { "text": "On small, shallow inputs the second pass costs more than it saves: 314 accesses against 265 for weighted quick-union alone. Its advantage grows with many operations on large sets.", "preset": "random", "compare": ["weighted-quick-union"] }
+  ],
+  "correctness": "Compression only re-points elements to the root of the tree they are already in, so it never changes which set an element belongs to; it only shortens future walks.",
+  "history": "Hopcroft and Ullman bounded the time of these disjoint-set forests in 1973, and Robert Tarjan proved the tight inverse-Ackermann bound in 1975 [@wiki-disjoint-set|History].",
+  "learnMore": [{ "source": "algs4-uf" }, { "source": "cp-dsu" }, { "source": "wiki-disjoint-set", "locator": "Time complexity" }]
+}

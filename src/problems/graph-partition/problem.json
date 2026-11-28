@@ -1,0 +1,85 @@
+{
+  "id": "graph-partition",
+  "name": "Graph partition",
+  "short": "Graph partition",
+  "family": "graph-hard",
+  "catalogueId": "Graph_Partition",
+  "inputKind": "graph",
+  "summary": "Split the vertices of a graph into two halves of equal size so that as few edges as possible run between the halves.",
+  "statement": {
+    "input": "An undirected graph.",
+    "output": "A split of the vertices into two sides whose sizes differ by at most one, cutting as few edges as possible (minimum bisection)."
+  },
+  "primarySource": "skiena-repo-graph-partition",
+  "draftedBy": "ai",
+  "aka": ["minimum bisection", "balanced partition", "graph bisection", "balanced cut", "k-way partitioning", "min-cut with balance"],
+  "phrasings": [
+    "split a network into two equal halves with the fewest links between them",
+    "divide work between two processors so they talk to each other as little as possible",
+    "place circuit components on two boards with the fewest wires between boards",
+    "break a big graph into chunks for storage or parallel processing",
+    "cut a mesh into equal parts for a parallel simulation",
+    "split a team in two so that the fewest working relationships are separated"
+  ],
+  "cues": [
+    "The halves must be **balanced** (equal or nearly equal size). Without that, the best cut is usually tiny and lopsided, and the problem becomes much easier [@wiki-graph-partition|Why partitioning requires balance].",
+    "You are minimising **edges between** the groups, not maximising them. Maximising them is max cut, a different problem.",
+    "If the number and sizes of groups are not fixed and you want natural communities, that is clustering or community detection [@wiki-graph-partition|Comparison with clustering].",
+    "If you need more than two parts, the usual approach is to bisect repeatedly or use a multilevel partitioner [@wiki-graph-partition|Multi-level methods]."
+  ],
+  "intro": [
+    "Skiena notes that graph partitioning comes up as a first step in divide-and-conquer algorithms, where pieces of equal size are wanted, and when a huge graph must be split into chunks for storage or drawing [@skiena-repo-graph-partition]. Balance comes from the application: each part is a processor, a circuit board or a disk page with limited capacity [@wiki-graph-partition|Why partitioning requires balance].",
+    "Minimum bisection is NP-complete, and balanced partitioning is hard even to approximate within any finite factor, so practical tools rely on heuristics [@wiki-graph-partition|Problem complexity]. The classic local method is Kernighan–Lin, which improves a starting split by swapping pairs. The classic global method is spectral bisection, which reads a split off an eigenvector of the graph [@wiki-graph-partition|Graph partition methods].",
+    "Without the balance requirement, the smallest cut separating two chosen vertices can be found exactly with a maximum flow [@erickson-maxflow|The Maxflow-Mincut Theorem]. The playground compares both heuristics with an exhaustive search on graphs of up to 20 vertices."
+  ],
+  "recommendations": [
+    { "when": "Up to about 20 vertices, or to check a heuristic", "use": "brute-force", "why": "Tries every balanced split; exact but exponential." },
+    { "when": "A good split fast, or improving an existing split", "use": "kernighan-lin", "why": "Swaps pairs while that reduces the cut; a pass can accept bad swaps on the way to a better split [@wiki-kernighan-lin]." },
+    { "when": "A split that reflects the overall shape, without a starting guess", "use": "spectral", "why": "Uses the Fiedler vector of the Laplacian [@wiki-graph-partition|Fiedler eigenvalue and eigenvector]; a good start for Kernighan–Lin." },
+    { "when": "Large graphs, or more than two parts", "use": null, "why": "Use a multilevel partitioner such as METIS: it shrinks the graph, partitions the small version, then maps it back and refines it [@wiki-graph-partition|Multi-level methods] [@metis]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "n", "text": "How many vertices?", "options": [
+        { "value": "small", "label": "Up to about 20" },
+        { "value": "medium", "label": "Up to a few thousand" },
+        { "value": "large", "label": "More" }
+      ] },
+      { "id": "start", "text": "Do you already have a reasonable split?", "options": [
+        { "value": "yes", "label": "Yes, I want to improve it" },
+        { "value": "no", "label": "No" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "n": "small" }, "use": "brute-force", "reason": "At this size the exact answer costs at most about 92,000 splits." },
+      { "if": { "n": "large" }, "use": null, "reason": "Use a multilevel tool such as METIS, built for large graphs [@wiki-graph-partition|Multi-level methods] [@metis]." },
+      { "if": { "start": "yes" }, "use": "kernighan-lin", "reason": "A local method: it improves the split it is given [@wiki-kernighan-lin]." },
+      { "if": {}, "use": "spectral", "reason": "A global method that needs no starting split [@wiki-graph-partition|Graph partition methods]; follow it with Kernighan–Lin to polish the result." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Network_Flow", "note": "Without the balance constraint, the cheapest cut separating two given vertices equals the maximum flow between them, and can be found exactly [@erickson-maxflow|The Maxflow-Mincut Theorem]." },
+    { "type": "related", "target": "Edge_and_Vertex_Connectivity", "note": "The fewest edges whose removal disconnects the graph, with no balance requirement. Listed as related by Skiena's repository [@skiena-repo-graph-partition]." },
+    { "type": "related", "target": "Graph_Data_Structures", "note": "Partitioning a huge graph into pieces is a way to store it so that related vertices sit together [@skiena-repo-graph-partition]." },
+    { "type": "related", "target": "Planarity_Detection_and_Embedding", "note": "Listed as related by Skiena's repository [@skiena-repo-graph-partition]." }
+  ],
+  "libraries": [
+    { "name": "METIS", "lang": "C", "source": "metis", "note": "Multilevel graph partitioning from the Karypis lab; its parallel version ParMetis is rated 9 by Skiena's repository [@skiena-repo-graph-partition]. We did not find a maintained JavaScript library for this problem." },
+    { "name": "NetworkX kernighan_lin_bisection", "lang": "Python", "source": "networkx-kernighan-lin", "note": "A variant of Kernighan–Lin that moves single vertices, alternating sides to keep the halves balanced [@networkx-kernighan-lin]." }
+  ],
+  "workedExample": {
+    "title": "Two servers, one social graph",
+    "steps": [
+      "**Situation.** Twelve users must be stored on two servers, six each. Every friendship between users on different servers costs a network call whenever they interact.",
+      "**Recognise.** Equal halves, fewest edges between them: minimum bisection, the balanced graph partition problem [@wiki-graph-partition|Problem].",
+      "**Run.** [#two-clusters|Load the twelve users|brute-force,kernighan-lin]. The users were listed in an awkward order, so the starting split cuts 13 friendships. Kernighan–Lin swaps 3 pairs and reaches 2, which brute force confirms is the best possible.",
+      "**Compare the two heuristics.** [#kl-stuck|Load network A|kernighan-lin,spectral]. Here Kernighan–Lin can't improve its start (10 cut edges), while spectral bisection finds 6. [#spectral-miss|Network B|kernighan-lin,spectral] shows the opposite: 4 against 8.",
+      "**Lesson.** The two methods fail in different places, so in practice they are combined, and large tools add a multilevel scheme on top [@wiki-graph-partition|Multi-level methods]."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-graph-partition" },
+    { "source": "wiki-kernighan-lin" },
+    { "source": "skiena-adm", "locator": "catalogue entry on graph partition" }
+  ]
+}

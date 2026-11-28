@@ -1,0 +1,38 @@
+{
+  "id": "matching",
+  "problem": "vertex-cover",
+  "name": "Maximal matching (2-approximation)",
+  "primarySource": "erickson-approx",
+  "draftedBy": "ai",
+  "summary": "Go through the edges. Whenever an edge has neither end in the cover yet, put both ends in. The result is never more than twice the smallest cover.",
+  "intuition": [
+    "The edges it takes share no vertex: they form a maximal matching. Every cover, including the best one, must contain at least one end of each of those edges, so the best cover has at least as many vertices as there are matching edges. This method takes two per edge [@wiki-vertex-cover|Approximate evaluation].",
+    "Erickson calls it an obviously stupid heuristic that turns out to be a 2-approximation, and essentially the best polynomial-time approximation algorithm known [@erickson-approx|Vertex Cover Redux].",
+    "The number of matching edges is also a free lower bound on the optimum, which tells you how far off any cover could be."
+  ],
+  "complexity": {
+    "time": "O(n + m)",
+    "space": "O(n)",
+    "reasoning": "One pass over the edges, with a constant-time check of both ends."
+  },
+  "guarantee": "At most twice the optimum, on every graph [@wiki-vertex-cover|Approximate evaluation]. No polynomial-time algorithm with a better constant factor is known, and under the unique games conjecture none exists [@wiki-vertex-cover|Inapproximability].",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "You need a written bound on quality, or a lower bound to judge another answer by, and speed matters more than size.",
+  "worksWell": [
+    { "text": "It proves a lower bound for free. On the 30-vertex network it picks 13 edges that share no vertex, so no cover can have fewer than 13 vertices. The true minimum is 16.", "preset": "network", "compare": ["branch-and-bound"] },
+    { "text": "The factor of 2 holds on every input, including the trap graph that fools the greedy method; it never needs to look at degrees.", "preset": "greedy-trap", "compare": ["greedy-degree"] }
+  ],
+  "fallsShort": [
+    { "text": "A graph with a perfect matching makes it take every vertex: all 6 of K(3,3), whose smallest cover has 3 [@wiki-vertex-cover|Examples].", "preset": "k33", "compare": ["branch-and-bound"] },
+    { "text": "In practice it is often far from the optimum: 26 vertices on the 30-vertex network, where the greedy method finds the minimum, 16.", "preset": "network", "compare": ["greedy-degree"] },
+    { "text": "A star: it takes the hub and one leaf, 2 vertices, when the hub alone covers every edge.", "preset": "star", "compare": ["greedy-degree"] }
+  ],
+  "correctness": "If some edge were left uncovered, neither of its ends was taken, so it could have joined the matching, which contradicts the pass over all edges. Each matching edge needs one of its ends in any cover and the matching edges share no ends, so the optimum is at least the number of matching edges, and the result is exactly twice that number [@wiki-vertex-cover|Approximate evaluation].",
+  "history": "Wikipedia says this algorithm was discovered independently by Fanica Gavril and Mihalis Yannakakis [@wiki-vertex-cover|Approximate evaluation].",
+  "learnMore": [
+    { "source": "erickson-approx", "locator": "Vertex Cover Redux" },
+    { "source": "wiki-vertex-cover", "locator": "Approximate evaluation" },
+    { "source": "clrs", "locator": "section 35.1" }
+  ]
+}

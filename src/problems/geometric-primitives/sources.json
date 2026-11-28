@@ -1,0 +1,51 @@
+{
+  "skiena-repo-robust-primitives": {
+    "title": "Robust Geometric Primitives",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Robust_Geometric_Primitives.html",
+    "free": true,
+    "kind": "web"
+  },
+  "shewchuk-robust": {
+    "title": "Adaptive Precision Floating-Point Arithmetic and Fast Robust Geometric Predicates",
+    "authors": "Jonathan Richard Shewchuk",
+    "year": 1997,
+    "in": "Discrete & Computational Geometry 18(3)",
+    "url": "https://people.eecs.berkeley.edu/~jrs/papers/robustr.pdf",
+    "free": true,
+    "kind": "paper"
+  },
+  "shewchuk-predicates-page": {
+    "title": "Fast Robust Predicates for Computational Geometry",
+    "authors": "Jonathan Richard Shewchuk",
+    "url": "https://www.cs.cmu.edu/~quake/robust.html",
+    "free": true,
+    "kind": "web",
+    "note": "The C code and a summary of the paper."
+  },
+  "kettner-classroom": {
+    "title": "Classroom Examples of Robustness Problems in Geometric Computations",
+    "authors": "Lutz Kettner, Kurt Mehlhorn, Sylvain Pion, Stefan Schirra and Chee Yap",
+    "year": 2008,
+    "in": "Preprint, Max Planck Institute for Informatics (a preliminary version appeared at ESA 2004)",
+    "url": "https://people.mpi-inf.mpg.de/~mehlhorn/ftp/classroomExamplesNonrobustness.pdf",
+    "free": true,
+    "kind": "paper"
+  },
+  "robust-predicates": {
+    "title": "robust-predicates",
+    "authors": "Vladimir Agafonkin",
+    "url": "https://github.com/mourner/robust-predicates",
+    "free": true,
+    "kind": "code",
+    "note": "A JavaScript port of Shewchuk's predicates."
+  },
+  "cp-intersecting-segments": {
+    "title": "Search for a pair of intersecting segments",
+    "authors": "cp-algorithms",
+    "url": "https://cp-algorithms.com/geometry/intersecting_segments.html",
+    "free": true,
+    "kind": "web"
+  }
+}

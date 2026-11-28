@@ -1,0 +1,87 @@
+{
+  "id": "dictionaries",
+  "name": "Dictionaries",
+  "short": "Dictionaries",
+  "family": "data-structures",
+  "catalogueId": "Dictionaries",
+  "summary": "Store a set of keys so you can quickly insert, find and delete any one of them.",
+  "statement": {
+    "input": "A sequence of operations: insert a key, find a key, delete a key (here the keys are whole numbers).",
+    "output": "The answer to each operation: whether the key was added, found or deleted."
+  },
+  "primarySource": "skiena-repo-dictionaries",
+  "draftedBy": "ai",
+  "aka": ["symbol table", "associative array", "map", "hash map", "lookup table", "key-value store"],
+  "phrasings": [
+    "look up a record by its id",
+    "check whether I've seen this value before",
+    "count how many times each word appears",
+    "cache results by key",
+    "map usernames to accounts"
+  ],
+  "cues": [
+    "You look things up **by an exact key**, not by position or by \"the smallest\".",
+    "Keys are added and removed over time, mixed with lookups. If the set never changes, sorting it once and using binary search is enough.",
+    "If you also need the keys in order (smallest, largest, everything in a range), you want a search tree rather than a hash table."
+  ],
+  "intro": [
+    "Skiena calls the dictionary one of the most important abstract data types in computer science, with dozens of implementations proposed, including hash tables, skip lists and balanced and unbalanced binary search trees. His advice is that avoiding a bad structure matters more than finding the single best one [@skiena-repo-dictionaries].",
+    "The choices trade update cost against lookup cost and order. A sorted array finds a key in about lg n comparisons but shifts keys on every insert [@algs4-st|Proposition B]; a search tree keeps keys in order with no shifting; a hash table gives constant expected time but keeps no order [@wiki-associative-array|Comparison]."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript", "use": null, "why": "Use the built-in Map. The language standard requires access times that are sublinear on average, so engines use a hash table or similar [@mdn-map]." },
+    { "when": "Only insert, find and delete", "use": "hash-table", "why": "Constant expected time per operation if the hash function spreads the keys [@algs4-hash|Proposition M]." },
+    { "when": "You also need sorted order or range queries", "use": "avl", "why": "Keeps keys in order, with O(log n) time in the worst case [@wiki-avl]." },
+    { "when": "Built once, then mostly read", "use": "sorted-array", "why": "Binary search takes at most lg n + 1 comparisons, and the array is compact [@algs4-st|Proposition B]." },
+    { "when": "A few dozen keys", "use": "unsorted-array", "why": "Nothing to maintain; at this size scanning is cheap." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "order", "text": "Do you need the keys in sorted order (smallest, largest, ranges)?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No, only exact lookups" }
+      ] },
+      { "id": "updates", "text": "How often does the set change?", "options": [
+        { "value": "rarely", "label": "Built once, then mostly read" },
+        { "value": "often", "label": "Inserts and deletes all the time" }
+      ] },
+      { "id": "size", "text": "How many keys?", "options": [
+        { "value": "small", "label": "A few dozen" },
+        { "value": "large", "label": "Hundreds or more" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "size": "small" }, "use": "unsorted-array", "reason": "With a few dozen keys a scan is cheap, and there is nothing to get wrong." },
+      { "if": { "order": "yes", "updates": "rarely" }, "use": "sorted-array", "reason": "Sorted order comes for free, binary search is fast [@algs4-st|Proposition B], and rare updates make the shifting cost acceptable." },
+      { "if": { "order": "yes" }, "use": "avl", "reason": "A balanced search tree keeps keys in order with O(log n) worst-case updates [@wiki-avl]." },
+      { "if": {}, "use": "hash-table", "reason": "For exact lookups with frequent updates, a hash table gives constant expected time per operation [@algs4-hash|Proposition M]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Priority_Queues", "note": "When you want the smallest key rather than a particular one [@skiena-repo-dictionaries]." },
+    { "type": "related", "target": "Searching", "note": "Searching a fixed sorted list is the read-only case [@skiena-repo-dictionaries]." },
+    { "type": "related", "target": "Sorting", "note": "A sorted array dictionary starts with a sort [@skiena-repo-dictionaries]." },
+    { "type": "related", "target": "Set_Data_Structures", "note": "A set is a dictionary with keys only, plus union and intersection." }
+  ],
+  "libraries": [
+    { "name": "Map", "lang": "JavaScript (built in)", "source": "mdn-map", "note": "Any value can be a key, and iteration follows insertion order [@mdn-map]. Use Set when there are keys but no values. Neither keeps keys sorted." }
+  ],
+  "workedExample": {
+    "title": "When the plain search tree goes wrong",
+    "steps": [
+      "**Situation.** Records are loaded in id order, 1, 2, 3 and so on, into a binary search tree. This happens often: exported data is usually sorted.",
+      "**Run.** [#sorted-inserts|Load 20 sorted inserts|bst,avl]. The plain tree ends with height 20 and makes 250 comparisons, as many as scanning an unsorted list.",
+      "**Why.** Each new key is larger than everything before it, so it always goes right. The tree is a path, and an unbalanced tree can degenerate like this into a linked list [@wiki-bst|Searching].",
+      "**Fix.** An AVL tree rotates whenever a node's two sides differ in height by two, so its height stays logarithmic [@wiki-avl]. On the same list it has height 5 and makes 87 comparisons.",
+      "**If order doesn't matter.** [#random|Try random keys|avl,hash-table]. The hash table looks at 39 slots against the AVL tree's 102 comparisons. But it has a weakness of its own: [#clustered|keys that all collide|avl,hash-table] push it to 191."
+    ]
+  },
+  "learnMore": [
+    { "source": "algs4-st" },
+    { "source": "algs4-bst" },
+    { "source": "algs4-balanced" },
+    { "source": "algs4-hash" },
+    { "source": "skiena-adm", "locator": "catalogue entry on dictionaries" },
+    { "source": "clrs", "locator": "chapters 11 to 13" }
+  ]
+}

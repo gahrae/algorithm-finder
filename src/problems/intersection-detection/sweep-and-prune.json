@@ -1,0 +1,41 @@
+{
+  "id": "sweep-and-prune",
+  "problem": "intersection-detection",
+  "name": "Sweep and prune (x-overlap filter)",
+  "primarySource": "wiki-sweep-and-prune",
+  "draftedBy": "ai",
+  "summary": "Sort the segments by their left end and sweep across. Keep a list of segments whose x-range the sweep is still inside, and only test a new segment against those.",
+  "intuition": [
+    "Two segments whose x-ranges do not overlap cannot meet. Sorting the starts and ends of each object's extent along an axis finds the overlapping pairs, which then get the exact test. Physical simulations use it as a quick first filter in collision detection [@wiki-sweep-and-prune].",
+    "It reports every intersecting pair, like brute force, but skips pairs that are far apart in x."
+  ],
+  "complexity": {
+    "time": "O(n log n + pairs that overlap in x)",
+    "space": "O(n)",
+    "reasoning": "Sorting is O(n log n). Each new segment is tested against every active segment, so the work is the number of pairs whose x-ranges overlap. That is small for short, spread-out segments and n(n − 1)/2 when every segment spans the same x-range."
+  },
+  "guarantee": "Exact. Reports every intersecting pair.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "You need every intersecting pair and the segments are short compared with the area they cover.",
+  "worksWell": [
+    {
+      "text": "30 short segments: 31 pair tests (plus 109 comparisons to sort) instead of 435, and the same 2 crossings found.",
+      "preset": "short-30",
+      "compare": ["brute-force"]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Long segments that all span the same x-range: the filter removes nothing, so 20 parallel rungs cost all 190 pair tests, the same as brute force. The Shamos–Hoey sweep, which orders segments vertically too, needs 43.",
+      "preset": "ladder",
+      "compare": ["shamos-hoey"]
+    }
+  ],
+  "correctness": "A segment leaves the active list only when the sweep has passed its right end, so it cannot meet any later segment, which starts further right. Every other pair whose x-ranges overlap is tested exactly once, when the second of the two starts.",
+  "history": "Known as sweep and prune or sort and sweep in collision detection; David Baraff's 1992 thesis used the name sort and sweep [@wiki-sweep-and-prune].",
+  "learnMore": [
+    { "source": "wiki-sweep-and-prune" },
+    { "source": "isect", "locator": "\"Bush\" algorithm, a two-axis version of the same idea" }
+  ]
+}

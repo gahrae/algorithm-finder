@@ -1,0 +1,53 @@
+{
+  "id": "nth-point",
+  "problem": "polygon-simplification",
+  "name": "Keep every k-th point",
+  "primarySource": "psimpl-nth-point",
+  "draftedBy": "ai",
+  "summary": "Keep the first point and every k-th point after it. Drop everything else.",
+  "intuition": [
+    "The simplest possible rule: it never looks at where the points are, only at their position in the list [@psimpl-nth-point].",
+    "It works when the points are spread evenly along a smooth shape, because then every k-th point is roughly as good as any other choice. It fails when the important points, such as corners, are not at multiples of k."
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1) beyond the output",
+    "reasoning": "One pass over the list, copying every k-th point [@psimpl-nth-point]."
+  },
+  "guarantee": "None. It keeps about n / k points, wherever they fall.",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "Evenly sampled, smooth data where speed matters more than accuracy, or as a baseline to compare against.",
+  "worksWell": [
+    {
+      "text": "Evenly spaced, smooth shapes: on the circle it keeps 14 points with a worst error of 4.0, close to the 3.9 Ramer–Douglas–Peucker gets with 16.",
+      "preset": "circle",
+      "compare": [
+        "rdp"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Corners that fall between the kept points are cut off: on the hand-drawn rectangle the worst error is 62.1 and the area shrinks by 24.5%, where Ramer–Douglas–Peucker keeps all four corners. psimpl notes it is not very good at preserving geometric features [@psimpl-nth-point].",
+      "preset": "shaky-rectangle",
+      "compare": [
+        "rdp"
+      ]
+    },
+    {
+      "text": "Detailed outlines: with 17 points on the 300-point outline its worst error is 22.6, more than twice the 9.6 of Ramer–Douglas–Peucker with the same number.",
+      "preset": "dense",
+      "compare": [
+        "rdp"
+      ]
+    }
+  ],
+  "correctness": "Nothing to prove beyond the bookkeeping: the kept points are a subset of the input in the original order. psimpl's version also keeps the last point of an open line [@psimpl-nth-point]; on a closed polygon the last point joins back to point 0 anyway.",
+  "history": "psimpl calls it the nth point routine and describes it as a naive O(n) algorithm that is extremely fast [@psimpl-nth-point].",
+  "learnMore": [
+    {
+      "source": "psimpl-nth-point"
+    }
+  ]
+}

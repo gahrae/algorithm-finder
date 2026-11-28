@@ -1,0 +1,36 @@
+{
+  "id": "hopcroft-karp",
+  "problem": "matching",
+  "name": "Hopcroft–Karp",
+  "primarySource": "wiki-hopcroft-karp",
+  "draftedBy": "ai",
+  "summary": "Work in phases. Each phase finds the length of the shortest augmenting paths with one breadth-first search, then flips as many vertex-disjoint paths of that length as it can.",
+  "intuition": [
+    "Instead of one augmenting path per search, a phase finds a maximal set of shortest ones at once: a breadth-first search from all free left vertices sorts the graph into layers, and depth-first searches follow the layers to free right vertices [@wiki-hopcroft-karp|Algorithm].",
+    "After a phase, the shortest augmenting path is longer than before. Long paths are rare, so only about √V phases are needed [@wiki-hopcroft-karp|Analysis]."
+  ],
+  "complexity": {
+    "time": "O(E √V)",
+    "space": "O(V + E)",
+    "reasoning": "Each phase is one breadth-first and one depth-first search, O(E). After √V phases the matching is within √V of the maximum, since the remaining augmenting paths are long and disjoint, so at most 2√V phases run in total [@wiki-hopcroft-karp|Analysis]."
+  },
+  "guarantee": "Maximum, for bipartite graphs. Refuses graphs with an odd cycle.",
+  "exact": true,
+  "ease": "Moderate",
+  "chooseWhen": "Large bipartite graphs where the worst-case bound matters.",
+  "worksWell": [
+    { "text": "Many short augmenting paths at once: on the 4 x 4 grid a single phase finds all 8 pairs, examining 40 edges against 61 for one search per vertex.", "preset": "grid", "compare": ["augmenting-path"] },
+    { "text": "For sparse bipartite graphs it has the best known worst-case bound [@wiki-hopcroft-karp|Comparison with other bipartite matching algorithms]." }
+  ],
+  "fallsShort": [
+    { "text": "The layering costs extra on small inputs: 27 edges examined on the workers and jobs, against 11 for the simple augmenting-path method. Experimental studies report it is not as good in practice as in theory [@wiki-hopcroft-karp|Comparison with other bipartite matching algorithms].", "preset": "jobs", "compare": ["augmenting-path"] },
+    { "text": "Bipartite graphs only: it refuses the two triangles.", "preset": "odd-cycle", "compare": ["blossom"] }
+  ],
+  "correctness": "Every flipped path is augmenting, so the matching stays valid and grows. The algorithm stops only when the breadth-first search reaches no free right vertex, which means no augmenting path exists; by Berge's theorem the matching is then maximum [@wiki-hopcroft-karp|Augmenting paths].",
+  "history": "Published by John Hopcroft and Richard Karp in 1973, and found independently by Alexander Karzanov the same year [@wiki-hopcroft-karp]. It can be seen as a special case of Dinic's maximum-flow algorithm [@wiki-hopcroft-karp].",
+  "learnMore": [
+    { "source": "wiki-hopcroft-karp" },
+    { "source": "erickson-maxflowapps", "locator": "Bipartite Matching" },
+    { "source": "networkx-hopcroft-karp" }
+  ]
+}

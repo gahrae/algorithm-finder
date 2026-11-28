@@ -1,0 +1,34 @@
+{
+  "id": "dtw",
+  "problem": "shape-similarity",
+  "name": "Dynamic time warping",
+  "primarySource": "wiki-dynamic-time-warping",
+  "draftedBy": "ai",
+  "summary": "Match the points of the two curves in order, letting one point match several, so that the total length of all the matches is as small as possible.",
+  "intuition": [
+    "DTW measures the similarity of two sequences that may vary in speed, such as two people walking at different paces [@wiki-dynamic-time-warping]. Every point of one sequence is matched with one or more of the other, the first with the first, the last with the last, and the matches never cross [@wiki-dynamic-time-warping].",
+    "It is the same table as the discrete Fréchet distance, with \"take the larger\" replaced by \"add\". Eiter and Mannila describe this sum variant in their paper on the discrete Fréchet distance [@eiter-mannila-1994|4]."
+  ],
+  "complexity": {
+    "time": "O(nm)",
+    "space": "O(nm) here",
+    "reasoning": "One table entry per pair of points [@wiki-dynamic-time-warping|Complexity]. A strongly subquadratic algorithm cannot exist unless the Strong Exponential Time Hypothesis fails [@wiki-dynamic-time-warping|Complexity]."
+  },
+  "guarantee": "Exact minimum total cost of an order-preserving matching. It is not a metric: the triangle inequality can fail [@wiki-dynamic-time-warping].",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Sequences that follow the same path at different speeds, such as gestures, signatures or speech.",
+  "worksWell": [
+    { "text": "Uneven sampling. B follows the same wave 30 units lower, but 9 of its 12 points are crowded into the first half. DTW matches several B points to one A point, and the mean link is 34, close to the true gap. The discrete Fréchet distance reports its worst link, 49.2.", "preset": "uneven-sampling", "compare": ["discrete-frechet"] },
+    { "text": "One stray point is only one link among many: on the stray-point example the mean link is 49.7 against a 30-unit gap, while the Hausdorff distance jumps to 198.3.", "preset": "outlier", "compare": ["hausdorff-brute"] }
+  ],
+  "fallsShort": [
+    { "text": "The total grows with the number of points, so it is not in the same units as the other measures: 4,854.4 on the 120-point waves, where the Hausdorff distance is 50. Compare totals only between inputs of similar size, or divide by the number of links.", "preset": "large-similar", "compare": ["hausdorff-brute"] }
+  ],
+  "correctness": "Any warping path that ends at (i, j) arrived from (i − 1, j), (i − 1, j − 1) or (i, j − 1). The cheapest total into (i, j) is therefore the cheapest of those three plus the cost of matching Ai with Bj, which is what the table stores [@wiki-dynamic-time-warping|Implementation].",
+  "history": "The method grew out of speech recognition, where people speak at different rates: Wikipedia points to Vintsyuk's 1968 paper on speech discrimination by dynamic programming and Sakoe and Chiba's 1978 paper on spoken word recognition [@wiki-dynamic-time-warping|Applications]. The quadratic time bound stood for about 50 years until Gold and Sharir improved it in 2016 [@wiki-dynamic-time-warping|Complexity].",
+  "learnMore": [
+    { "source": "wiki-dynamic-time-warping" },
+    { "source": "eiter-mannila-1994", "locator": "section 4" }
+  ]
+}

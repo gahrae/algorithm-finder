@@ -1,0 +1,16 @@
+{
+  "skiena-repo-linear-equations": {
+    "title": "Solving Linear Equations",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Solving_Linear_Equations.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-gaussian-elimination": { "title": "Gaussian elimination", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Gaussian_elimination", "free": true, "kind": "encyclopedia" },
+  "wiki-pivot-element": { "title": "Pivot element", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Pivot_element", "free": true, "kind": "encyclopedia" },
+  "wiki-gauss-seidel": { "title": "Gauss–Seidel method", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Gauss%E2%80%93Seidel_method", "free": true, "kind": "encyclopedia" },
+  "wiki-jacobi-method": { "title": "Jacobi method", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Jacobi_method", "free": true, "kind": "encyclopedia" },
+  "cp-gauss-linear": { "title": "Gauss method for solving system of linear equations", "authors": "cp-algorithms", "url": "https://cp-algorithms.com/linear_algebra/linear-system-gauss.html", "free": true, "kind": "web" },
+  "mathjs-lusolve": { "title": "Function lusolve", "authors": "math.js documentation", "url": "https://mathjs.org/docs/reference/functions/lusolve.html", "free": true, "kind": "docs" }
+}

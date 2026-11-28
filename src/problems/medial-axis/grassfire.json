@@ -1,0 +1,63 @@
+{
+  "id": "grassfire",
+  "problem": "medial-axis",
+  "name": "Grassfire on a grid",
+  "primarySource": "wiki-grassfire-transform",
+  "draftedBy": "ai",
+  "summary": "Cover the shape with a grid. Two passes give every inside cell its city-block distance to the outside. Keep the cells that sit on a ridge of that distance map.",
+  "intuition": [
+    "Blum's picture: set fire to the whole boundary at once and let it burn inward at constant speed. The skeleton is where fire fronts from different sides meet and go out [@wiki-topological-skeleton|Quench points of the fire propagation model].",
+    "On a grid, the burning time of a cell is its distance to the outside. Wikipedia gives a two-pass method for city-block (Manhattan) distance: one pass from the top left looking at the north and west neighbours, then one from the bottom right looking at the south and east neighbours [@wiki-grassfire-transform|Example algorithm].",
+    "The skeleton lies along the ridges of that distance map [@wiki-topological-skeleton|Ridges of the distance function]. This page uses a simple ridge test: a cell is kept when its distance is a peak along its row or its column."
+  ],
+  "complexity": {
+    "time": "O(cells)",
+    "space": "O(cells)",
+    "reasoning": "Each pass visits every cell once and looks at two neighbours. The ridge test looks at four neighbours per cell. Building the grid also tests each cell centre against the polygon, which costs O(cells × n) here."
+  },
+  "guarantee": "Approximate. Points are cell centres, so they can be up to half a cell off the axis, and city-block distance is not the straight-line distance, so slanted edges move the ridges. The kept cells need not be connected.",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "You have an image rather than a polygon, need something fast, and the shape's edges run mostly along the grid.",
+  "worksWell": [
+    {
+      "text": "Shapes with edges along the grid: on the rectangle it touches each inside cell twice (2,000 updates) and every kept cell is within one 8 px cell of the true axis (largest gap 8 px).",
+      "preset": "rectangle"
+    },
+    {
+      "text": "It needs no geometry at all, only which cells are inside, so it applies directly to images. Distance transforms are used for skeletons in image processing [@wiki-distance-transform].",
+      "preset": "noisy-rectangle"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Slanted edges. City-block distance measures along the grid, so its ridges are not the true medial axis. On the triangle it keeps 248 cells with a mean gap of 43 px; straight-line distances on the same grid keep 78 cells with a mean gap of 3.7 px.",
+      "preset": "triangle",
+      "compare": [
+        "distance-grid"
+      ]
+    },
+    {
+      "text": "The star's slanted edges give the same problem: mean gap 11.1 px, against 2.5 px for straight-line distances and about 0 for the Voronoi method.",
+      "preset": "star",
+      "compare": [
+        "distance-grid",
+        "voronoi-samples"
+      ]
+    }
+  ],
+  "correctness": "The two passes give each inside cell its city-block distance to the nearest outside cell; this is the example method Wikipedia gives for the grassfire transform [@wiki-grassfire-transform|Example algorithm]. The ridge test is a heuristic, not a proof. Wikipedia warns that the skeleton is the ridge of the distance function, which is not the same as its local maxima [@wiki-topological-skeleton|Ridges of the distance function].",
+  "history": "Harry Blum introduced the grassfire idea in 1967 as a tool for describing biological shape [@wiki-grassfire-transform] [@wiki-medial-axis].",
+  "learnMore": [
+    {
+      "source": "wiki-grassfire-transform"
+    },
+    {
+      "source": "wiki-distance-transform"
+    },
+    {
+      "source": "wiki-topological-skeleton",
+      "locator": "Mathematical definitions"
+    }
+  ]
+}

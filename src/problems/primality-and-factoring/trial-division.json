@@ -1,0 +1,36 @@
+{
+  "id": "trial-division",
+  "problem": "primality-and-factoring",
+  "name": "Trial division",
+  "primarySource": "cp-factorization",
+  "draftedBy": "ai",
+  "summary": "Divide n by 2 and then by every odd number up to √n. Each divisor found is a prime factor; whatever is left at the end is prime.",
+  "intuition": [
+    "If n is composite, it has a divisor no larger than √n, because two factors both bigger than √n would multiply to more than n [@cp-primality|Trial division].",
+    "Trying divisors from smallest up means the first one found is always prime, so you can divide it out and carry on with what is left [@cp-factorization|Trial division]. Skipping even numbers after 2 halves the work; skipping multiples of 3 as well leaves a third [@cp-factorization|Wheel factorization]."
+  ],
+  "complexity": {
+    "time": "O(√n) divisions",
+    "space": "O(1) beyond the factors",
+    "reasoning": "At most about √n / 2 candidates (2 and the odd numbers up to √n). cp-algorithms points out this is pseudo-polynomial: polynomial in the value of n but exponential in its number of digits, so each extra digit multiplies the worst case by about √10 [@cp-factorization|Trial division]."
+  },
+  "guarantee": "Exact: gives the full prime factorization, and so a certain answer to whether n is prime.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "n is small (up to about 10¹²), or you expect small factors and want all of them.",
+  "worksWell": [
+    { "text": "Numbers with only small factors: 10! = 3,628,800 is fully factored with 17 divisions.", "preset": "smooth" },
+    { "text": "Small numbers: 8051 = 83 × 97 takes 43 divisions, and the answer is a complete factorization, not just \"composite\".", "preset": "rho-example", "compare": ["miller-rabin"] }
+  ],
+  "fallsShort": [
+    { "text": "Two large factors: 999,985,999,949 = 999,983 × 1,000,003 takes 499,993 divisions, against 606 rho steps for Pollard's rho.", "preset": "semiprime", "compare": ["pollard-rho"] },
+    { "text": "Proving a large prime: 1,000,000,007 takes 15,811 divisions, while Miller–Rabin settles it with 516 modular multiplications.", "preset": "prime-1e9", "compare": ["miller-rabin"] },
+    { "text": "A 19-digit prime (2⁶¹ − 1) would need about 760 million divisions; this demo stops at 3 million.", "preset": "mersenne-61", "compare": ["miller-rabin"] }
+  ],
+  "correctness": "Divisors are tried in increasing order, so when d divides the remaining n, no smaller number does, and d must be prime. Once d² exceeds what is left, the remainder has no divisor up to its square root, so it is 1 or prime [@cp-factorization|Trial division].",
+  "history": "Skiena calls brute-force trial division the simplest algorithm for both factoring and primality testing [@skiena-repo-primality]. Wikipedia notes that only primes up to √n need testing, and that skipping even numbers is a simple way to avoid most non-primes [@wiki-trial-division].",
+  "learnMore": [
+    { "source": "cp-factorization", "locator": "Trial division and Wheel factorization" },
+    { "source": "wiki-trial-division" }
+  ]
+}

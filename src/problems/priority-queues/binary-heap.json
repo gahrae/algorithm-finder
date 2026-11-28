@@ -1,0 +1,32 @@
+{
+  "id": "binary-heap",
+  "problem": "priority-queues",
+  "name": "Binary heap",
+  "primarySource": "algs4-pq",
+  "draftedBy": "ai",
+  "summary": "Store the keys as a complete binary tree inside an array, with every parent no larger than its children. The smallest key is always at the root.",
+  "intuition": [
+    "The tree needs no links: the children of slot i are slots 2i + 1 and 2i + 2, so moving up or down is arithmetic on indices [@algs4-pq|Heap definitions]. (Sedgewick and Wayne start at slot 1, giving 2k and 2k + 1.)",
+    "Insert puts the new key at the bottom and lets it swim up past larger parents. Pop takes the root, moves the last key to the top, and lets it sink past smaller children [@algs4-pq|Heap-based priority queue]. Each walk covers one path, which is short because the tree is complete."
+  ],
+  "complexity": {
+    "time": "O(log n) insert and pop",
+    "space": "O(n)",
+    "reasoning": "In an n-item heap, insert needs at most 1 + lg n comparisons and removing the top at most 2 lg n [@algs4-pq|Proposition]."
+  },
+  "guarantee": "Exact, with both operations logarithmic in the worst case.",
+  "exact": true,
+  "ease": "Easy to moderate",
+  "chooseWhen": "The usual choice: inserts and pops mixed, and more than a few dozen keys.",
+  "worksWell": [
+    { "text": "An event simulation, which pops the earliest event and schedules a later one: 197 comparisons, against 380 for the unsorted array and 382 for the sorted one.", "preset": "simulation", "compare": ["sorted-array"] },
+    { "text": "Keys in increasing order never need to swim: 51 comparisons for 20 inserts and 5 pops, against 190 for the sorted array.", "preset": "increasing", "compare": ["sorted-array"] }
+  ],
+  "fallsShort": [
+    { "text": "With few keys its bookkeeping doesn't pay off: 86 comparisons and 134 moves on 24 inserts and 12 pops, against 69 and 73 for the sorted array.", "preset": "mixed", "compare": ["sorted-array"] },
+    { "text": "Keys in decreasing order each swim all the way to the root, its worst case for insert: 86 comparisons against 19 for the sorted array.", "preset": "decreasing", "compare": ["sorted-array"] }
+  ],
+  "correctness": "Swim and sink each fix the one place where the parent-not-larger rule could be broken, moving the problem one level until it disappears [@algs4-pq|Algorithms on heaps]. So after every operation the rule holds everywhere, and the root is the smallest key.",
+  "history": "Introduced by J. W. J. Williams in 1964 as the data structure behind heapsort [@wiki-binary-heap].",
+  "learnMore": [{ "source": "algs4-pq" }, { "source": "wiki-binary-heap" }]
+}

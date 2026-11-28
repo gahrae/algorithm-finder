@@ -1,0 +1,57 @@
+{
+  "id": "exact",
+  "problem": "steiner-tree",
+  "name": "Try every set of extra vertices",
+  "primarySource": "wiki-steiner-tree",
+  "draftedBy": "ai",
+  "summary": "For every subset of the non-terminal vertices, take a minimum spanning tree of the terminals plus that subset. The lightest of these trees is optimal.",
+  "intuition": [
+    "An optimal Steiner tree uses the terminals and some set of extra vertices. Once you know which extra vertices, the best tree through exactly those vertices is a minimum spanning tree, which is easy.",
+    "So the hard part is only the choice of extra vertices, and with k of them to choose from there are 2^k choices."
+  ],
+  "complexity": {
+    "time": "O(2^k · E log E)",
+    "space": "O(V + E)",
+    "reasoning": "2^k subsets, one Kruskal run each. This page stops at 16 non-terminals (65,536 subsets). With few terminals the Dreyfus–Wagner algorithm is better: 3^|S| times a polynomial [@wiki-steiner-tree|Parameterized complexity of Steiner tree]."
+  },
+  "guarantee": "Exact: always an optimal tree.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Small graphs, or graphs where only a few vertices are not terminals.",
+  "worksWell": [
+    {
+      "text": "Finds the star through the hub, weight 15, after trying just 2 subsets: without the hub and with it.",
+      "preset": "hub",
+      "compare": [
+        "kmb"
+      ]
+    },
+    {
+      "text": "10 non-terminal sites mean 1,024 subsets, still instant; the optimum is 96.",
+      "preset": "network-15",
+      "compare": [
+        "kmb"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "With 24 non-terminal sites there would be 2^24, about 16.8 million, subsets; this page refuses and the heuristics answer at once.",
+      "preset": "network-30",
+      "compare": [
+        "shortest-path-heuristic"
+      ]
+    }
+  ],
+  "correctness": "Let T be an optimal tree and X its non-terminal vertices. When the loop reaches X, the terminals plus X are connected (T connects them), and their minimum spanning tree weighs no more than T. Every tree the loop keeps is a real tree containing all terminals, so the lightest one found is optimal.",
+  "history": "The Steiner tree problem in graphs is one of Karp's 21 NP-complete problems (1972) [@wiki-steiner-tree|Steiner tree in graphs and variants], so exponential time is expected for exact methods. The Dreyfus–Wagner dynamic program dates from 1971 [@wiki-steiner-tree|Parameterized complexity of Steiner tree].",
+  "learnMore": [
+    {
+      "source": "wiki-steiner-tree",
+      "locator": "Parameterized complexity of Steiner tree"
+    },
+    {
+      "source": "erickson-mst"
+    }
+  ]
+}

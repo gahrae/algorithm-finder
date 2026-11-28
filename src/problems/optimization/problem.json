@@ -1,0 +1,200 @@
+{
+  "id": "optimization",
+  "name": "Constrained and unconstrained optimization",
+  "short": "Optimization",
+  "family": "numerical",
+  "catalogueId": "Constrained_and_Unconstrained_Optimization",
+  "summary": "Find the input values that make a function as small (or as large) as possible.",
+  "statement": {
+    "input": "A function f of one or more real variables (here two, x and y), and a starting point.",
+    "output": "A point where f is as small as possible, at least compared with the points nearby (a local minimum)."
+  },
+  "primarySource": "skiena-repo-optimization",
+  "draftedBy": "ai",
+  "aka": [
+    "minimization",
+    "maximization",
+    "function minimum",
+    "nonlinear optimization",
+    "hill climbing",
+    "local search",
+    "curve fitting",
+    "parameter tuning"
+  ],
+  "phrasings": [
+    "find the minimum of a function",
+    "tune parameters to minimize error",
+    "fit a model to data",
+    "find the lowest energy configuration",
+    "minimize a cost function without derivatives"
+  ],
+  "cues": [
+    "There is a number to make as small or as large as possible (cost, error, energy), and the inputs are **continuous** values you can adjust.",
+    "If the function and constraints are all linear, it is linear programming, which has its own exact methods [@skiena-repo-optimization].",
+    "If the choices are discrete (which items, which order), see the combinatorial problems such as knapsack or the travelling salesman."
+  ],
+  "intro": [
+    "Skiena's examples: tuning the weights of a formula that predicts good stocks, and simulating physical systems, which settle into configurations of minimum energy [@skiena-repo-optimization].",
+    "Unless the function is convex, there may be several local minima, and a method that only looks nearby can stop at any of them [@wiki-optimization]. The methods here differ in what they need (function values only, the gradient, or second derivatives) and in which shapes of function they handle well. This page covers the unconstrained case; for bounds and constraints, libraries such as SciPy's minimize provide methods that accept them [@scipy-minimize]."
+  ],
+  "recommendations": [
+    {
+      "when": "In practice",
+      "use": null,
+      "why": "Use a library: SciPy's minimize offers Nelder–Mead, BFGS, Newton-CG and constrained methods [@scipy-minimize]; in JavaScript, fmin offers Nelder–Mead, gradient descent and conjugate gradient [@fmin-js]."
+    },
+    {
+      "when": "No derivatives, few variables, or a function with kinks",
+      "use": "nelder-mead",
+      "why": "Needs only function values and copes with curved valleys and kinks, though with no guarantee [@wiki-nelder-mead]."
+    },
+    {
+      "when": "Smooth function, gradient available, many variables",
+      "use": "gradient-descent",
+      "why": "Cheap steps that always go downhill, with a line search to pick the step length [@wiki-gradient-descent|Choosing the step size and descent direction]."
+    },
+    {
+      "when": "Second derivatives available and a start near the minimum",
+      "use": "newton",
+      "why": "Converges very fast near a minimum, and solves quadratics in one step [@wiki-newton-optimization|Convergence]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "derivs",
+        "text": "Can you compute the gradient of f?",
+        "options": [
+          {
+            "value": "second",
+            "label": "Yes, and second derivatives too"
+          },
+          {
+            "value": "first",
+            "label": "Yes, the gradient"
+          },
+          {
+            "value": "none",
+            "label": "No, only values of f"
+          }
+        ]
+      },
+      {
+        "id": "smooth",
+        "text": "Is f smooth (no corners or jumps)?",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "No, or not sure"
+          }
+        ]
+      },
+      {
+        "id": "start",
+        "text": "Is your starting point close to the answer?",
+        "options": [
+          {
+            "value": "close",
+            "label": "Yes, roughly"
+          },
+          {
+            "value": "far",
+            "label": "No idea"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "smooth": "no"
+        },
+        "use": "nelder-mead",
+        "reason": "Only compares function values, so kinks do not break it; gradient-based methods and coordinate search can stall there [@wiki-coordinate-descent|Limitations]."
+      },
+      {
+        "if": {
+          "derivs": "none"
+        },
+        "use": "nelder-mead",
+        "reason": "A direct search method for functions whose derivatives are not known [@wiki-nelder-mead]."
+      },
+      {
+        "if": {
+          "derivs": "second",
+          "start": "close"
+        },
+        "use": "newton",
+        "reason": "Near a minimum, Newton's method converges quadratically [@wiki-newton-optimization|Convergence]. From far away it can head for a maximum or saddle instead."
+      },
+      {
+        "if": {},
+        "use": "gradient-descent",
+        "reason": "With a gradient, stepping downhill with a backtracking line search is a safe default; use a library method such as BFGS for faster convergence [@scipy-minimize]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "special-case",
+      "target": "Linear_Programming",
+      "note": "When f and all constraints are linear, linear programming solves the problem exactly [@skiena-repo-optimization]."
+    },
+    {
+      "type": "uses",
+      "target": "Random_Number_Generation",
+      "note": "Randomized search methods such as simulated annealing run on streams of random numbers [@skiena-repo-optimization]."
+    },
+    {
+      "type": "related",
+      "target": "Satisfiability",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-optimization]."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "fmin",
+      "lang": "JavaScript",
+      "source": "fmin-js",
+      "note": "Nelder–Mead, gradient descent, a Wolfe line search and non-linear conjugate gradient [@fmin-js]."
+    },
+    {
+      "name": "scipy.optimize.minimize",
+      "lang": "Python",
+      "source": "scipy-minimize",
+      "note": "One interface to many methods, including Nelder–Mead, BFGS, Newton-CG and methods with bounds and constraints [@scipy-minimize]."
+    }
+  ],
+  "workedExample": {
+    "title": "A curved valley",
+    "steps": [
+      "**Situation.** Rosenbrock's function has its minimum at (1, 1) inside a long, narrow, curved valley. Wikipedia sums it up: finding the valley is trivial, converging to the minimum is difficult [@wiki-rosenbrock].",
+      "**Run.** [#rosenbrock|Start at (−1.2, 1)|gradient-descent,nelder-mead]. Gradient descent drops into the valley quickly, then creeps along it: after 200 steps it is at (0.83, 0.68). Nelder–Mead reaches (1, 1) with 210 function evaluations and no derivatives.",
+      "**Why.** Across the valley the walls are steep, so the gradient points mostly across it and the steps must stay short. The method spends its effort bouncing between the walls [@wiki-gradient-descent|Geometric behavior and residual orthogonality].",
+      "**With more information.** [#rosenbrock|Try Newton's method|newton,gradient-descent]: using second derivatives it models the valley's curvature and reaches (1, 1) in 7 steps [@wiki-newton-optimization|Convergence].",
+      "**But it can be fooled.** [#himmelblau|Himmelblau from (0, 0)|newton,gradient-descent]: Newton's method converges to the local maximum at (−0.271, −0.923), because it looks for any flat point [@wiki-newton-optimization|Some caveats]. Gradient descent, which always goes downhill, reaches the minimum at (3, 2)."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "wiki-optimization"
+    },
+    {
+      "source": "wiki-gradient-descent"
+    },
+    {
+      "source": "wiki-nelder-mead"
+    },
+    {
+      "source": "scipy-minimize"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on constrained and unconstrained optimization"
+    }
+  ]
+}

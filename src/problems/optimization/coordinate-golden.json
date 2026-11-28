@@ -1,0 +1,60 @@
+{
+  "id": "coordinate-golden",
+  "problem": "optimization",
+  "name": "Coordinate search with golden-section line search",
+  "primarySource": "wiki-coordinate-descent",
+  "draftedBy": "ai",
+  "summary": "Minimise along x with y fixed, then along y with x fixed, and repeat. Each one-variable search brackets the minimum and narrows the bracket by the golden ratio.",
+  "intuition": [
+    "A two-variable problem becomes a series of one-variable problems, which are easy [@wiki-coordinate-descent|Description].",
+    "Golden-section search finds the minimum of a one-variable function using function values only. It keeps three points whose middle one is lowest, so a minimum lies between the outer two, and probes one new point per step [@wiki-golden-section|Basic idea]. The new point is placed so the spacing keeps the same golden proportion, and the interval shrinks by a factor of 0.618 every step [@wiki-golden-section|Probe point selection] [@wiki-golden-section|Termination condition]."
+  ],
+  "complexity": {
+    "time": "About 40 to 50 function evaluations per line search here; the number of rounds depends on how the valleys line up with the axes",
+    "space": "O(1)",
+    "reasoning": "Shrinking an interval by 0.618 per evaluation means about ln(tolerance) / ln(0.618) evaluations per line search [@wiki-golden-section|Termination condition], plus a few to find the bracket."
+  },
+  "guarantee": "None in general. For a unimodal function on an interval, golden-section search finds its minimum [@wiki-golden-section]. Coordinate search can stall at a point that is not a minimum when the function is not smooth [@wiki-coordinate-descent|Limitations].",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "The variables are nearly independent (valleys run along the axes), and minimising over one variable at a time is cheap or even exact.",
+  "worksWell": [
+    {
+      "text": "Valleys along the axes: the narrow bowl x² + 25y² is solved in 2 rounds (192 evaluations), where gradient descent takes 158 steps.",
+      "preset": "valley",
+      "compare": [
+        "gradient-descent"
+      ]
+    },
+    {
+      "text": "No derivatives needed: from (0, 0) on Himmelblau's function it reaches the minimum at (3.584, −1.848) with 545 evaluations.",
+      "preset": "himmelblau"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "A curved valley: on Rosenbrock's function each line search only moves a tiny distance along the valley. After 200 rounds and 17,607 evaluations f is still 0.072; Nelder–Mead finishes with 210.",
+      "preset": "rosenbrock",
+      "compare": [
+        "nelder-mead"
+      ]
+    },
+    {
+      "text": "A sharp diagonal valley: it reaches (1.7, 1.7) on the valley floor and stops, because moving along either axis alone makes f larger. That is the failure Wikipedia illustrates for non-smooth functions [@wiki-coordinate-descent|Limitations].",
+      "preset": "kink",
+      "compare": [
+        "nelder-mead"
+      ]
+    }
+  ],
+  "correctness": "Each line search returns a point no worse than where it started, so f never increases from round to round. The golden-section step keeps a bracket that contains a minimum of the one-variable function when that function is unimodal on the bracket [@wiki-golden-section].",
+  "history": "Golden-section search and the closely related Fibonacci search were found by Jack Kiefer in 1953 [@wiki-golden-section]. Coordinate descent is the simplest way to break a many-variable problem into one-variable ones [@wiki-coordinate-descent].",
+  "learnMore": [
+    {
+      "source": "wiki-golden-section"
+    },
+    {
+      "source": "wiki-coordinate-descent"
+    }
+  ]
+}

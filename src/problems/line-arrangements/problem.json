@@ -1,0 +1,84 @@
+{
+  "id": "line-arrangements",
+  "name": "Line arrangements",
+  "short": "Line arrangements",
+  "family": "geometry",
+  "catalogueId": "Maintaining_Line_Arrangements",
+  "inputKind": "points",
+  "summary": "Work out how a set of lines cuts up the plane: the crossing points, the pieces of line between them, and the regions they enclose.",
+  "statement": {
+    "input": "n lines in the plane. Here each line is given by two points on it.",
+    "output": "The arrangement: its vertices (crossing points), edges (pieces of lines between vertices) and faces (regions), with how they connect. This page counts all three and draws them."
+  },
+  "primarySource": "wiki-arrangement-of-lines",
+  "draftedBy": "ai",
+  "aka": ["arrangement of lines", "line arrangement", "planar subdivision by lines", "cells of an arrangement", "zone of a line"],
+  "phrasings": [
+    "how many regions do these lines divide the plane into",
+    "find every point where three or more lines meet",
+    "which region of these constraints satisfies the most of them",
+    "how many pieces does a pizza make with n straight cuts",
+    "split the plane by a set of straight cuts"
+  ],
+  "cues": [
+    "The objects are **whole lines**, infinite in both directions, rather than segments.",
+    "You care about the **regions** the lines create, or about their crossing points all together.",
+    "Many questions about points can be turned into questions about lines (by duality), and then answered with the arrangement [@wiki-arrangement-of-lines]."
+  ],
+  "intro": [
+    "Skiena calls building an arrangement one of the most fundamental problems in computational geometry. Two of his examples: checking whether any three of n lines meet at one point, which by brute force over all triples takes O(n³) time but takes quadratic time once the arrangement is built; and finding the point that satisfies the most linear constraints, since every point in one cell satisfies the same ones [@skiena-repo-line-arrangements].",
+    "n lines make at most n(n − 1)/2 vertices, n² edges and n(n + 1)/2 + 1 faces. These maximums are reached exactly when the arrangement is simple: no two lines are parallel and no three meet at a point [@wiki-arrangement-of-lines|Complexity of arrangements]. So the output can have size about n², and the classic incremental algorithm builds it in O(n²) time [@wiki-arrangement-of-lines|Algorithms]."
+  ],
+  "recommendations": [
+    { "when": "You only need the counts, or the list of crossing points", "use": "brute-force", "why": "Every vertex is a crossing of two lines, so testing all n(n − 1)/2 pairs finds them all, and the counts follow [@wiki-arrangement-of-lines|Complexity of arrangements]." },
+    { "when": "Lines arrive over time and you want to update the counts", "use": "incremental", "why": "A new line meeting the old ones at k distinct points adds exactly k + 1 faces [@wiki-lazy-caterers-sequence|Proof]." },
+    { "when": "You need the regions themselves, for small inputs", "use": "face-splitting", "why": "It keeps every cell as a polygon, which you can draw, measure or test points against." },
+    { "when": "Production work with exact geometry", "use": null, "why": "Use CGAL's 2D arrangements package, which builds and edits arrangements of lines, segments and curves [@cgal-arrangements]. Skiena's repository rates CGAL 10 out of 10 for this problem [@skiena-repo-line-arrangements]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "need", "text": "What do you need from the arrangement?", "options": [
+        { "value": "counts", "label": "Counts, or the crossing points" },
+        { "value": "cells", "label": "The regions themselves" }
+      ] },
+      { "id": "updates", "text": "Do lines arrive one at a time?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No, I have them all" }
+      ] },
+      { "id": "size", "text": "How many lines?", "options": [
+        { "value": "small", "label": "Up to a few dozen" },
+        { "value": "large", "label": "Hundreds or more" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "need": "cells", "size": "large" }, "use": null, "reason": "Use a library that keeps a full doubly connected edge list, such as CGAL [@cgal-arrangements]; the incremental method then takes O(n²) time in total [@wiki-arrangement-of-lines|Algorithms]." },
+      { "if": { "need": "cells" }, "use": "face-splitting", "reason": "Keeps every region as a polygon. Fine for a few dozen lines; it tests every cell for each new line." },
+      { "if": { "updates": "yes" }, "use": "incremental", "reason": "Each new line adds one face more than the number of distinct points where it meets the old lines [@wiki-lazy-caterers-sequence|Proof]." },
+      { "if": {}, "use": "brute-force", "reason": "All vertices come from pairs of lines, so n(n − 1)/2 tests find them, and edges and faces follow by counting [@wiki-arrangement-of-lines|Complexity of arrangements]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Intersection_Detection", "note": "Listed as related by Skiena's repository [@skiena-repo-line-arrangements]." },
+    { "type": "related", "target": "Point_Location", "note": "Listed as related by Skiena's repository; which cell holds a query point is a point location question [@skiena-repo-line-arrangements]." },
+    { "type": "related", "target": "Robust_Geometric_Primitives", "note": "Vertices need about four times the precision of the input points, so exact arithmetic matters [@wiki-arrangement-of-lines|Algorithms]." }
+  ],
+  "libraries": [
+    { "name": "CGAL 2D Arrangements", "lang": "C++", "source": "cgal-arrangements", "note": "Builds, edits and queries arrangements of curves in the plane, with exact arithmetic. We know of no maintained JavaScript library for line arrangements." }
+  ],
+  "workedExample": {
+    "title": "How many pieces from n straight cuts?",
+    "steps": [
+      "**Situation.** You cut a large sheet with straight cuts and want to know how many pieces you get, and where three cuts meet at a point.",
+      "**Recognise.** Each cut is a line; the pieces are the faces of the line arrangement and the meeting points are its vertices.",
+      "**Run.** [#three-lines|Three cuts|brute-force,incremental]: 3 vertices, 9 edges and 7 faces. Each new line adds one more face than the number of lines it crosses: 1 + 1 + 2 + 3 = 7 [@wiki-lazy-caterers-sequence|Proof].",
+      "**Degenerate case.** [#star|Five lines through one point plus one more|brute-force,face-splitting] give only 6 vertices and 16 faces, against 15 and 22 in general position. The cuts through the shared point add fewer pieces.",
+      "**Check.** In every case V − E + F = 1. That is Euler's formula for the arrangement, and the page's algorithms all report counts that satisfy it."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-arrangement-of-lines" },
+    { "source": "skiena-repo-line-arrangements" },
+    { "source": "cgal-arrangements" },
+    { "source": "skiena-adm", "locator": "catalogue entry on maintaining line arrangements" }
+  ]
+}

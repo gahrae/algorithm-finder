@@ -1,0 +1,36 @@
+{
+  "id": "vertex-enumeration",
+  "problem": "linear-programming",
+  "name": "Check every corner",
+  "primarySource": "erickson-simplex",
+  "draftedBy": "ai",
+  "summary": "Intersect every pair of boundary lines, keep the crossing points that satisfy all constraints (the corners of the region), and return the best one.",
+  "intuition": [
+    "In two variables, every corner of the feasible region is where two constraint lines cross. Erickson calls a set of d constraints a basis and its crossing point a vertex; there are (n + d choose d) of them, and the feasible ones are the corners of the region [@erickson-simplex|I.1].",
+    "If the problem has an optimum, it is a corner, so checking every corner is enough [@erickson-simplex|I.1]."
+  ],
+  "complexity": {
+    "time": "O(n³) in two variables",
+    "space": "O(n)",
+    "reasoning": "With n constraints plus the two axes there are about n²/2 crossing points, and each is checked against all n constraints. In d variables the number of candidate vertices is (n + d choose d), which grows very fast [@erickson-simplex|I.1]. Here: 8 points for 3 constraints, 153 for 16."
+  },
+  "guarantee": "Exact (up to rounding). Reports infeasible and unbounded problems.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Two or three variables and few constraints, or to check another method.",
+  "worksWell": [
+    { "text": "No starting point needed: on a minimum-cost problem where the origin is not allowed, it finds the optimum (3, 1) while this page's simplex refuses.", "preset": "origin-outside", "compare": ["simplex"] },
+    { "text": "Detects infeasibility directly: none of the 6 crossing points of Erickson's example satisfies every constraint [@erickson-lp|H.2].", "preset": "infeasible" },
+    { "text": "The product-mix example: 8 crossing points, 5 corners, best (2, 6) with value 36.", "preset": "factory" }
+  ],
+  "fallsShort": [
+    { "text": "With 16 constraints it checks 153 crossing points to find the best of 18 corners; the simplex method gets there in 2 pivots.", "preset": "many-sides", "compare": ["simplex"] },
+    { "text": "Unbounded problems need a separate test: the best corner is not the answer when the region stretches forever in a direction where the objective grows [@erickson-lp|H.2].", "preset": "unbounded" }
+  ],
+  "correctness": "A feasible, bounded linear program has an optimal solution at a vertex of the feasible region [@erickson-simplex|I.1]. Every vertex is the crossing of two boundary lines, so the best feasible crossing point is optimal. In the quarter-plane x, y ≥ 0 a non-empty region always has a corner, so finding none means the problem is infeasible.",
+  "history": "Enumerating all bases is the brute-force method that the simplex algorithm improves on: Erickson bounds the number of simplex pivots by the same count of (n + d choose d) bases [@erickson-simplex|I.2].",
+  "learnMore": [
+    { "source": "erickson-simplex", "locator": "I.1" },
+    { "source": "erickson-lp", "locator": "H.2" }
+  ]
+}

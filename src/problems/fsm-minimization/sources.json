@@ -1,0 +1,51 @@
+{
+  "skiena-repo-fsm-minimization": {
+    "title": "Finite State Machine Minimization",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Finite_State_Machine_Minimization.html",
+    "free": true,
+    "kind": "web"
+  },
+  "erickson-automata": {
+    "title": "Lecture 3: Finite-State Machines",
+    "authors": "Jeff Erickson",
+    "year": 2018,
+    "in": "Models of Computation lecture notes, University of Illinois",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/models/03-automata.pdf",
+    "free": true,
+    "kind": "lecture-notes"
+  },
+  "wiki-dfa-minimization": {
+    "title": "DFA minimization",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/DFA_minimization",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "openfst-minimize": {
+    "title": "Minimize (OpenFst documentation)",
+    "authors": "OpenFst",
+    "url": "https://www.openfst.org/twiki/bin/view/FST/MinimizeDoc",
+    "free": true,
+    "kind": "docs"
+  },
+  "erickson-nfa": {
+    "title": "Lecture 4: Nondeterministic Automata",
+    "authors": "Jeff Erickson",
+    "year": 2021,
+    "in": "Models of Computation lecture notes, University of Illinois",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/models/04-nfa.pdf",
+    "free": true,
+    "kind": "lecture-notes"
+  },
+  "erickson-strings": {
+    "title": "Lecture 7: String Matching",
+    "authors": "Jeff Erickson",
+    "year": 2017,
+    "in": "Algorithms lecture notes, University of Illinois",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/notes/07-strings.pdf",
+    "free": true,
+    "kind": "lecture-notes"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "skiena-repo-steiner-tree": {
+    "title": "Steiner Tree",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Steiner_Tree.html",
+    "free": true,
+    "kind": "web"
+  },
+  "erickson-nphard": {
+    "title": "Chapter 12: NP-Hardness",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/12-nphard.pdf",
+    "free": true,
+    "kind": "book-chapter"
+  },
+  "wiki-steiner-tree": { "title": "Steiner tree problem", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Steiner_tree_problem", "free": true, "kind": "encyclopedia" },
+  "networkx-steiner-tree": {
+    "title": "steiner_tree",
+    "authors": "NetworkX developers",
+    "in": "NetworkX documentation",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.approximation.steinertree.steiner_tree.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

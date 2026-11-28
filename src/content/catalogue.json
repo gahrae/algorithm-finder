@@ -1,6 +1,6 @@
 {
   "source": "skiena-repo",
-  "note": "Problem names and links from Steven Skiena's Stony Brook Algorithm Repository. The grouping follows his catalogue.",
+  "note": "Problem names and links from Steven Skiena's Stony Brook Algorithm Repository. The grouping follows his catalogue. Which problems are built is worked out from src/problems/*/problem.json (catalogueId).",
   "families": [
     {
       "id": "data-structures",
@@ -181,8 +181,7 @@
         {
           "id": "Shortest_Path",
           "name": "Shortest Path",
-          "url": "https://algorist.com/problems/Shortest_Path.html",
-          "built": "shortest-path"
+          "url": "https://algorist.com/problems/Shortest_Path.html"
         },
         {
           "id": "Transitive_Closure_and_Reduction",
@@ -249,8 +248,7 @@
         {
           "id": "Traveling_Salesman_Problem",
           "name": "Traveling Salesman Problem",
-          "url": "https://algorist.com/problems/Traveling_Salesman_Problem.html",
-          "built": "tsp"
+          "url": "https://algorist.com/problems/Traveling_Salesman_Problem.html"
         },
         {
           "id": "Hamiltonian_Cycle",

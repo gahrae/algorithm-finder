@@ -1,0 +1,35 @@
+{
+  "id": "cuthill-mckee",
+  "problem": "bandwidth-reduction",
+  "name": "Cuthill–McKee",
+  "primarySource": "wiki-cuthill-mckee",
+  "draftedBy": "ai",
+  "summary": "Breadth-first search from a vertex of lowest degree, numbering each vertex's unnumbered neighbours in order of increasing degree.",
+  "intuition": [
+    "Breadth-first search numbers the graph in levels: every edge joins vertices in the same or adjacent levels, so no edge can stretch further than about two levels' worth of numbers. Narrow levels mean small bandwidth [@wiki-cuthill-mckee].",
+    "Starting from a low-degree vertex, usually on the edge of the graph, tends to give many thin levels rather than a few fat ones. Wikipedia calls this start a peripheral vertex, chosen as one of lowest degree [@wiki-cuthill-mckee|Algorithm]."
+  ],
+  "complexity": {
+    "time": "O(m log n)",
+    "space": "O(n + m)",
+    "reasoning": "One breadth-first search touches every edge once; sorting each vertex's new neighbours by degree adds at most a logarithmic factor."
+  },
+  "guarantee": "A heuristic: no guarantee of the minimum bandwidth. Bandwidth is NP-hard to approximate within any constant [@wiki-graph-bandwidth|Computing the bandwidth].",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "You want a low-bandwidth order quickly, for a matrix of any size.",
+  "worksWell": [
+    { "text": "A chain of 8 numbered at random has bandwidth 5 as given; Cuthill–McKee walks along it and gets 1, the best possible for a path [@wiki-graph-bandwidth|Bandwidth formulas for some graphs].", "preset": "scrambled-path" },
+    { "text": "On the 3 × 4 grid it reaches the optimum, 3, in one pass; exhaustive search needs 43,121 partial orderings to confirm it.", "preset": "grid-3x4", "compare": ["brute-force"] },
+    { "text": "A 5 × 6 grid of 30 vertices goes from bandwidth 27 to 5, which equals min(5, 6), the optimum for a grid [@wiki-graph-bandwidth|Bandwidth formulas for some graphs].", "preset": "grid-5x6" }
+  ],
+  "fallsShort": [
+    { "text": "A star: it starts at a spoke (degree 1), so the hub is numbered second and the last spoke ends up 7 places away. The order as given has 5 and the true minimum is 4, which Wikipedia gives as ⌊(k − 1)/2⌋ + 1 for k spokes [@wiki-graph-bandwidth|Bandwidth formulas for some graphs].", "preset": "star", "compare": ["brute-force"] },
+    { "text": "More fill-in than its reverse on the star: 21 new non-zeros during elimination, against none for reverse Cuthill–McKee [@wiki-cuthill-mckee].", "preset": "star", "compare": ["reverse-cuthill-mckee"] }
+  ],
+  "correctness": "Every vertex is numbered exactly once: each component is searched from its own start vertex, and every vertex reachable from it is numbered when its first numbered neighbour is processed. The result is always a valid ordering; only its quality is heuristic.",
+  "history": "Named after Elizabeth Cuthill and James McKee, who published it in 1969 as a way to reduce the bandwidth of sparse symmetric matrices [@wiki-cuthill-mckee].",
+  "learnMore": [
+    { "source": "wiki-cuthill-mckee" }
+  ]
+}

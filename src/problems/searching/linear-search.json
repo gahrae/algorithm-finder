@@ -1,0 +1,35 @@
+{
+  "id": "linear-search",
+  "problem": "searching",
+  "name": "Linear search",
+  "primarySource": "wiki-linear-search",
+  "draftedBy": "ai",
+  "summary": "Check each item in turn, from the front, until one equals the target or the list runs out.",
+  "intuition": [
+    "The simplest possible method: it needs no order, no preparation and no arithmetic on the values, only an equality test [@wiki-linear-search].",
+    "Its cost depends on where the target is. If it is near the front the search stops early; if it is missing, every item is checked."
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)",
+    "reasoning": "At most n comparisons. If the target occurs once and every position is equally likely, the average is (n + 1)/2 [@wiki-linear-search|Analysis]."
+  },
+  "guarantee": "Exact on any list, sorted or not. Returns the first position holding the target.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "The list is unsorted or short, or you will search it only once.",
+  "worksWell": [
+    { "text": "Works on a list in any order. On 16 unsorted numbers it finds the target after 12 probes; the other three methods on this page refuse the input because it is not sorted.", "preset": "unsorted", "compare": ["binary-search"] },
+    { "text": "A target near the front is found quickly: 3 probes when it sits at position 2, fewer than binary search's 6.", "preset": "near-start", "compare": ["binary-search"] }
+  ],
+  "fallsShort": [
+    { "text": "A missing target means checking every item: 32 probes on 32 numbers, where binary search needs 5. Its worst case is n comparisons [@wiki-linear-search|Analysis].", "preset": "missing", "compare": ["binary-search"] },
+    { "text": "On sorted data it wastes the order: 23 probes to reach position 22, against 5 for binary search.", "preset": "sorted-32", "compare": ["binary-search"] }
+  ],
+  "correctness": "It compares the target with every position in turn and stops at the first match, so a match is never missed; reaching the end means no position holds the target.",
+  "history": "Wikipedia notes that linear search is rarely practical for anything but short lists, because binary search and hash tables search much faster [@wiki-linear-search]. It remains the method of choice for unsorted data and is what Array.prototype.indexOf does [@mdn-array-indexof].",
+  "learnMore": [
+    { "source": "wiki-linear-search" },
+    { "source": "skiena-repo-searching" }
+  ]
+}

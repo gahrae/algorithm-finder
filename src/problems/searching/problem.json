@@ -1,0 +1,85 @@
+{
+  "id": "searching",
+  "name": "Searching",
+  "short": "Searching",
+  "family": "combinatorial",
+  "catalogueId": "Searching",
+  "summary": "Find where a given value sits in a list, or report that it is not there.",
+  "statement": {
+    "input": "A list of n numbers and a target value. All methods here except linear search need the list in increasing order.",
+    "output": "A position that holds the target, or \"not found\"."
+  },
+  "primarySource": "skiena-repo-searching",
+  "draftedBy": "ai",
+  "aka": ["search", "lookup", "find in array", "binary chop", "half-interval search", "sequential search", "membership test"],
+  "phrasings": [
+    "is this number in the list",
+    "find the position of a value in a sorted array",
+    "look up a record by its key",
+    "check whether an item exists",
+    "find an entry in a sorted table"
+  ],
+  "cues": [
+    "You ask \"where is this key?\" of a list that rarely changes. Skiena calls this static searching [@skiena-repo-searching].",
+    "The list is sorted, or you can afford to sort it once and then search it many times.",
+    "If items are inserted and deleted between searches, a dictionary structure fits better (see Related problems)."
+  ],
+  "intro": [
+    "Skiena treats searching apart from dictionaries because simpler and faster solutions appear when the data is static. The two basic approaches are sequential search, which checks items one after another, and binary search, which halves a sorted list at every step [@skiena-repo-searching].",
+    "Binary search finds a key in about ⌈lg n⌉ comparisons, against the n/2 expected for sequential search [@skiena-repo-searching]. Two variants can do better in special cases: interpolation search guesses the position from the values, and exponential search is cheap when the target is near the front [@wiki-binary-search|Variations]. Here we count probes: array items read and compared with the target."
+  ],
+  "recommendations": [
+    { "when": "In everyday JavaScript, unsorted data", "use": null, "why": "Array.prototype.indexOf returns the first position of a value, or −1, comparing with strict equality [@mdn-array-indexof]. It is a linear search." },
+    { "when": "Sorted array, any values you can compare", "use": "binary-search", "why": "At most ⌊log₂ n⌋ + 1 iterations in the worst case, and no comparison-based method does better on average or in the worst case [@wiki-binary-search|Performance]." },
+    { "when": "Sorted, evenly spread numbers and slow probes", "use": "interpolation-search", "why": "About log log n comparisons on uniformly spread values. It pays off when each probe is expensive, such as a seek in a large sorted file on disk [@wiki-interpolation-search|Performance]." },
+    { "when": "Target usually near the front, or the length is unknown", "use": "exponential-search", "why": "Its cost grows with the target's position i, O(log i), not with the length of the list [@wiki-exponential-search]." },
+    { "when": "Unsorted list, searched once", "use": "linear-search", "why": "At most n comparisons and nothing to prepare [@wiki-linear-search]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "sorted", "text": "Is the list sorted?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No" }
+      ] },
+      { "id": "where", "text": "Is the target usually near the front, or is the list's length unknown?", "options": [
+        { "value": "front", "label": "Yes" },
+        { "value": "anywhere", "label": "No, or not sure" }
+      ] },
+      { "id": "spread", "text": "Are the values numbers spread fairly evenly between the smallest and largest?", "help": "For example, IDs or timestamps that grow steadily, with no huge outliers.", "options": [
+        { "value": "even", "label": "Yes" },
+        { "value": "uneven", "label": "No, or not sure" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "sorted": "no" }, "use": "linear-search", "reason": "Only linear search works on an unsorted list. If you will search it many times, sort it once and use binary search instead [@wiki-binary-search|Linear search]." },
+      { "if": { "where": "front" }, "use": "exponential-search", "reason": "Exponential search beats binary search when the target lies near the beginning of the array [@wiki-exponential-search]." },
+      { "if": { "spread": "even" }, "use": "interpolation-search", "reason": "On uniformly spread values interpolation search makes about log log n comparisons [@wiki-interpolation-search]." },
+      { "if": {}, "use": "binary-search", "reason": "The safe default for sorted data: at most ⌊log₂ n⌋ + 1 iterations whatever the values look like [@wiki-binary-search|Performance]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Dictionaries", "note": "Use a dictionary when items are added and removed between searches; Skiena separates the two problems for this reason [@skiena-repo-searching]." },
+    { "type": "uses", "target": "Sorting", "note": "Binary, interpolation and exponential search all need the list sorted first [@wiki-binary-search]." },
+    { "type": "related", "target": "Median_and_Selection", "note": "Finding the k-th smallest item of an unsorted list is a different question from finding a given value." }
+  ],
+  "libraries": [
+    { "name": "Array.prototype.indexOf", "lang": "JavaScript (built in)", "source": "mdn-array-indexof", "note": "Linear search with strict equality. Also includes() for a yes or no answer. There is no built-in binary search in JavaScript." },
+    { "name": "Lodash _.sortedIndexOf", "lang": "JavaScript", "source": "lodash-sortedindexof", "note": "Like indexOf, but performs a binary search on a sorted array [@lodash-sortedindexof]. _.sortedIndex gives the position where a value would be inserted." }
+  ],
+  "workedExample": {
+    "title": "When guessing beats halving, and when it backfires",
+    "steps": [
+      "**Situation.** You look up IDs in a sorted table, and the IDs grow steadily: 2, 5, 8, 11 and so on.",
+      "**Run.** [#evenly-spaced|Load 64 evenly spaced values|binary-search,interpolation-search]. Binary search needs 6 probes. Interpolation search reads the two ends, guesses position 50 from the values, and is right first time: 3 probes.",
+      "**Why.** Interpolation search estimates how far between the ends the target should be, the way you would open a phone book near the back for a name starting with W [@wiki-interpolation-search]. On evenly spread values the guess is very close.",
+      "**Now add one outlier.** [#outlier|Load 1 to 31 followed by 1000|binary-search,interpolation-search]. The value 1000 at the end makes every guess land at the low end, so interpolation search moves forward one place at a time: 31 probes to find 30. Binary search ignores the values and needs 4.",
+      "**Lesson.** Wikipedia gives interpolation search a worst case of O(n), for example when values grow exponentially [@wiki-interpolation-search]. Use it only when you know the values are spread evenly; otherwise binary search's ⌊log₂ n⌋ + 1 bound is the safer choice [@wiki-binary-search|Performance]."
+    ]
+  },
+  "learnMore": [
+    { "source": "wiki-binary-search", "locator": "Performance, Variations and Implementation issues" },
+    { "source": "algs4-st", "locator": "Binary search in an ordered array" },
+    { "source": "wiki-interpolation-search" },
+    { "source": "skiena-adm", "locator": "catalogue entry on searching" }
+  ]
+}

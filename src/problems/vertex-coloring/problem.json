@@ -1,0 +1,228 @@
+{
+  "id": "vertex-coloring",
+  "name": "Vertex colouring",
+  "short": "Vertex colouring",
+  "family": "graph-hard",
+  "catalogueId": "Vertex_Coloring",
+  "summary": "Give every vertex of a graph a colour so that the two ends of every edge differ, using as few colours as possible.",
+  "statement": {
+    "input": "An undirected graph. Each edge joins two things that conflict.",
+    "output": "A colour for each vertex, with different colours at the two ends of every edge, using the fewest colours you can. The fewest possible is the chromatic number."
+  },
+  "primarySource": "skiena-repo-vertex-coloring",
+  "draftedBy": "ai",
+  "aka": [
+    "graph colouring",
+    "graph coloring",
+    "vertex coloring",
+    "chromatic number",
+    "k-colouring",
+    "map colouring",
+    "conflict graph",
+    "register allocation",
+    "frequency assignment"
+  ],
+  "phrasings": [
+    "schedule exams so no student has two at the same time",
+    "give neighbouring regions on a map different colours",
+    "assign radio frequencies so nearby transmitters don't interfere",
+    "fewest registers needed for these variables",
+    "split people into groups so no two who clash share a group",
+    "fewest time slots for jobs that can't run together"
+  ],
+  "cues": [
+    "Things that **conflict** are joined by an edge, and conflicting things must get different labels.",
+    "You want to use **as few labels** (colours, time slots, registers, frequencies) as possible.",
+    "Each label class is a set of things with no conflicts among them, so they can share one slot.",
+    "If the conflicts are between *pairs* that need a slot each, such as two-person meetings, colour the edges instead: that is edge colouring."
+  ],
+  "intro": [
+    "Skiena calls register allocation in compilers the canonical application: variables whose lifetimes overlap cannot share a register, and the fewest registers is the chromatic number of the conflict graph [@skiena-repo-vertex-coloring]. The same model fits exam timetables and other scheduling with conflicts [@wiki-graph-coloring|Scheduling].",
+    "Finding the minimum is NP-hard; even deciding whether 3 colours are enough is [@erickson-nphard|Graph Coloring]. It is also NP-hard to approximate the chromatic number within a factor n^(1−ε) [@wiki-graph-coloring|Computational complexity]. Only 2 colours is easy: a graph is 2-colourable exactly when it is bipartite, which breadth-first search checks in linear time [@wiki-graph-coloring|Polynomial time]. In practice people use greedy methods, which always give a valid colouring with at most Δ + 1 colours (Δ is the largest degree), and exact search when the graph is small."
+  ],
+  "recommendations": [
+    {
+      "when": "A quick colouring with few colours",
+      "use": "dsatur",
+      "why": "Picks the most constrained vertex next. Exact on bipartite graphs, cycles and wheels, and usually better than a fixed order [@wiki-dsatur|Performance]."
+    },
+    {
+      "when": "You must prove the fewest colours, on a small graph",
+      "use": "backtracking",
+      "why": "Exact, and fast enough on small or sparse graphs; the worst case is exponential [@wiki-graph-coloring|Exact algorithms]."
+    },
+    {
+      "when": "Vertices arrive one at a time and need a colour at once",
+      "use": "greedy",
+      "why": "Linear time, and each vertex is coloured using only what is already known [@wiki-greedy-coloring|Algorithm]."
+    },
+    {
+      "when": "You only need to know whether 2 colours are enough",
+      "use": null,
+      "why": "That is a bipartiteness test: breadth-first or depth-first search, in linear time [@wiki-graph-coloring|Polynomial time]."
+    },
+    {
+      "when": "In Python",
+      "use": null,
+      "why": "NetworkX greedy_color offers largest-first, smallest-last, DSatur and other orders [@networkx-greedy-color]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "size",
+        "text": "How many vertices?",
+        "options": [
+          {
+            "value": "small",
+            "label": "Up to about 40"
+          },
+          {
+            "value": "large",
+            "label": "More"
+          }
+        ]
+      },
+      {
+        "id": "proof",
+        "text": "Do you need the true minimum, with proof?",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "No, few colours is enough"
+          }
+        ]
+      },
+      {
+        "id": "online",
+        "text": "Must each vertex get its colour as soon as it arrives?",
+        "help": "For example, assigning a frequency to each new transmitter without changing the old ones.",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "No, the whole graph is known"
+          }
+        ]
+      },
+      {
+        "id": "two",
+        "text": "Are you only asking whether 2 colours are enough?",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "No"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "two": "yes"
+        },
+        "use": "dsatur",
+        "reason": "Two colours suffice exactly when the graph is bipartite, and DSatur is exact on bipartite graphs [@wiki-dsatur|Performance]. A plain breadth-first search answers it too [@wiki-graph-coloring|Polynomial time]."
+      },
+      {
+        "if": {
+          "online": "yes"
+        },
+        "use": "greedy",
+        "reason": "Greedy colouring needs no knowledge of the vertices still to come, and never uses more than Δ + 1 colours [@wiki-graph-coloring|Upper bounds on the chromatic number]."
+      },
+      {
+        "if": {
+          "proof": "yes",
+          "size": "small"
+        },
+        "use": "backtracking",
+        "reason": "Exact search can prove the minimum on small graphs; on dense larger ones it may not finish [@wiki-graph-coloring|Exact algorithms]."
+      },
+      {
+        "if": {
+          "proof": "yes",
+          "size": "large"
+        },
+        "use": "dsatur",
+        "reason": "Proving the minimum on a large graph may be out of reach, since the problem is NP-hard [@erickson-nphard|Graph Coloring]. Use DSatur for a good answer, and a clique you can find as a lower bound [@wiki-graph-coloring|Lower bounds on the chromatic number]."
+      },
+      {
+        "if": {},
+        "use": "dsatur",
+        "reason": "A good default: usually fewer colours than a fixed order, at little extra cost [@wiki-dsatur|Performance]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "related",
+      "target": "Edge_Coloring",
+      "note": "Colour the edges instead of the vertices; it is the same as vertex colouring the line graph [@wiki-edge-coloring|Definitions]."
+    },
+    {
+      "type": "related",
+      "target": "Independent_Set",
+      "note": "Each colour class is an independent set: no two of its vertices are joined [@wiki-greedy-coloring|Algorithm]."
+    },
+    {
+      "type": "related",
+      "target": "Clique",
+      "note": "A clique of size k needs k colours, so the largest clique is a lower bound on the chromatic number [@wiki-graph-coloring|Lower bounds on the chromatic number]."
+    },
+    {
+      "type": "used-inside",
+      "target": "Job_Scheduling",
+      "note": "Jobs that conflict over a resource go in different time slots; the chromatic number is the shortest schedule [@wiki-graph-coloring|Scheduling]."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "NetworkX greedy_color",
+      "lang": "Python",
+      "source": "networkx-greedy-color",
+      "note": "Greedy colouring with a choice of order, including largest_first and DSATUR [@networkx-greedy-color]. We did not find a widely used JavaScript library for colouring; the DSatur code on this page is short enough to copy."
+    }
+  ],
+  "workedExample": {
+    "title": "Frequencies for radio masts",
+    "steps": [
+      "**Situation.** 45 radio masts each need a frequency. Masts close enough to interfere must use different frequencies, and every frequency costs money.",
+      "**Recognise.** One vertex per mast, an edge between masts that interfere, and frequencies are colours: vertex colouring.",
+      "**Run.** [#masts-45|Load the 45 masts|greedy,dsatur]. Greedy colouring in the order the masts were listed uses 9 frequencies. DSatur, which always colours the mast with the most different frequencies around it next, uses 6.",
+      "**Cheap fix.** [#masts-45|Try largest degree first|welsh-powell,greedy]. Sorting by number of neighbours gets 7, better than 9 but not as good as DSatur.",
+      "**Is 6 the best?** [#masts-45|Run the exact search|backtracking,dsatur]. It proves that 6 is the minimum after 242,316 search steps, so DSatur's answer cannot be improved here.",
+      "**But don't trust a heuristic blindly.** [#dsatur-trap|On this small graph|dsatur,backtracking] DSatur uses 4 colours where 3 are enough. Heuristics give a valid answer, not always the best one."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "skiena-repo-vertex-coloring"
+    },
+    {
+      "source": "wiki-graph-coloring"
+    },
+    {
+      "source": "wiki-greedy-coloring"
+    },
+    {
+      "source": "erickson-nphard",
+      "locator": "Graph Coloring"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on vertex coloring"
+    }
+  ]
+}

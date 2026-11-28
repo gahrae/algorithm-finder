@@ -1,0 +1,47 @@
+{
+  "id": "exact-vertices",
+  "problem": "feedback-set",
+  "name": "Feedback vertices: exact search by size",
+  "primarySource": "wiki-feedback-vertex-set",
+  "draftedBy": "ai",
+  "summary": "Trim vertices that lie on no cycle. Then try every set of 0 remaining vertices, then every set of 1, then 2, and so on. The first set whose removal leaves no cycle is a smallest one.",
+  "intuition": [
+    "Checking one candidate set is easy: remove it and test for a cycle with union-find. The hard part is how many sets there are.",
+    "Trying sizes in increasing order means the first success is automatically a minimum, so the search can stop there."
+  ],
+  "complexity": {
+    "time": "O(2ⁿ · E) in the worst case",
+    "space": "O(V)",
+    "reasoning": "Up to 2ⁿ sets, each checked in about O(E). Finding a minimum feedback vertex set is NP-hard [@wiki-feedback-vertex-set|NP-completeness]; the best known exact algorithm takes O(1.7347ⁿ) time [@wiki-feedback-vertex-set|Exact algorithms]. This page stops at 24 vertices left after trimming, or 3,000,000 sets."
+  },
+  "guarantee": "Exact: always a smallest feedback vertex set, when it finishes.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Small graphs, or when you need the true minimum.",
+  "worksWell": [
+    {
+      "text": "Proves that 5 vertices are needed on the 16-vertex network, after checking 2,684 sets; the greedy heuristic removes 7.",
+      "preset": "network-16",
+      "compare": [
+        "greedy-degree"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "On the 40-vertex network 39 vertices survive trimming, far too many sets to try; this page refuses. The greedy heuristic removes 20.",
+      "preset": "network-40",
+      "compare": [
+        "greedy-degree"
+      ]
+    }
+  ],
+  "correctness": "Trimmed vertices lie on no cycle, so some smallest feedback vertex set avoids them. Every set of size k is tried before any set of size k + 1, so the first set that works has the smallest possible size.",
+  "history": "Deciding whether a feedback vertex set of size k exists was among the first problems shown to be NP-complete, in Karp's 1972 list [@wiki-feedback-vertex-set].",
+  "learnMore": [
+    {
+      "source": "wiki-feedback-vertex-set",
+      "locator": "Exact algorithms"
+    }
+  ]
+}

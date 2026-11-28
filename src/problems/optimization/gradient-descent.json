@@ -1,0 +1,36 @@
+{
+  "id": "gradient-descent",
+  "problem": "optimization",
+  "name": "Gradient descent (backtracking line search)",
+  "primarySource": "wiki-gradient-descent",
+  "draftedBy": "ai",
+  "summary": "Step in the direction the function falls fastest (minus the gradient). Start each step at full length and halve it until the function drops by enough.",
+  "intuition": [
+    "The gradient points uphill, so its negative points downhill, and a small enough step that way always lowers f unless the gradient is zero.",
+    "Choosing how far to step is the hard part. Backtracking tries a long step and halves it until the decrease is at least half of what the slope promises; Wikipedia calls this an economic choice with good guarantees and results [@wiki-gradient-descent|Choosing the step size and descent direction]."
+  ],
+  "complexity": {
+    "time": "One gradient and a few function evaluations per step; the number of steps grows with how stretched the bowl is",
+    "space": "O(1) for two variables",
+    "reasoning": "For quadratic bowls, the number of iterations is commonly proportional to the condition number, the ratio of the largest to the smallest curvature [@wiki-gradient-descent|Solution of a linear system]. The narrow bowl x² + 25y² has ratio 25, the round bowl 1."
+  },
+  "guarantee": "Finds a point where the gradient is (almost) zero, usually a local minimum, for smooth functions. No guarantee of the global minimum, and none for functions with kinks.",
+  "exact": false,
+  "ease": "Easy (needs the gradient)",
+  "chooseWhen": "Smooth functions with an available gradient, especially in many dimensions where second derivatives are too costly.",
+  "worksWell": [
+    { "text": "Round bowl: one step of full length lands exactly on the minimum (3 function and 2 gradient evaluations).", "preset": "bowl" },
+    { "text": "Himmelblau from (0, 0): reaches the minimum at (3, 2) in 23 steps, where Newton's method heads for the local maximum.", "preset": "himmelblau", "compare": ["newton"] }
+  ],
+  "fallsShort": [
+    { "text": "Narrow bowl: 158 steps and 901 function evaluations, zigzagging across the valley; each new direction partly undoes the last [@wiki-gradient-descent|Geometric behavior and residual orthogonality]. Newton's method needs 1 step.", "preset": "valley", "compare": ["newton"] },
+    { "text": "Rosenbrock's curved valley: after 200 steps it is still at (0.83, 0.68) with f = 0.030. With 2,000 allowed it gets there after 1,505 steps and 13,450 function evaluations, while Nelder–Mead needs 210 evaluations and no gradient.", "preset": "rosenbrock-long", "compare": ["nelder-mead"] },
+    { "text": "A sharp, diagonal valley: the gradient jumps across the kink and no step length helps, so it stops at (0.1, 0.1) with f = 0.16 instead of 0.", "preset": "kink", "compare": ["nelder-mead"] }
+  ],
+  "correctness": "If the gradient g is not zero, f(p − t·g) < f(p) − ½·t·|g|² for all small enough t, so the halving loop always ends and every step lowers f. Since f only goes down, the method can only stop at a point where the gradient is (almost) zero or the step limit is reached.",
+  "history": "Gradient descent is generally credited to Augustin-Louis Cauchy, who suggested it in 1847 [@wiki-gradient-descent].",
+  "learnMore": [
+    { "source": "wiki-gradient-descent" },
+    { "source": "fmin-js" }
+  ]
+}

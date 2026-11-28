@@ -1,0 +1,90 @@
+{
+  "id": "minimum-spanning-tree",
+  "name": "Minimum spanning tree",
+  "short": "Minimum spanning tree",
+  "family": "graph-polynomial",
+  "catalogueId": "Minimum_Spanning_Tree",
+  "inputKind": "graph",
+  "summary": "Connect every vertex of a weighted network using the cheapest possible set of edges.",
+  "statement": {
+    "input": "An undirected graph whose edges have weights (cable length, cost, distance).",
+    "output": "A set of edges that connects all the vertices with no cycles (a spanning tree) and has the smallest possible total weight. If the graph is in several pieces, one such tree per piece (a spanning forest)."
+  },
+  "primarySource": "skiena-repo-mst",
+  "draftedBy": "ai",
+  "aka": ["MST", "minimum weight spanning tree", "minimum spanning forest", "shortest spanning tree", "cheapest network", "Kruskal", "Prim", "Borůvka"],
+  "phrasings": [
+    "connect all the houses with the least cable",
+    "cheapest way to link every office into one network",
+    "lay pipes so every site is connected at minimum cost",
+    "join all points with the shortest total wire",
+    "group points into clusters by cutting the longest links",
+    "cheapest set of roads so every town is reachable"
+  ],
+  "cues": [
+    "You must **connect everything**, but you don't care how long the route is between any two particular points.",
+    "Each link has a cost, and you pay for every link you build.",
+    "The answer is a set of edges with **no loops**: a loop would mean one link was unnecessary.",
+    "If you need the cheapest route from one place to another, that is shortest path instead."
+  ],
+  "intro": [
+    "Skiena calls the minimum spanning tree the cheapest subset of edges that keeps a graph in one connected piece, and the mother of all network design problems: it is the wiring plan that connects a set of sites with as little wire as possible [@skiena-repo-mst]. Deleting the longest edges of the tree splits the points into natural clusters, and the tree gives approximate answers to harder problems such as Steiner tree and the travelling salesman [@skiena-repo-mst].",
+    "With n vertices every spanning tree has n − 1 edges [@wiki-mst]. Erickson shows that almost every algorithm for it is one generic method: keep a forest, and repeatedly add an edge that is the lightest way out of one of its trees [@erickson-mst|The Only Minimum Spanning Tree Algorithm]. Kruskal, Prim and Borůvka differ only in which of those edges they add next. Unlike shortest paths, negative weights cause no trouble [@algs4-mst]."
+  ],
+  "recommendations": [
+    { "when": "You have an edge list, or the graph may be in pieces", "use": "kruskal", "why": "Sort, then one pass with union-find. O(E log V), and it gives a spanning forest automatically [@erickson-mst|Kruskal's Algorithm] [@wiki-kruskal]." },
+    { "when": "Connected graph in adjacency lists", "use": "prim", "why": "Grows one tree with a heap in O(E log V) [@erickson-mst|Jarník's (\"Prim's\") Algorithm]." },
+    { "when": "Dense graph stored as a matrix", "use": "prim", "why": "The array version without a heap runs in O(V²), which is linear in the size of a dense graph [@wiki-prim]." },
+    { "when": "Parallel or distributed work", "use": "boruvka", "why": "In each round every tree picks its edge independently, and there are at most about log₂ V rounds [@erickson-mst|Borůvka's Algorithm]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "parallel", "text": "Do you want to spread the work over many threads or machines?", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No" }
+      ] },
+      { "id": "pieces", "text": "Might the graph be in several separate pieces?", "options": [
+        { "value": "yes", "label": "Yes, or not sure" },
+        { "value": "no", "label": "No, it is connected" }
+      ] },
+      { "id": "dense", "text": "Is the graph dense, with most pairs of vertices joined?", "help": "For example, every pair of points joined by its straight-line distance.", "options": [
+        { "value": "yes", "label": "Yes, dense" },
+        { "value": "no", "label": "No, sparse (few edges per vertex)" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "parallel": "yes" }, "use": "boruvka", "reason": "Each round, every tree can find its lightest outgoing edge on its own thread [@erickson-mst|Borůvka's Algorithm]." },
+      { "if": { "pieces": "yes" }, "use": "kruskal", "reason": "Kruskal returns a minimum spanning forest, one tree per piece, without any change [@wiki-kruskal]." },
+      { "if": { "dense": "yes" }, "use": "prim", "reason": "On a dense graph, Prim's simple array version runs in O(V²) with no heap at all [@wiki-prim]." },
+      { "if": {}, "use": "kruskal", "reason": "Short to write with union-find, and O(E log V) [@erickson-mst|Kruskal's Algorithm]. Erickson's own advice, if you need one in practice, is Borůvka [@erickson-mst|Borůvka's Algorithm]." }
+    ]
+  },
+  "related": [
+    { "type": "uses", "target": "Set_Data_Structures", "note": "Kruskal's algorithm needs a union-find structure to tell whether two vertices are already connected [@erickson-mst|Kruskal's Algorithm]." },
+    { "type": "confused-with", "target": "Shortest_Path", "note": "A shortest-path tree minimises each route from one start; a minimum spanning tree minimises the total of all edges. Prim's algorithm looks like Dijkstra's but answers a different question." },
+    { "type": "related", "target": "Traveling_Salesman_Problem", "note": "A minimum spanning tree gives approximate tours for the travelling salesman [@skiena-repo-mst]." },
+    { "type": "related", "target": "Steiner_Tree", "note": "A Steiner tree only has to span a chosen subset of the vertices, and finding it is NP-complete [@wiki-mst]. A minimum spanning tree gives an approximate answer [@skiena-repo-mst]." },
+    { "type": "related", "target": "Connected_Components", "note": "A spanning tree exists only for a connected graph; otherwise the answer is one tree per component [@algs4-mst]." }
+  ],
+  "libraries": [
+    { "name": "Cytoscape.js eles.kruskal()", "lang": "JavaScript", "source": "cytoscape-js", "note": "Runs Kruskal's algorithm on a collection and returns the minimum spanning tree, treating edges as undirected [@cytoscape-js]." },
+    { "name": "NetworkX minimum_spanning_tree", "lang": "Python", "source": "networkx-mst", "note": "Kruskal (the default), Prim or Borůvka; returns a spanning forest when the graph is disconnected [@networkx-mst]." }
+  ],
+  "workedExample": {
+    "title": "Wiring nine sites",
+    "steps": [
+      "**Situation.** Nine sites must all be on one cable network. Each possible link has a cost, and you pay for every link you lay. Any loop would mean one link was wasted.",
+      "**Recognise.** Connect everything, pay per edge, no loops: a minimum spanning tree.",
+      "**Run.** [#town|Load the cable network|kruskal,prim] and compare Kruskal with Prim. Both lay 8 links of total weight 38, but in a different order: Kruskal joins scattered pieces, Prim grows outward from A.",
+      "**Count rounds.** [#town|Try Borůvka on the same network|boruvka,kruskal]. Every piece picks its cheapest link at the same time, and it is done in 2 rounds.",
+      "**Check the worst case.** [#chain|Load the chain|boruvka,kruskal]. Here the pieces only merge in pairs, so Borůvka needs 3 rounds for 8 vertices, its worst case of log₂ V [@erickson-mst|Borůvka's Algorithm]."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-mst" },
+    { "source": "algs4-mst" },
+    { "source": "wiki-mst" },
+    { "source": "skiena-adm", "locator": "catalogue entry on minimum spanning tree" },
+    { "source": "clrs", "locator": "chapter 23" }
+  ]
+}

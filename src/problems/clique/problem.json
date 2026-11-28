@@ -1,0 +1,87 @@
+{
+  "id": "clique",
+  "name": "Clique",
+  "short": "Clique",
+  "family": "graph-hard",
+  "catalogueId": "Clique",
+  "inputKind": "graph",
+  "summary": "Find the largest group of vertices in which every pair is joined by an edge.",
+  "statement": {
+    "input": "An undirected graph.",
+    "output": "A largest set of vertices that are all joined to each other (a maximum clique)."
+  },
+  "primarySource": "skiena-repo-clique",
+  "draftedBy": "ai",
+  "aka": ["maximum clique", "complete subgraph", "clique number", "maximal cliques", "Bron–Kerbosch", "tightly connected cluster"],
+  "phrasings": [
+    "largest group of people who all know each other",
+    "find a cluster where every item is similar to every other",
+    "biggest set of mutually compatible options",
+    "list every group of friends that can't be extended",
+    "find suspiciously similar forms that all match each other",
+    "densest fully connected part of a network"
+  ],
+  "cues": [
+    "Edges mean **compatible** or **related**, and you want a group where **every pair** is related, not just connected through others (that would be connected components).",
+    "If edges mean conflict and you want a group with no conflicts at all, that is independent set: the same problem on the complement graph [@erickson-nphard|Clique and Vertex Cover (from Independent Set)].",
+    "If you want all maximal groups rather than the single largest, you want maximal clique listing, which Bron–Kerbosch does directly.",
+    "If a few missing pairs are acceptable, you are looking for dense subgraphs or communities, a looser problem."
+  ],
+  "intro": [
+    "Skiena's example is a high school friendship graph, where the clique everyone complained about really is a clique. Finding clusters of related objects often comes down to finding large cliques; he mentions a tax-fraud system that joins suspiciously similar returns and looks for large cliques [@skiena-repo-clique].",
+    "Finding the largest clique is NP-hard. A set of vertices is a clique exactly when it is an independent set in the complement graph, so the two problems are the same [@erickson-nphard|Clique and Vertex Cover (from Independent Set)]. It is also very hard to approximate: no polynomial-time algorithm can get within a factor of n^(1−ε) of the optimum unless P = NP [@wiki-clique-problem|Hardness of approximation].",
+    "In practice, backtracking works well on graphs of moderate size. Bron–Kerbosch lists every maximal clique, and the largest of them is the answer [@wiki-clique-problem|Finding maximum cliques in arbitrary graphs]. The playground compares it with and without its pivot rule, and with a fast greedy method."
+  ],
+  "recommendations": [
+    { "when": "You need the largest clique, or every maximal clique", "use": "bron-kerbosch-pivot", "why": "Lists all maximal cliques in O(3^(n/3)) worst-case time, which matches the most maximal cliques an n-vertex graph can have [@wiki-bron-kerbosch|Worst-case analysis]." },
+    { "when": "A large clique instantly, with no guarantee", "use": "greedy", "why": "Grows one maximal clique in a single pass [@wiki-clique-problem|Finding a single maximal clique]." },
+    { "when": "Large or dense graphs, maximum clique only", "use": null, "why": "Use a branch-and-bound solver such as Cliquer, which Skiena's repository rates 10 out of 10 [@skiena-repo-clique] [@cliquer]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "goal", "text": "What do you need?", "options": [
+        { "value": "largest", "label": "The single largest clique" },
+        { "value": "all", "label": "Every maximal clique" },
+        { "value": "quick", "label": "Some large clique, fast" }
+      ] },
+      { "id": "n", "text": "How big is the graph?", "options": [
+        { "value": "small", "label": "Up to about 50 vertices" },
+        { "value": "medium", "label": "Hundreds to thousands of vertices, sparse" },
+        { "value": "dense", "label": "Large and dense" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "goal": "quick" }, "use": "greedy", "reason": "One pass, always a maximal clique, but possibly far from the largest [@wiki-clique-problem|Finding a single maximal clique]." },
+      { "if": { "goal": "all", "n": "dense" }, "use": null, "reason": "A dense graph can have exponentially many maximal cliques, so listing them all may be impossible whatever the method [@wiki-clique-problem]. Ask whether you really need all of them." },
+      { "if": { "goal": "all" }, "use": "bron-kerbosch-pivot", "reason": "The standard method for listing maximal cliques, often reported as faster in practice than the alternatives [@wiki-bron-kerbosch]." },
+      { "if": { "n": "dense" }, "use": null, "reason": "Use an exact branch-and-bound solver such as Cliquer [@cliquer]." },
+      { "if": {}, "use": "bron-kerbosch-pivot", "reason": "List the maximal cliques and keep the largest [@wiki-clique-problem|Finding maximum cliques in arbitrary graphs]; on sparse graphs this is quick." }
+    ]
+  },
+  "related": [
+    { "type": "reduces-from", "target": "Independent_Set", "note": "Erickson proves maximum clique NP-hard by reducing from independent set: the largest independent set of a graph is the largest clique of its complement [@erickson-nphard|Clique and Vertex Cover (from Independent Set)]." },
+    { "type": "related", "target": "Vertex_Cover", "note": "A clique in G is an independent set in the complement, whose other vertices form a vertex cover, so all three problems are linked [@erickson-nphard|Clique and Vertex Cover (from Independent Set)]." },
+    { "type": "confused-with", "target": "Connected_Components", "note": "A component only needs a path between every pair; a clique needs a direct edge between every pair." },
+    { "type": "related", "target": "Vertex_Coloring", "note": "In perfect graphs the largest clique has as many vertices as the fewest colours needed, and a maximum clique can be found in polynomial time [@wiki-clique-problem|Special classes of graphs]." }
+  ],
+  "libraries": [
+    { "name": "Cliquer", "lang": "C", "source": "cliquer", "note": "Exact branch and bound for maximum and maximum-weight cliques. Rated 10 by Skiena's repository [@skiena-repo-clique]. We did not find a maintained JavaScript library for this problem." },
+    { "name": "NetworkX find_cliques", "lang": "Python", "source": "networkx-find-cliques", "note": "Lists all maximal cliques using Bron–Kerbosch with Tomita's pivot rule [@networkx-find-cliques]." }
+  ],
+  "workedExample": {
+    "title": "A group where everyone knows everyone",
+    "steps": [
+      "**Situation.** You have a friendship graph of twelve people and want the largest group in which every pair are friends, for example to seat together.",
+      "**Recognise.** Every pair in the group must be joined by an edge: that is a clique, not just a connected group [@skiena-repo-clique].",
+      "**Run.** [#friends|Load the twelve friends|bron-kerbosch-pivot,greedy]. Bron–Kerbosch with pivoting lists all 9 maximal cliques in 23 calls; the largest is A, B, C, D, E. The greedy method finds the same five at once.",
+      "**Be careful with greedy.** [#hub|Load the popular hub|greedy,bron-kerbosch-pivot]. A knows the most people, so greedy starts there and only reaches 3, missing the group of four on the right.",
+      "**Why the pivot matters.** [#moon-moser|Load four groups of three|bron-kerbosch,bron-kerbosch-pivot]. Without a pivot the search makes one call for every clique, 256, against 121 with the pivot, for the same 81 maximal cliques [@wiki-bron-kerbosch|With pivoting]."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-nphard", "locator": "Clique and Vertex Cover (from Independent Set)" },
+    { "source": "wiki-clique-problem" },
+    { "source": "wiki-bron-kerbosch" },
+    { "source": "skiena-adm", "locator": "catalogue entry on clique" }
+  ]
+}

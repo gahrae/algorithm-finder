@@ -1,0 +1,85 @@
+{
+  "id": "partitions",
+  "name": "Generating Partitions",
+  "short": "Partitions",
+  "family": "combinatorial",
+  "catalogueId": "Generating_Partitions",
+  "summary": "List, or just count, the ways to write a whole number n as a sum of positive whole numbers, ignoring the order of the terms.",
+  "statement": {
+    "input": "A whole number n.",
+    "output": "Every integer partition of n, each once (for example 5, 4 + 1, 3 + 2, …), or only their number p(n)."
+  },
+  "primarySource": "skiena-repo-partitions",
+  "draftedBy": "ai",
+  "aka": ["integer partitions", "partition function p(n)", "ways to sum to n", "number partitions", "Young diagrams", "Ferrers diagrams"],
+  "phrasings": [
+    "all ways to split a number into smaller numbers",
+    "how many ways can n be written as a sum",
+    "ways to break a total into groups regardless of order",
+    "count the partitions of 100",
+    "list the sums that add up to n"
+  ],
+  "cues": [
+    "The parts are numbers and their order does not matter: 3 + 1 + 1 and 1 + 3 + 1 are the same partition. If order matters you want compositions.",
+    "You are splitting a quantity, not a set of named items. Splitting a set of items into groups is a set partition, a different problem.",
+    "You may only need the count p(n): counting is far cheaper than listing."
+  ],
+  "intro": [
+    "Skiena separates two kinds of partition. An integer partition of n is a collection of positive integers adding up to n; the seven partitions of 5 are {5}, {4,1}, {3,2}, {3,1,1}, {2,2,1}, {2,1,1,1} and {1,1,1,1,1}. A set partition splits the items 1 … n into non-empty groups [@skiena-repo-partitions]. This page covers integer partitions.",
+    "Their number p(n) grows as an exponential function of the square root of n [@wiki-partition-function]. p(30) = 5,604 and p(100) = 190,569,292 [@wiki-partition-function|Definition and examples]. So two of the methods here list partitions for small n, and two count them for n up to 200 without listing any."
+  ],
+  "recommendations": [
+    { "when": "In JavaScript", "use": null, "why": "We did not find a well-established JavaScript library for integer partitions; the ascending generator on this page is short enough to copy. In Python, SymPy has partitions() and ordered_partitions() [@sympy-iterables]." },
+    { "when": "List them, largest parts first", "use": "reverse-lex", "why": "The usual order in textbooks: from n down to 1 + 1 + … + 1. Most published generators for descending partitions use it [@kelleher-osullivan|section 3.2]." },
+    { "when": "List them as fast as possible", "use": "ascending", "why": "Writing each partition smallest part first means every step reads only two array entries. The descending rule reads about 1 + 0.78√n per partition, so the gap widens as n grows [@kelleher-osullivan|section 3.3]." },
+    { "when": "Only the count, simply", "use": "count-dp", "why": "A small table built from p_k(m) = p_(k−1)(m) + p_k(m − k) gives p(n) in about n²/2 additions [@wiki-partition-function|Restrictions on number of parts and part sizes]." },
+    { "when": "Only the count, faster", "use": "pentagonal", "why": "Euler's recurrence p(n) = p(n − 1) + p(n − 2) − p(n − 5) − p(n − 7) + … has only about √n non-zero terms per value [@wiki-partition-function|Recurrence relations]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "need", "text": "Do you need the partitions themselves, or only how many there are?", "options": [
+        { "value": "list", "label": "The partitions" },
+        { "value": "count", "label": "Only the number" }
+      ] },
+      { "id": "order", "text": "Do the partitions need to come largest part first, as in most tables?", "options": [
+        { "value": "descending", "label": "Yes" },
+        { "value": "any", "label": "No, any order" }
+      ] },
+      { "id": "big", "text": "Is n large (in the hundreds or more)?", "options": [
+        { "value": "big", "label": "Yes" },
+        { "value": "small", "label": "No" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "need": "count", "big": "big" }, "use": "pentagonal", "reason": "Euler's recurrence needs only about √n terms for each value, against about n for the table [@wiki-partition-function|Recurrence relations]." },
+      { "if": { "need": "count" }, "use": "count-dp", "reason": "The simplest exact count: add P[m − k] into P[m] for each part size k [@wiki-partition-function|Restrictions on number of parts and part sizes]." },
+      { "if": { "order": "descending" }, "use": "reverse-lex", "reason": "Reverse lexicographic order is the standard order for descending partitions [@kelleher-osullivan|section 3.2]." },
+      { "if": {}, "use": "ascending", "reason": "Kelleher and O'Sullivan found the ascending generators substantially more efficient than their descending counterparts [@kelleher-osullivan]." }
+    ]
+  },
+  "related": [
+    { "type": "related", "target": "Generating_Subsets", "note": "Listed as related by Skiena's repository [@skiena-repo-partitions]." },
+    { "type": "related", "target": "Generating_Permutations", "note": "Listed as related by Skiena's repository [@skiena-repo-partitions]." },
+    { "type": "related", "target": "Knapsack_Problem", "note": "Counting partitions whose parts come from a given set is the change-making count; Wikipedia notes the same generating function solves change-making problems [@wiki-integer-partition|Restricted part size or number of parts]." },
+    { "type": "related", "target": "Set_Data_Structures", "note": "Listed as related by Skiena's repository [@skiena-repo-partitions]." }
+  ],
+  "libraries": [
+    { "name": "SymPy partitions and ordered_partitions", "lang": "Python", "source": "sympy-iterables", "note": "partitions(n) yields each partition as a dictionary of part sizes and their counts; ordered_partitions(n) yields lists in ascending lexicographic order and cites Kelleher and O'Sullivan [@sympy-iterables]. We did not find a well-established JavaScript library, so none is listed." }
+  ],
+  "workedExample": {
+    "title": "Same partitions, half the work",
+    "steps": [
+      "**Situation.** You need every partition of 12, and you will do this often, so the cost per partition matters.",
+      "**Run.** [#n-12|Load n = 12|reverse-lex,ascending]. Both list all 77 partitions. Listing them largest part first takes 259 reads and 270 writes of the array; listing them smallest part first takes 154 reads and 153 writes.",
+      "**Why.** These are exactly the totals Kelleher and O'Sullivan prove: the descending rule makes p(1) + … + p(n) − n reads and p(1) + … + p(n) − 1 writes, while the ascending rule makes 2p(n) reads and 2p(n) − 1 writes [@kelleher-osullivan|Theorems 3.2 to 3.5]. The descending rule spends its time on runs of trailing 1s, and the total number of 1s in all partitions of n is p(0) + p(1) + … + p(n − 1) [@kelleher-osullivan|Lemma 3.4].",
+      "**At n = 30.** [#n-30|Load n = 30|reverse-lex,ascending]: 28,598 reads against 11,208. The descending rule's cost per partition grows like √n, about 1 + 0.78√n reads, while the ascending rule stays at 2 [@kelleher-osullivan|section 3.3]. Here that estimate gives about 5.3 reads per partition and we measure 5.1.",
+      "**If you only need the number.** [#n-100|Count the partitions of 100|count-dp,pentagonal]. Both give 190,569,292; the table uses 5,050 additions and Euler's recurrence 1,004."
+    ]
+  },
+  "learnMore": [
+    { "source": "kelleher-osullivan" },
+    { "source": "wiki-integer-partition" },
+    { "source": "wiki-partition-function", "locator": "Recurrence relations" },
+    { "source": "skiena-adm", "locator": "catalogue entry on generating partitions" }
+  ]
+}

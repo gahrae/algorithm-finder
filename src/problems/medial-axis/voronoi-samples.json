@@ -1,0 +1,73 @@
+{
+  "id": "voronoi-samples",
+  "problem": "medial-axis",
+  "name": "Voronoi of boundary samples",
+  "primarySource": "amenta-power-crust",
+  "draftedBy": "ai",
+  "summary": "Put sample points all along the boundary, about 10 px apart, and build their Voronoi diagram. The Voronoi edges that lie inside the shape trace out an approximation of the medial axis.",
+  "intuition": [
+    "A Voronoi vertex is the centre of an empty circle through three samples, which is a lot like a maximal inscribed disc touching the boundary in several places. Wikipedia calls the Voronoi diagram a discrete form of the medial axis [@wiki-medial-axis|See also].",
+    "Amenta, Choi and Kolluri approximate the medial axis transform by Voronoi vertices of a boundary sample; in two dimensions all the Voronoi vertices can be used [@amenta-power-crust|Figure 2]. The vertices they use lie near the medial axis when the sample is good enough [@amenta-power-crust|Section 2].",
+    "This page builds the Voronoi diagram as the dual of the Delaunay triangulation, using the Bowyer–Watson method: add points one at a time and re-triangulate the hole left by the triangles whose circumcircles contain the new point [@wiki-bowyer-watson-algorithm]."
+  ],
+  "complexity": {
+    "time": "O(s²) here; O(s log s) with a good Delaunay method",
+    "space": "O(s)",
+    "reasoning": "s is the number of samples, which grows with the perimeter. This version scans every triangle for each new point. Fortune's algorithm builds a Voronoi diagram in O(s log s) [@wiki-voronoi-diagram|Algorithms], and Bowyer–Watson with point location can take O(s log s) [@wiki-bowyer-watson-algorithm]."
+  },
+  "guarantee": "Approximate. The Voronoi vertices are close to the medial axis when the boundary is sampled densely, but they are never exactly on it, and a coarse sample gives a coarse answer.",
+  "exact": false,
+  "ease": "Moderate (needs a Delaunay triangulation)",
+  "chooseWhen": "You have the polygon and want a connected, accurate skeleton. The usual choice when a library supplies the Voronoi diagram.",
+  "worksWell": [
+    {
+      "text": "Accurate on polygons: mean gap 0 px on the rectangle, the L shape and the star (largest gap 0.2 px), where the grid methods are off by several pixels.",
+      "preset": "l-shape",
+      "compare": [
+        "distance-grid"
+      ]
+    },
+    {
+      "text": "Thin parts: on a strip about 7 px wide, thinner than one 8 px grid cell, its mean gap is 0.2 px against 3.3 px for straight-line distances on the grid.",
+      "preset": "thin-strip",
+      "compare": [
+        "distance-grid"
+      ]
+    },
+    {
+      "text": "The medial axis of a simple polygon is a tree [@wiki-medial-axis], and this method gives a connected tree too: on the star it has 5 branch ends, one for each outer point.",
+      "preset": "star"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Small bumps grow branches. The medial axis is unstable: small changes to the boundary can make large changes to the axis [@amenta-power-crust|Introduction]. The bumpy rectangle has 14 branch ends against 4 for the plain rectangle; the branches are real, but rarely wanted.",
+      "preset": "noisy-rectangle"
+    },
+    {
+      "text": "This simple Bowyer–Watson version does more work than the grid passes: 12,544 in-circle tests on the rectangle, against 2,000 grid cell updates. A library Voronoi diagram removes most of that cost.",
+      "preset": "rectangle",
+      "compare": [
+        "grassfire"
+      ]
+    }
+  ],
+  "correctness": "Each Voronoi vertex is the centre of a circle through three samples with no sample inside it. When samples are dense, such a circle inside the shape nearly touches the boundary in two or more places, so its centre is near the medial axis [@amenta-power-crust|Section 2]. Edges joining two inside vertices follow the axis between them. Nothing here is exact: the result converges to the medial axis only as the spacing shrinks.",
+  "history": "Blum defined the medial axis in 1967 [@wiki-medial-axis]. Using Voronoi vertices of surface samples to approximate it is well known; Amenta, Choi and Kolluri's power crust builds on that idea for 3D scans [@amenta-power-crust].",
+  "learnMore": [
+    {
+      "source": "amenta-power-crust",
+      "locator": "sections 1 and 2, Figure 2"
+    },
+    {
+      "source": "wiki-voronoi-diagram"
+    },
+    {
+      "source": "wiki-bowyer-watson-algorithm"
+    },
+    {
+      "source": "orourke-cgc",
+      "locator": "chapter 5, Voronoi diagrams"
+    }
+  ]
+}

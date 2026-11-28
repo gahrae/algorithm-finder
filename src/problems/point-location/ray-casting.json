@@ -1,0 +1,53 @@
+{
+  "id": "ray-casting",
+  "problem": "point-location",
+  "name": "Ray casting (crossing number)",
+  "primarySource": "erickson-polygons",
+  "draftedBy": "ai",
+  "summary": "Shoot a ray from the query point in a fixed direction and count how many polygon edges it crosses. An odd count means inside, even means outside.",
+  "intuition": [
+    "Walk in from far away along the ray. Each time you cross the boundary you switch between outside and inside, so after an odd number of crossings you are inside [@wiki-point-in-polygon|Ray casting algorithm].",
+    "Here the ray points straight up, so deciding whether an edge crosses it needs only a comparison of x-coordinates and one orientation test, with no division [@erickson-polygons|1.3]."
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)",
+    "reasoning": "One pass over the n edges, with constant work per edge [@erickson-polygons|1.3]."
+  },
+  "guarantee": "Exact for simple polygons with integer coordinates. For a polygon that crosses itself it applies the even-odd rule, which can call a point outside even though the outline goes around it.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "One or a few queries against a simple polygon. It is the standard method.",
+  "worksWell": [
+    {
+      "text": "A concave polygon: the ray from a point in a pocket crosses the boundary twice, so the point is correctly reported outside.",
+      "preset": "pocket"
+    },
+    {
+      "text": "The ray here passes exactly through a corner. Treating a corner on the ray's line as slightly to its left counts that corner once, giving 1 crossing and the right answer [@erickson-polygons|1.3] [@wiki-point-in-polygon|Limited precision].",
+      "preset": "through-corner"
+    },
+    {
+      "text": "Many crossings are no problem: in the comb the ray crosses 15 edges, odd, so the point is inside.",
+      "preset": "comb"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "A star drawn in one stroke crosses itself. The ray from its centre crosses 2 edges, so the even-odd rule says outside, while the winding number is 2 [@wiki-point-in-polygon|Implementations].",
+      "preset": "pentagram",
+      "compare": ["winding-number"]
+    },
+    {
+      "text": "Every query looks at every edge: 64 edges for the 64-corner convex polygon, where binary search needs 9 orientation tests per query.",
+      "preset": "convex-64",
+      "compare": ["convex-binary-search"]
+    }
+  ],
+  "correctness": "Moving along the ray from far away (outside) to the query point, each crossing of the boundary switches between outside and inside. This is the Jordan curve theorem for polygons, which Erickson proves with the same parity idea [@erickson-polygons|1.2]. Exact orientation tests and the tie rule for corners on the ray make the count right in the special cases.",
+  "history": "Erickson notes that the test appears in Gauss's notes from around 1830 and has been rediscovered many times [@erickson-polygons|1.3]. Wikipedia records it in use in computer graphics by 1974 and known as early as 1962 [@wiki-point-in-polygon].",
+  "learnMore": [
+    { "source": "erickson-polygons", "locator": "1.2–1.3" },
+    { "source": "wiki-point-in-polygon", "locator": "Ray casting algorithm" }
+  ]
+}

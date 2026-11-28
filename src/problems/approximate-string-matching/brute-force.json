@@ -1,0 +1,33 @@
+{
+  "id": "brute-force",
+  "problem": "approximate-string-matching",
+  "name": "Brute force (edit distance to every substring)",
+  "primarySource": "wiki-approximate-string-matching",
+  "draftedBy": "ai",
+  "summary": "For every place a match could end, compute the edit distance from the pattern to each substring ending there, and keep the smallest.",
+  "intuition": [
+    "This is the definition turned straight into code: a match ends at e if some substring ending at e is within k edits of the pattern. The edit distance of each candidate comes from the usual table [@erickson-dynprog|3.7].",
+    "Only substrings of up to m + k characters need trying, since turning a longer substring into the pattern needs more than k deletions. Wikipedia's version tries all substrings and takes O(n³m) time [@wiki-approximate-string-matching|Problem formulation and algorithms]."
+  ],
+  "complexity": {
+    "time": "O(n (m + k)² m)",
+    "space": "O(m + k)",
+    "reasoning": "For each of n end positions there are up to m + k substrings, each needing an edit distance table of at most m × (m + k) cells [@erickson-dynprog|3.7]. Without the length limit it is O(n³m) [@wiki-approximate-string-matching|Problem formulation and algorithms]."
+  },
+  "guarantee": "Exact.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "You are checking another implementation on tiny inputs.",
+  "worksWell": [
+    { "text": "Easy to trust: it gives the same 3 matches for survey in surgery as the table methods, straight from the definition.", "preset": "survey" }
+  ],
+  "fallsShort": [
+    { "text": "It recomputes nearly the same tables over and over. On 100 letters of DNA with k = 1 it computes 34,080 cells, where the single table of Sellers' method has 800.", "preset": "dna-small-k", "compare": ["sellers"] }
+  ],
+  "correctness": "It checks every substring that could be within k edits, using the edit distance recurrence, which is correct by the optimal substructure argument [@erickson-dynprog|3.7]. Longer substrings are skipped safely, since they need more than k deletions.",
+  "history": "Edit distance was proposed independently by Levenshtein, Vintsyuk and Ulam [@erickson-dynprog|3.7]. This method is the starting point that Sellers' 1980 algorithm improves on [@wiki-approximate-string-matching|Problem formulation and algorithms].",
+  "learnMore": [
+    { "source": "wiki-edit-distance" },
+    { "source": "erickson-dynprog", "locator": "section 3.7" }
+  ]
+}

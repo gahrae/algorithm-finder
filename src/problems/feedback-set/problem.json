@@ -1,0 +1,196 @@
+{
+  "id": "feedback-set",
+  "name": "Feedback edge and vertex set",
+  "short": "Feedback set",
+  "family": "graph-hard",
+  "catalogueId": "Feedback_Edge_Vertex_Set",
+  "summary": "Remove as few edges, or as few vertices, as possible so that no cycle is left.",
+  "statement": {
+    "input": "An undirected graph. (The playground covers undirected graphs; the directed version is discussed below.)",
+    "output": "A smallest set of edges, or a smallest set of vertices, whose removal leaves a graph with no cycles."
+  },
+  "primarySource": "skiena-repo-feedback-set",
+  "draftedBy": "ai",
+  "aka": [
+    "feedback edge set",
+    "feedback vertex set",
+    "feedback arc set",
+    "cycle cutset",
+    "loop cutset",
+    "maximum acyclic subgraph",
+    "circuit rank",
+    "cyclomatic number",
+    "break all cycles"
+  ],
+  "phrasings": [
+    "remove the fewest links so the network has no loops",
+    "which processes to kill to resolve every deadlock",
+    "drop the fewest constraints so the schedule has no circular dependency",
+    "break every cycle in a graph",
+    "make the graph a tree or forest"
+  ],
+  "cues": [
+    "The graph has **cycles** and the goal is to get rid of all of them.",
+    "You pay per edge removed, or per vertex removed, and want to pay as little as possible.",
+    "What is left must be a tree or forest (or, for directed graphs, a DAG)."
+  ],
+  "intro": [
+    "Skiena's example is scheduling: many problems are easy on acyclic graphs, so when constraints form a cycle (A before B before C before A), find the fewest constraints to drop (edges) or the fewest jobs to drop (vertices) [@skiena-repo-feedback-set]. Operating systems face the vertex version when recovering from deadlock: abort the fewest processes to break every cycle in the wait-for graph [@wiki-feedback-vertex-set|Applications].",
+    "Which version you need decides how hard it is. In an undirected graph, the fewest edges to remove is easy: it is E − V + C (edges minus vertices plus connected pieces), and the edges outside any spanning forest are such a set [@wiki-cyclomatic-number|Formula]. Removing the fewest vertices is NP-hard, for undirected and directed graphs alike [@wiki-feedback-vertex-set|NP-completeness]. For directed graphs even the edge version, the feedback arc set, is NP-hard [@wiki-feedback-arc-set]."
+  ],
+  "recommendations": [
+    {
+      "when": "Undirected graph, remove edges",
+      "use": "spanning-forest",
+      "why": "Exact and linear time: remove the edges outside a spanning forest [@wiki-cyclomatic-number|Matroid rank and construction of a minimum feedback edge set]."
+    },
+    {
+      "when": "Remove vertices, small graph",
+      "use": "exact-vertices",
+      "why": "Exact; tries sets in increasing size, after trimming vertices that are on no cycle."
+    },
+    {
+      "when": "Remove vertices, large graph",
+      "use": "greedy-degree",
+      "why": "Quick, with no guarantee. Approximation algorithms that are always within a factor 2 exist for undirected graphs [@wiki-feedback-vertex-set|Approximation]."
+    },
+    {
+      "when": "Directed graph",
+      "use": null,
+      "why": "Both versions are NP-hard [@wiki-feedback-arc-set] [@wiki-feedback-vertex-set|NP-completeness]. python-igraph offers feedback_arc_set (the fast Eades–Lin–Smyth heuristic or an exact integer program) and an exact feedback_vertex_set [@igraph-graphbase]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "directed",
+        "text": "Do the edges have a direction (A must come before B)?",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "No"
+          }
+        ]
+      },
+      {
+        "id": "what",
+        "text": "What can you remove?",
+        "options": [
+          {
+            "value": "edges",
+            "label": "Edges (links, constraints)"
+          },
+          {
+            "value": "vertices",
+            "label": "Vertices (whole items)"
+          }
+        ]
+      },
+      {
+        "id": "size",
+        "text": "How many vertices lie on cycles?",
+        "options": [
+          {
+            "value": "small",
+            "label": "About 20 or fewer"
+          },
+          {
+            "value": "large",
+            "label": "More"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "directed": "yes"
+        },
+        "use": null,
+        "reason": "For directed graphs both versions are NP-hard [@wiki-feedback-arc-set]; use a solver such as python-igraph's feedback_arc_set or feedback_vertex_set [@igraph-graphbase]."
+      },
+      {
+        "if": {
+          "what": "edges"
+        },
+        "use": "spanning-forest",
+        "reason": "In an undirected graph the edges outside a spanning forest are a smallest feedback edge set [@wiki-cyclomatic-number|Matroid rank and construction of a minimum feedback edge set]."
+      },
+      {
+        "if": {
+          "what": "vertices",
+          "size": "small"
+        },
+        "use": "exact-vertices",
+        "reason": "Small enough to try every set, smallest first."
+      },
+      {
+        "if": {},
+        "use": "greedy-degree",
+        "reason": "Removing vertices is NP-hard [@wiki-feedback-vertex-set|NP-completeness]; on large graphs a quick heuristic is the practical choice. Check its answer against the exact search on smaller pieces when you can."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "related",
+      "target": "Topological_Sorting",
+      "note": "Once the cycles are gone, a directed graph can be put in an order that respects every edge [@skiena-repo-feedback-set]."
+    },
+    {
+      "type": "uses",
+      "target": "Minimum_Spanning_Tree",
+      "note": "The smallest feedback edge set is everything outside a spanning forest; with weights, Erickson asks for the minimum-weight version as a spanning-tree exercise [@erickson-mst|Exercises]."
+    },
+    {
+      "type": "related",
+      "target": "Job_Scheduling",
+      "note": "Listed as related by Skiena's repository: dropping constraints to make a schedule possible [@skiena-repo-feedback-set]."
+    },
+    {
+      "type": "reduces-from",
+      "target": "Vertex_Cover",
+      "note": "There is an approximation-preserving reduction from vertex cover to the undirected feedback vertex set problem [@wiki-feedback-vertex-set|Approximation]."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "python-igraph feedback_arc_set / feedback_vertex_set",
+      "lang": "Python (C core)",
+      "source": "igraph-graphbase",
+      "note": "Edge version by a fast heuristic or an exact integer program; vertex version exact by integer programming. The docs point out that for undirected graphs removing the edges outside a spanning tree is enough [@igraph-graphbase]. We did not find a widely used JavaScript library for feedback sets."
+    }
+  ],
+  "workedExample": {
+    "title": "Edges or vertices?",
+    "steps": [
+      "**Situation.** A 16-site network has loops, and loops cause trouble (say, broadcast storms). You can either switch off links or switch off whole sites.",
+      "**Links.** [#network-16|Load the network|spanning-forest,greedy-degree]. Switching off links: keep each link that joins two separate pieces, drop the rest. 20 links go, which is exactly E − V + C = 34 − 16 + 2, and no smaller set works [@wiki-cyclomatic-number|Formula].",
+      "**Sites.** Switching off sites is the NP-hard version [@wiki-feedback-vertex-set|NP-completeness]. Removing the busiest site first, again and again, switches off 7.",
+      "**Can we do better?** [#network-16|Run the exact search|exact-vertices,greedy-degree]. Trying sets of 0, 1, 2, ... sites finds that 5 are enough, after checking 2,684 sets.",
+      "**At scale.** [#network-40|Load 40 sites|exact-vertices,greedy-degree]. Now 39 sites are on or between cycles, too many sets to try, so the heuristic's 20 is what you get here."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "skiena-repo-feedback-set"
+    },
+    {
+      "source": "wiki-feedback-vertex-set"
+    },
+    {
+      "source": "wiki-cyclomatic-number"
+    },
+    {
+      "source": "wiki-feedback-arc-set"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on feedback edge/vertex set"
+    }
+  ]
+}

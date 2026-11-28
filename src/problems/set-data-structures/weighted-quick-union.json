@@ -1,0 +1,31 @@
+{
+  "id": "weighted-quick-union",
+  "problem": "set-data-structures",
+  "name": "Weighted quick-union",
+  "primarySource": "algs4-uf",
+  "draftedBy": "ai",
+  "summary": "Quick-union that keeps the size of each tree and always hangs the smaller tree under the root of the larger one.",
+  "intuition": [
+    "Instead of linking the trees arbitrarily, keep track of each tree's size and connect the smaller to the larger [@algs4-uf|Weighted quick-union].",
+    "An element's depth only grows when its tree is linked under a tree at least as big, so its tree at least doubles each time. That can happen at most lg n times."
+  ],
+  "complexity": {
+    "time": "O(log n) per operation",
+    "space": "O(n)",
+    "reasoning": "No element in a forest built by weighted quick-union is deeper than lg n, so find, union and same-set questions grow as log n in the worst case [@algs4-uf|Union-find cost model]."
+  },
+  "guarantee": "Exact, with a logarithmic worst case.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "A safe, simple default; add path compression if there are many finds on large sets.",
+  "worksWell": [
+    { "text": "Joining 0 to each other element in turn: every new element goes under the big tree, so no tree gets taller than 1 and it takes 89 accesses, against 367 for plain quick-union.", "preset": "chain", "compare": ["quick-union"] },
+    { "text": "50 random operations on 30 elements: 265 accesses, against 445 for quick-union and 971 for quick-find.", "preset": "random", "compare": ["quick-union"] }
+  ],
+  "fallsShort": [
+    { "text": "Merging equal-sized sets in pairs builds trees of height 5 for 32 elements, the most lg n allows, and later finds walk the full height every time: 595 accesses, against 535 with path compression.", "preset": "deep-finds", "compare": ["path-compression"] }
+  ],
+  "correctness": "Weighting only changes which root is linked under which, not which elements end up together, so the answers are the same as quick-union's. The size rule is what bounds the height.",
+  "history": "Sedgewick and Wayne present it as the fix for quick-union's tall trees [@algs4-uf|Weighted quick-union]; cp-algorithms calls the same idea union by size [@cp-dsu|Union by size / rank].",
+  "learnMore": [{ "source": "algs4-uf", "locator": "Weighted quick-union" }, { "source": "cp-dsu", "locator": "Union by size / rank" }]
+}

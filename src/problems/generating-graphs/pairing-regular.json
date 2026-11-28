@@ -1,0 +1,58 @@
+{
+  "id": "pairing-regular",
+  "problem": "generating-graphs",
+  "name": "Random d-regular graph (pairing model)",
+  "primarySource": "wiki-random-regular-graph",
+  "draftedBy": "ai",
+  "summary": "Give every vertex d points, pair all the points up at random, and join the vertices of each pair. If that creates a loop or a repeated edge, throw it away and start again.",
+  "intuition": [
+    "Most graphs are not regular, so picking a random graph and hoping does not work. The pairing (configuration) model builds degree d into the construction: n·d points in n buckets of d, a random matching of the points, and each bucket contracted to a vertex [@wiki-random-regular-graph|Algorithms for random regular graphs].",
+    "The result can contain loops and repeated edges. If it does, the method restarts [@wiki-random-regular-graph|Algorithms for random regular graphs]."
+  ],
+  "complexity": {
+    "time": "O(n·d) per attempt",
+    "space": "O(n·d)",
+    "reasoning": "Each attempt shuffles n·d points. The number of attempts depends on d: on these examples it stays small for degree 2 or 3 but grows quickly for larger degrees. Wikipedia points to a refinement by McKay and Wormald for moderate degrees [@wiki-random-regular-graph|Algorithms for random regular graphs]."
+  },
+  "guarantee": "Every vertex has degree exactly d, and the graph is simple. Requires d < n and n·d even.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "You need every vertex to have the same number of neighbours, with small d.",
+  "worksWell": [
+    {
+      "text": "Degree 3 on 60 vertices: 4 attempts and 90 edges, every vertex with exactly 3 neighbours.",
+      "preset": "large"
+    },
+    {
+      "text": "Even a small degree gives a well-connected graph: 3-regular on 12 vertices is connected (7 attempts). Large random r-regular graphs with r ≥ 3 are almost surely r-connected [@wiki-random-regular-graph|Properties of random regular graphs].",
+      "preset": "small",
+      "compare": [
+        "gnp"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Restarts pile up as d grows: degree 4 on 30 vertices took 113 attempts with seed 1 (about 51 on average over seeds 1 to 200).",
+      "preset": "connected"
+    },
+    {
+      "text": "Degree 9 on 12 vertices: no simple graph in 500 attempts, so it gives up.",
+      "preset": "dense"
+    },
+    {
+      "text": "Degree 2 gives a set of cycles, which may be disconnected: with seed 1, 30 vertices form 2 separate cycles.",
+      "preset": "sparse"
+    }
+  ],
+  "correctness": "Each vertex owns exactly d points and every point is in exactly one pair, so every vertex ends with degree d. Attempts with a loop or a repeated edge are discarded, so the answer is a simple d-regular graph [@wiki-random-regular-graph|Algorithms for random regular graphs].",
+  "history": "The pairing model is a standard tool for random regular graphs; Brendan McKay and Nicholas Wormald developed a refinement that copes with moderate degrees [@wiki-random-regular-graph|Algorithms for random regular graphs].",
+  "learnMore": [
+    {
+      "source": "wiki-random-regular-graph"
+    },
+    {
+      "source": "networkx-generators"
+    }
+  ]
+}

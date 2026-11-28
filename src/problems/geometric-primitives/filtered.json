@@ -1,0 +1,46 @@
+{
+  "id": "filtered",
+  "problem": "geometric-primitives",
+  "name": "Floating-point filter, exact when unsure",
+  "primarySource": "shewchuk-robust",
+  "draftedBy": "ai",
+  "summary": "Compute the determinant in floating point together with a proven bound on its rounding error. If the result is farther from zero than the bound, its sign is certainly right. Only otherwise compute exactly.",
+  "intuition": [
+    "Only the sign matters, so the floating-point answer can be used whenever error analysis shows its sign cannot be wrong. This is the floating-point filter idea of Fortune and Van Wyk [@shewchuk-robust|1].",
+    "Shewchuk's predicates go further and refine the answer in stages, but most calls stop at the first, plain floating-point stage [@shewchuk-robust|4.3]. This page keeps only that first check and jumps straight to exact arithmetic when it fails."
+  ],
+  "complexity": {
+    "time": "O(1); nearly the cost of plain floating point when points are not nearly collinear",
+    "space": "O(1)",
+    "reasoning": "One extra multiplication and comparison per call. The expensive exact step runs only for inputs within the error bound of collinear."
+  },
+  "guarantee": "Always correct, like exact arithmetic.",
+  "exact": true,
+  "ease": "Moderate (the error bound must be derived carefully)",
+  "chooseWhen": "Almost always, when you need correct answers. In JavaScript, use the robust-predicates library rather than writing your own [@robust-predicates].",
+  "worksWell": [
+    {
+      "text": "Easy inputs cost no exact arithmetic at all: 0 exact evaluations for the point and its 256 neighbours, against 257 for always-exact arithmetic.",
+      "preset": "clear",
+      "compare": ["exact"]
+    },
+    {
+      "text": "Exactly collinear whole numbers: only 38 of the 257 evaluations needed exact arithmetic, and every answer is right.",
+      "preset": "collinear-integers"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Near-degenerate inputs fall through to exact arithmetic every time: all 257 evaluations in Kettner's example, the same as the always-exact test.",
+      "preset": "kettner-a",
+      "compare": ["exact"]
+    }
+  ],
+  "correctness": "If |det| is larger than the worst rounding error of the floating-point computation, the true determinant has the same sign. The bound (3 + 16u)·u·(|left| + |right|), with u = 2⁻⁵³, is the one used by the first stage of Shewchuk's orientation test, as ported in robust-predicates [@robust-predicates]. Otherwise the exact computation decides.",
+  "history": "Shewchuk published adaptive predicates for the orientation and incircle tests in 1997 [@shewchuk-robust]; his C code is public domain [@shewchuk-predicates-page], and robust-predicates is a JavaScript port [@robust-predicates].",
+  "learnMore": [
+    { "source": "shewchuk-robust", "locator": "sections 4.2 and 4.3" },
+    { "source": "shewchuk-predicates-page" },
+    { "source": "robust-predicates" }
+  ]
+}

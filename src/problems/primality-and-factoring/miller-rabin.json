@@ -1,0 +1,36 @@
+{
+  "id": "miller-rabin",
+  "problem": "primality-and-factoring",
+  "name": "Miller–Rabin test",
+  "primarySource": "cp-primality",
+  "draftedBy": "ai",
+  "summary": "A stronger Fermat test. Write n − 1 = 2^s · d and look at a^d, a^(2d), …, a^(n−1) mod n: for a prime, this chain starts at 1 or passes through −1. With the first 12 primes as bases, the answer is certain for every n below 2⁶⁴.",
+  "intuition": [
+    "For a prime n, the only square roots of 1 mod n are 1 and −1. So squaring a^d repeatedly must either start at 1 or hit −1 before reaching 1. A base whose chain does neither is a strong witness that n is composite [@cp-primality|Miller-Rabin primality test].",
+    "Unlike the Fermat test, there are no composites that fool every base: at most a quarter of the bases are strong liars, so each random base at least quarters the chance of a wrong answer [@cp-primality|Miller-Rabin primality test].",
+    "For numbers below 2⁶⁴, testing the first 12 primes (2 to 37) as bases is known to be enough, so this version gives a certain answer for every input this page accepts [@cp-primality|Miller-Rabin primality test]."
+  ],
+  "complexity": {
+    "time": "O(k log n) multiplications mod n",
+    "space": "O(1) numbers",
+    "reasoning": "Each base costs one modular power a^d plus at most s − 1 squarings, about log₂ n multiplications in all [@cp-primality|Miller-Rabin primality test]. Here k = 12 bases."
+  },
+  "guarantee": "With the first 12 prime bases: exact for n < 2⁶⁴ [@cp-primality|Miller-Rabin primality test]. With k random bases on larger n: wrong with probability at most 4⁻ᵏ.",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "You need to know whether a number is prime: this is the standard choice.",
+  "worksWell": [
+    { "text": "Carmichael numbers do not fool it: 56,052,361 is shown composite by the first base, with 36 modular multiplications, where the Fermat test said \"probably prime\".", "preset": "carmichael-big", "compare": ["fermat"] },
+    { "text": "Large primes: 2⁶¹ − 1 is proved prime with 1,428 modular multiplications, where trial division would need hundreds of millions of divisions.", "preset": "mersenne-61", "compare": ["trial-division"] }
+  ],
+  "fallsShort": [
+    { "text": "It says \"composite\" but gives no factors: on 999,985,999,949 it answers with 59 multiplications, and Pollard's rho is still needed to find 999,983 × 1,000,003.", "preset": "semiprime", "compare": ["pollard-rho"] },
+    { "text": "Proving a prime runs all 12 bases: 516 multiplications for 1,000,000,007, against 220 for 5 Fermat rounds.", "preset": "prime-1e9", "compare": ["fermat"] }
+  ],
+  "correctness": "If n is prime, x² ≡ 1 (mod n) forces x ≡ ±1, so the chain a^d, a^(2d), …, a^(n−1) ≡ 1 must start at 1 or contain −1. A base where it does neither proves n composite. For composite n below 2⁶⁴, at least one of the first 12 primes is such a witness [@cp-primality|Miller-Rabin primality test].",
+  "history": "Gary Miller found a deterministic version in 1976 whose correctness depends on the generalised Riemann hypothesis; Michael Rabin turned it into an unconditional probabilistic test in 1980 [@wiki-miller-rabin]. A deterministic polynomial-time test (AKS) was found only in 2002 [@wiki-primality-test].",
+  "learnMore": [
+    { "source": "cp-primality", "locator": "Miller-Rabin primality test" },
+    { "source": "wiki-miller-rabin" }
+  ]
+}

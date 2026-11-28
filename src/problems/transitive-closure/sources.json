@@ -1,0 +1,42 @@
+{
+  "skiena-repo-tc": {
+    "title": "Transitive Closure and Reduction",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Transitive_Closure_and_Reduction.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-transitive-closure": { "title": "Transitive closure", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Transitive_closure", "free": true, "kind": "encyclopedia" },
+  "wiki-transitive-reduction": { "title": "Transitive reduction", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Transitive_reduction", "free": true, "kind": "encyclopedia" },
+  "wiki-floyd-warshall": { "title": "Floyd–Warshall algorithm", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Floyd%E2%80%93Warshall_algorithm", "free": true, "kind": "encyclopedia" },
+  "algs4-digraph": {
+    "title": "4.2 Directed Graphs",
+    "authors": "Robert Sedgewick and Kevin Wayne",
+    "in": "Algorithms, 4th edition (book website)",
+    "url": "https://algs4.cs.princeton.edu/42digraph/",
+    "free": true,
+    "kind": "web"
+  },
+  "graphology-traversal": {
+    "title": "graphology-traversal",
+    "authors": "graphology project",
+    "url": "https://graphology.github.io/standard-library/traversal.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "networkx-transitive-closure": {
+    "title": "transitive_closure",
+    "authors": "NetworkX developers",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.dag.transitive_closure.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "networkx-transitive-reduction": {
+    "title": "transitive_reduction",
+    "authors": "NetworkX developers",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.dag.transitive_reduction.html",
+    "free": true,
+    "kind": "docs"
+  }
+}

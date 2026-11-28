@@ -1,0 +1,202 @@
+{
+  "id": "generating-graphs",
+  "name": "Generating graphs",
+  "short": "Generating graphs",
+  "family": "combinatorial",
+  "catalogueId": "Generating_Graphs",
+  "summary": "Build a random graph with given parameters, such as the number of vertices, the number of edges or the edge probability, for test data or experiments.",
+  "statement": {
+    "input": "Parameters describing the graph: the number of vertices n, and the number of edges m, an edge probability p, or a degree d. Here also a seed, so that results can be repeated.",
+    "output": "A random graph with those parameters (here a simple, undirected graph: no loops and no repeated edges)."
+  },
+  "primarySource": "skiena-repo-generating-graphs",
+  "draftedBy": "ai",
+  "aka": [
+    "random graph",
+    "Erdős–Rényi graph",
+    "G(n, p)",
+    "G(n, m)",
+    "random tree",
+    "random regular graph",
+    "graph generator",
+    "synthetic network"
+  ],
+  "phrasings": [
+    "make test graphs for my algorithm",
+    "generate a random network",
+    "random graph with n nodes and m edges",
+    "create a random tree",
+    "every node with the same number of neighbours",
+    "fake data for a graph database"
+  ],
+  "cues": [
+    "You need **many** graphs, or graphs of a chosen size, rather than one particular graph.",
+    "The graph should be random but controlled: a fixed number of edges, a chance per edge, a tree, or the same degree everywhere.",
+    "You want to repeat a run exactly, so the random numbers should come from a seed."
+  ],
+  "intro": [
+    "Skiena notes that graph generation usually arises when building test data: to see which of two programs is faster, to check that they always agree, or to test how often a property holds [@skiena-repo-generating-graphs]. The problem can mean generating all graphs, a random one, or the next one with given parameters; this page covers random generation.",
+    "The two classic random models are G(n, p), where each of the n(n − 1)/2 possible edges is present independently with probability p, and G(n, m), where every graph with exactly m edges is equally likely [@wiki-erdos-renyi|Definition]. For large n they behave alike when m is close to the expected number of edges in G(n, p) [@wiki-erdos-renyi|Comparison between the two models].",
+    "Random graphs from these models are not realistic models of every network. They have low clustering, unlike many social networks [@wiki-erdos-renyi|Caveats], so pick the generator to match what you are testing."
+  ],
+  "recommendations": [
+    {
+      "when": "In everyday JavaScript",
+      "use": null,
+      "why": "graphology-generators makes Erdős–Rényi graphs (by probability or by approximate size, with a sparse O(m + n) version and a custom random function) as well as classic and community graphs [@graphology-generators]. In Python, NetworkX has gnp_random_graph, gnm_random_graph, random_regular_graph and random_labeled_tree [@networkx-generators]."
+    },
+    {
+      "when": "Each edge equally likely, independent",
+      "use": "gnp",
+      "why": "The binomial model: simple, and its degrees follow a binomial distribution [@wiki-erdos-renyi|Properties of G(n, p)]."
+    },
+    {
+      "when": "An exact number of edges",
+      "use": "gnm",
+      "why": "Every graph with n vertices and m edges is equally likely [@wiki-erdos-renyi|Definition]."
+    },
+    {
+      "when": "A connected graph with no cycles",
+      "use": "prufer-tree",
+      "why": "A random Prüfer sequence gives a uniformly random labelled tree [@wiki-prufer|Other applications]."
+    },
+    {
+      "when": "Every vertex with the same degree",
+      "use": "pairing-regular",
+      "why": "The pairing model gives a d-regular graph, restarting whenever it makes a loop or a repeated edge [@wiki-random-regular-graph|Algorithms for random regular graphs]."
+    }
+  ],
+  "guide": {
+    "questions": [
+      {
+        "id": "shape",
+        "text": "What must the graph look like?",
+        "options": [
+          {
+            "value": "any",
+            "label": "Anything; just random edges"
+          },
+          {
+            "value": "tree",
+            "label": "A tree (connected, no cycles)"
+          },
+          {
+            "value": "regular",
+            "label": "Every vertex has the same degree"
+          }
+        ]
+      },
+      {
+        "id": "count",
+        "text": "Do you need an exact number of edges?",
+        "options": [
+          {
+            "value": "exact",
+            "label": "Yes, exactly m"
+          },
+          {
+            "value": "about",
+            "label": "About right is fine"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "if": {
+          "shape": "tree"
+        },
+        "use": "prufer-tree",
+        "reason": "Prüfer sequences correspond one to one with labelled trees, so a random sequence gives a uniformly random tree [@wiki-prufer|Cayley's formula]."
+      },
+      {
+        "if": {
+          "shape": "regular"
+        },
+        "use": "pairing-regular",
+        "reason": "The pairing (configuration) model with restarts gives a random d-regular graph [@wiki-random-regular-graph|Algorithms for random regular graphs]."
+      },
+      {
+        "if": {
+          "count": "exact"
+        },
+        "use": "gnm",
+        "reason": "G(n, m) fixes the number of edges and makes every such graph equally likely [@wiki-erdos-renyi|Definition]."
+      },
+      {
+        "if": {},
+        "use": "gnp",
+        "reason": "G(n, p) treats every pair the same and independently; it expects n(n − 1)p/2 edges [@wiki-erdos-renyi|Properties of G(n, p)]."
+      }
+    ]
+  },
+  "related": [
+    {
+      "type": "related",
+      "target": "Generating_Permutations",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-generating-graphs]."
+    },
+    {
+      "type": "related",
+      "target": "Graph_Isomorphism",
+      "note": "Listed as related by Skiena's repository [@skiena-repo-generating-graphs]."
+    },
+    {
+      "type": "related",
+      "target": "Connected_Components",
+      "note": "Whether a random graph is connected depends sharply on p: ln n / n is the threshold [@wiki-erdos-renyi|Properties of G(n, p)]."
+    },
+    {
+      "type": "related",
+      "target": "Minimum_Spanning_Tree",
+      "note": "A random tree is a random spanning tree of the complete graph [@wiki-prufer|Other applications]."
+    },
+    {
+      "type": "related",
+      "target": "Random_Number_Generation",
+      "note": "Every generator here is driven by a seeded random number generator, so the same seed gives the same graph."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "graphology-generators",
+      "lang": "JavaScript",
+      "source": "graphology-generators",
+      "note": "Erdős–Rényi (dense and sparse versions), complete, path, ladder, caveman and other generators for graphology graphs; accepts a custom random function [@graphology-generators]."
+    },
+    {
+      "name": "NetworkX generators",
+      "lang": "Python",
+      "source": "networkx-generators",
+      "note": "Includes gnp_random_graph, fast_gnp_random_graph, gnm_random_graph, random_regular_graph and random_labeled_tree [@networkx-generators]."
+    }
+  ],
+  "workedExample": {
+    "title": "Test graphs that are accidentally disconnected",
+    "steps": [
+      "**Situation.** You are testing a shortest-path program on random graphs with 30 vertices, and some runs report unreachable vertices.",
+      "**Run.** [#sparse|Load 30 vertices with p = 0.06|gnp,prufer-tree]. G(n, p) gives 35 edges in 4 separate pieces. Over seeds 1 to 200 it was connected only once.",
+      "**Why.** For G(n, p), ln n / n is a sharp threshold: well below it the graph almost surely has isolated vertices, well above it the graph is almost surely connected [@wiki-erdos-renyi|Properties of G(n, p)]. For n = 30 that is about 0.113.",
+      "**Fix it by choosing p.** [#connected|Load p = 0.2|gnp,gnm]. Now G(n, p) is connected for this seed, and for 195 of the 200 seeds.",
+      "**Or by construction.** A random tree from a Prüfer sequence is always connected [@wiki-prufer|Other applications], and needs only n − 2 random numbers; add random edges on top if you need cycles."
+    ]
+  },
+  "learnMore": [
+    {
+      "source": "skiena-repo-generating-graphs"
+    },
+    {
+      "source": "wiki-erdos-renyi"
+    },
+    {
+      "source": "wiki-prufer"
+    },
+    {
+      "source": "wiki-random-regular-graph"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "catalogue entry on generating graphs"
+    }
+  ]
+}

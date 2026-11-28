@@ -1,0 +1,50 @@
+{
+  "id": "gift-wrapping",
+  "problem": "convex-hull",
+  "name": "Gift wrapping (Jarvis march)",
+  "primarySource": "erickson-hull",
+  "draftedBy": "ai",
+  "summary": "Start at the leftmost point. From each corner, check every other point to find the one that leaves all the rest on one side; that is the next corner. Stop when you get back to the start.",
+  "intuition": [
+    "Picture a string tied to the leftmost nail and pulled tight around all the others. Each step swings the string until it touches the next nail [@erickson-hull|14.3].",
+    "Finding one corner takes one pass over all n points, so the work grows with the number of corners h. That makes it fast when the hull has few corners and slow when nearly every point is on it [@erickson-hull|14.3]."
+  ],
+  "complexity": {
+    "time": "O(nh)",
+    "space": "O(h)",
+    "reasoning": "Each of the h corners needs one orientation test per point, so about n·h tests. In the worst case every point is a corner and that is O(n²); with only three corners it is O(n) [@erickson-hull|14.3]. Running time that depends on the size of the answer is called output-sensitive [@wiki-gift-wrapping|Complexity]."
+  },
+  "guarantee": "Exact. Correct for collinear points when ties are broken by distance, as here.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "You expect only a handful of corners, or you want the simplest code that is obviously right.",
+  "worksWell": [
+    {
+      "text": "Few corners: 120 points with only 4 on the hull take 472 orientation tests, about half of Graham scan's 914.",
+      "preset": "few-corners",
+      "compare": ["graham-scan"]
+    },
+    {
+      "text": "Points exactly on hull edges: taking the farther point on a tie skips them, so the 7 × 5 grid gives its 4 true corners.",
+      "preset": "grid"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Every point on the hull is its worst case. On 40 points around a circle it makes 1,520 tests (40 corners × 38 points checked), against 191 for Graham scan [@erickson-hull|14.3].",
+      "preset": "circle-40",
+      "compare": ["graham-scan"]
+    },
+    {
+      "text": "On 200 random points with 13 corners it makes 2,574 tests, over three times the 781 of the monotone chain.",
+      "preset": "random-200",
+      "compare": ["monotone-chain"]
+    }
+  ],
+  "correctness": "The leftmost point must be a corner. If q is chosen so that no point is clockwise of p→q, then every point lies on the hull side of that edge, so pq is a hull edge and q the next corner. Each step adds a new corner, so the loop ends after h steps.",
+  "history": "Found independently by Chand and Kapur in 1970 and by R. A. Jarvis in 1973 [@wiki-convex-hull-algorithms|Algorithms]. Erickson compares it to selection sort: repeatedly find the item that goes in the next slot [@erickson-hull|14.4].",
+  "learnMore": [
+    { "source": "erickson-hull", "locator": "14.3" },
+    { "source": "wiki-gift-wrapping" }
+  ]
+}

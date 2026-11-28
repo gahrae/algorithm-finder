@@ -1,0 +1,34 @@
+{
+  "id": "hopcroft",
+  "problem": "fsm-minimization",
+  "name": "Hopcroft's algorithm",
+  "primarySource": "wiki-dfa-minimization",
+  "draftedBy": "ai",
+  "summary": "Keep a to-do list of groups. Take one out and use it to split every group into the states that lead into it on a symbol and those that do not. After a split, only the smaller half needs to go on the list.",
+  "intuition": [
+    "If some states lead into group A on symbol c and others in the same group do not, they behave differently, so they must be split. Hopcroft's algorithm uses each group as such a splitter [@wiki-dfa-minimization|Hopcroft's algorithm].",
+    "The trick is in the to-do list. When a group splits and is not already waiting, adding just the smaller half is enough, because the larger half's splitting power follows from the old group and the smaller half [@wiki-dfa-minimization|Hopcroft's algorithm]."
+  ],
+  "complexity": {
+    "time": "O(n s log n)",
+    "space": "O(n s) for the reverse transitions",
+    "reasoning": "Each transition takes part in a split only when its target is in a splitter, and the splitters containing a given state at least halve in size each time, so each transition is involved O(log n) times [@wiki-dfa-minimization|Hopcroft's algorithm]. This version uses simple arrays, not the partition refinement data structure, so its splits cost more than the bound."
+  },
+  "guarantee": "Exact: returns the minimal machine.",
+  "exact": true,
+  "ease": "Moderate (the to-do list bookkeeping is subtle)",
+  "chooseWhen": "Large machines, or any time you want the best known worst-case bound. It is the usual choice in libraries.",
+  "worksWell": [
+    { "text": "On the chain of 10 states it examines 20 transitions, against 180 for Moore's 9 rounds.", "preset": "chain", "compare": ["moore"] },
+    { "text": "On the \"6th symbol is 1\" machine it examines 16 transitions; Brzozowski builds 72 subsets for the same answer.", "preset": "kth-symbol", "compare": ["brzozowski"] }
+  ],
+  "fallsShort": [
+    { "text": "On a small machine the bookkeeping buys little: for \"contains 11\" both it and Moore finish almost at once (20 and 40 transitions examined).", "preset": "contains-11", "compare": ["moore"] }
+  ],
+  "correctness": "Every split separates states that lead to different groups on some symbol, so it never separates equivalent states. The algorithm stops only when no group in the list can split anything, and the smaller-half rule keeps enough splitters to guarantee that no consistent split is missed [@wiki-dfa-minimization|Hopcroft's algorithm]. The final groups are the classes of indistinguishable states, so merging them gives the minimal machine.",
+  "history": "Published by John Hopcroft in 1971 [@wiki-dfa-minimization|Hopcroft's algorithm]. Erickson notes it as the faster alternative to Moore's method [@erickson-automata|3.10], and Wikipedia calls it the most efficient algorithm known for the problem.",
+  "learnMore": [
+    { "source": "wiki-dfa-minimization", "locator": "Hopcroft's algorithm" },
+    { "source": "erickson-automata", "locator": "3.10" }
+  ]
+}

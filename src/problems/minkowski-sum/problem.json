@@ -1,0 +1,90 @@
+{
+  "id": "minkowski-sum",
+  "name": "Minkowski sum",
+  "short": "Minkowski sum",
+  "family": "geometry",
+  "catalogueId": "Minkowski_Sum",
+  "inputKind": "points",
+  "draftedBy": "ai",
+  "summary": "Add two shapes together: every point of one plus every point of the other. The result is the first shape grown by the second.",
+  "statement": {
+    "input": "Two shapes A and B (here, two sets of points, each standing for its convex hull).",
+    "output": "The shape A + B = { a + b : a in A, b in B }, as a convex polygon."
+  },
+  "primarySource": "skiena-repo-minkowski",
+  "aka": ["Minkowski addition", "set sum", "vector sum", "dilation", "convolution of polygons", "configuration space obstacle", "offset polygon", "Minkowski difference"],
+  "phrasings": [
+    "grow an obstacle by the size of the robot",
+    "where can the centre of this shape go without hitting that one",
+    "fatten a polygon by another shape",
+    "area swept by a brush moving along a path",
+    "check whether two convex shapes collide",
+    "distance between two convex polygons"
+  ],
+  "cues": [
+    "You want to **grow** or **fatten** one shape by another, for example an obstacle by a robot's footprint.",
+    "A question about where a moving shape can go becomes a question about where a single point can go.",
+    "The answer is a new shape whose corners are sums of corners of the inputs."
+  ],
+  "intro": [
+    "The Minkowski sum of A and B is the set of all a + b with a in A and b in B. Skiena describes it as a way to fatten objects: grow each obstacle by the shape of a robot, and moving the robot becomes moving a single point, which a shortest-path search can handle [@skiena-repo-minkowski].",
+    "For two convex polygons with m and n corners, the sum is a convex polygon with at most m + n corners and can be built in O(m + n) time by merging their edges in order of direction [@wiki-minkowski-addition|Two convex polygons in the plane]. Non-convex shapes are much harder: the sum can have O(nm) complexity when one shape is convex, and O((mn)²) when neither is [@wiki-minkowski-addition|Other].",
+    "On this page each shape is the convex hull of its points: points left of the dashed line make A, points right of it make B. The sum is drawn around A, with B measured from its centre."
+  ],
+  "recommendations": [
+    { "when": "Two convex polygons", "use": "edge-merge", "why": "Linear time, and the result has at most m + n corners [@cp-minkowski]." },
+    { "when": "Shapes given as clouds of points", "use": "edge-merge", "why": "Take both hulls, then merge. On the two clouds example it needs 17 sums, against 72 for hulls-then-all-pairs and 450 for plain all pairs." },
+    { "when": "You need a simple check for your own code", "use": "brute-force", "why": "The definition, in a few lines. The hull of all pairwise sums is the answer for convex shapes [@wiki-minkowski-addition|Convex hulls of Minkowski sums]." },
+    { "when": "Non-convex polygons or polygons with holes", "use": null, "why": "Use a library. CGAL computes sums of general polygons, for example by splitting them into convex pieces and taking the union of the pairwise sums [@cgal-minkowski-2|Decomposition]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "convex", "text": "Are both shapes convex?", "help": "Convex means no dents: the segment between any two points of the shape stays inside it.", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No, at least one has dents or holes" }
+      ] },
+      { "id": "form", "text": "How are the shapes given?", "options": [
+        { "value": "polygon", "label": "As polygons, corners in order" },
+        { "value": "points", "label": "As loose points" }
+      ] },
+      { "id": "goal", "text": "What do you need?", "options": [
+        { "value": "fast", "label": "A fast method to use" },
+        { "value": "check", "label": "A simple reference to test against" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "convex": "no" }, "use": null, "reason": "The methods here handle convex shapes. For non-convex polygons, split them into convex pieces, sum each pair and take the union, or use a library that does this, such as CGAL [@cgal-minkowski-2|Decomposition]. Lozano-Pérez describes the same idea for motion planning [@lozano-perez-1983]." },
+      { "if": { "goal": "check" }, "use": "brute-force", "reason": "All pairs plus a hull follows the definition, so it is easy to trust [@wiki-minkowski-addition|Convex hulls of Minkowski sums]." },
+      { "if": { "form": "points" }, "use": "edge-merge", "reason": "Build both convex hulls, then merge their edges. The hulls cost O(n log n + m log m) and the merge O(n + m) [@cp-minkowski]." },
+      { "if": {}, "use": "edge-merge", "reason": "For convex polygons the edge merge runs in O(m + n) time [@wiki-minkowski-addition|Two convex polygons in the plane]." }
+    ]
+  },
+  "related": [
+    { "type": "used-inside", "target": "Motion_Planning", "note": "Growing each obstacle by the robot turns moving the robot into moving a point [@skiena-repo-minkowski] [@wiki-minkowski-addition|Motion planning]." },
+    { "type": "uses", "target": "Convex_Hull", "note": "The hull of all pairwise sums is the sum of the hulls [@wiki-minkowski-addition|Convex hulls of Minkowski sums]." },
+    { "type": "related", "target": "Simplifying_Polygons", "note": "Fatten a boundary into a channel, then find the simplest path inside it [@skiena-repo-minkowski]." },
+    { "type": "related", "target": "Medial-Axis_Transform", "note": "Listed as related by Skiena's repository [@skiena-repo-minkowski]." },
+    { "type": "related", "target": "Intersection_Detection", "note": "Two convex shapes collide when their Minkowski difference contains the origin; physics engines use this with the GJK algorithm [@wiki-minkowski-addition|Collision detection]." }
+  ],
+  "libraries": [
+    { "name": "Javascript Clipper", "lang": "JavaScript", "source": "jsclipper-docs", "note": "ClipperLib.Clipper.MinkowskiSum adds a polygon to every point of a path, open or closed, and MinkowskiDiff gives the difference. It works on general polygons, not only convex ones [@jsclipper-docs]." },
+    { "name": "CGAL 2D Minkowski Sums", "lang": "C++", "source": "cgal-minkowski-2", "note": "Sums of general polygons, with or without holes, and offsetting by a disc. Rated 10 by Skiena's repository [@skiena-repo-minkowski]." }
+  ],
+  "workedExample": {
+    "title": "Where can the robot go?",
+    "steps": [
+      "**Situation.** A triangular robot slides around a room without turning. We want to know where its reference point (its centre) can go without the robot touching a pentagonal obstacle.",
+      "**Recognise.** For a shape that only translates, the forbidden positions are the Minkowski sum of the obstacle and the robot turned through 180 degrees [@wiki-minkowski-addition|Motion planning]. Lozano-Pérez calls this region the configuration space obstacle [@lozano-perez-1983].",
+      "**Model.** Put the obstacle's corners left of the line (A) and the robot's corners, already turned 180 degrees, right of it (B).",
+      "**Run.** [#robot-obstacle|Load the obstacle and robot|brute-force,edge-merge]. Both methods find the same 8-corner polygon around the obstacle. The edge merge forms 8 sums; all pairs forms 15.",
+      "**Use it.** The robot's centre may go anywhere outside the green polygon. Repeat for every obstacle, and planning a path for the robot becomes planning a path for a point [@skiena-repo-minkowski]."
+    ]
+  },
+  "learnMore": [
+    { "source": "cp-minkowski" },
+    { "source": "lozano-perez-1983" },
+    { "source": "cgal-minkowski-2" },
+    { "source": "skiena-adm", "locator": "catalogue entry on Minkowski sum" },
+    { "source": "de-berg-cgaa", "locator": "chapter 13, Robot Motion Planning" }
+  ]
+}

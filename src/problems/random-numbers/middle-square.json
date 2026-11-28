@@ -1,0 +1,34 @@
+{
+  "id": "middle-square",
+  "problem": "random-numbers",
+  "name": "Middle-square (4 digits)",
+  "primarySource": "wiki-middle-square",
+  "draftedBy": "ai",
+  "summary": "Square the current 4-digit number, pad the result to 8 digits, and keep the middle 4 as the next number. Historically important, and a clear example of what goes wrong.",
+  "intuition": [
+    "Squaring mixes the digits, and the middle ones depend on all of the input, so the next number looks unrelated to the last [@wiki-middle-square|The method].",
+    "But the state is a single 4-digit number, so there are only 10,000 possible states, and in practice the sequence falls into a short loop or collapses to zero long before that [@wiki-middle-square|The method]."
+  ],
+  "complexity": {
+    "time": "O(1) per number",
+    "space": "O(1)",
+    "reasoning": "One multiplication and a digit selection per output."
+  },
+  "guarantee": "None. For n-digit numbers the period is at most 8ⁿ, and many seeds reach 0 or a short cycle quickly [@wiki-middle-square|The method].",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "Only to learn why generator design matters. Do not use it for anything real.",
+  "worksWell": [
+    { "text": "Easy to follow by hand: each step is one squaring and a glance at the middle digits." }
+  ],
+  "fallsShort": [
+    { "text": "Short cycles: seed 0540 gives 2916, 5030, 3009 and then 0540 again, the same 4-number loop Wikipedia shows, so 200 rolls show only 4 distinct values.", "preset": "short-cycle", "compare": ["lcg"] },
+    { "text": "Collapse to zero: from seed 1234 it gives 55 non-zero numbers, then 0 forever. Once the middle digits are all zero, squaring keeps them zero [@wiki-middle-square|The method].", "preset": "to-zero" },
+    { "text": "Seed 42 (0042) reaches 0 after 3 outputs, so every one of the 1,200 die rolls is a 1. The chi-squared value is 6,000, against about 3 for the linear congruential generator.", "preset": "dice-1200", "compare": ["lcg"] }
+  ],
+  "correctness": "Every output is the middle 4 digits of an 8-digit square, so it is a number from 0 to 9999 and the scaled value lies in [0, 1). Nothing guarantees a long period: the next state depends only on the current one, so as soon as a state repeats, the whole sequence repeats.",
+  "history": "John von Neumann described the method at a conference in 1949. He knew its flaws and saw a benefit in them: a sequence that collapses is easy to spot, while undetected short cycles were the real fear [@wiki-middle-square|History].",
+  "learnMore": [
+    { "source": "wiki-middle-square" }
+  ]
+}

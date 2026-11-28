@@ -1,0 +1,36 @@
+{
+  "id": "gauss-naive",
+  "problem": "linear-equations",
+  "name": "Gaussian elimination (no pivoting)",
+  "primarySource": "wiki-gaussian-elimination",
+  "draftedBy": "ai",
+  "summary": "Use each diagonal entry in turn to clear the entries below it, then solve the triangular system from the bottom up. Never swap rows.",
+  "intuition": [
+    "Subtracting a multiple of one equation from another does not change the solution. Choose the multiple so that one unknown disappears from the lower equation [@skiena-repo-linear-equations].",
+    "After column 1 is cleared below the diagonal, the remaining equations no longer mention x₁. Repeat for each column until the system is triangular. The last equation then has one unknown, the one above it two, and so on (back substitution) [@wiki-gaussian-elimination|Definitions and example of algorithm]."
+  ],
+  "complexity": {
+    "time": "O(n³)",
+    "space": "O(n²)",
+    "reasoning": "For n equations, elimination and back substitution take n(n + 1)/2 divisions and (2n³ + 3n² − 5n)/6 multiplications, about 2n³/3 operations in all [@wiki-gaussian-elimination|Computational efficiency]. The counter here counts exactly those: 17 for 3 equations, 36 for 4 and 232 for 8."
+  },
+  "guarantee": "Exact in exact arithmetic when no pivot is zero. In floating point, safe for diagonally dominant or positive-definite matrices [@wiki-gaussian-elimination|Numeric instability].",
+  "exact": true,
+  "ease": "Easy",
+  "chooseWhen": "Teaching, or matrices known to be diagonally dominant or positive definite.",
+  "worksWell": [
+    { "text": "A diagonally dominant system: no pivot is ever small, so plain elimination is stable here [@wiki-gaussian-elimination|Numeric instability]. It solves the 4 × 4 example with 36 multiplications and divisions and a residual below 10⁻¹⁵.", "preset": "diagonally-dominant" },
+    { "text": "The textbook example (2x + y − z = 8 and so on) solves to (2, 3, −1) with 17 operations, the same count as with pivoting but without the two row swaps [@wiki-gaussian-elimination|Example of the algorithm].", "preset": "textbook-3x3", "compare": ["gauss-partial-pivoting"] }
+  ],
+  "fallsShort": [
+    { "text": "A zero on the diagonal stops it, even though the system has a unique solution. Swapping two rows would fix it [@wiki-pivot-element|Examples of systems that require pivoting].", "preset": "zero-pivot", "compare": ["gauss-partial-pivoting"] },
+    { "text": "A tiny pivot (10⁻²⁰) gives a wrong answer without any warning: x₁ = 0 instead of 1. Dividing by a number close to zero amplifies rounding errors [@wiki-gaussian-elimination|Numeric instability].", "preset": "tiny-pivot", "compare": ["gauss-partial-pivoting"] },
+    { "text": "A singular matrix shows up only as a zero pivot, so it cannot tell \"singular\" from \"needs a row swap\".", "preset": "singular", "compare": ["gauss-partial-pivoting"] }
+  ],
+  "correctness": "Each row operation replaces one equation by itself minus a multiple of another, which keeps exactly the same set of solutions. When the matrix is upper triangular, back substitution solves it one unknown at a time, dividing by pivots that are all non-zero.",
+  "history": "The method appears, without proof, in Chapter Eight of the Chinese text The Nine Chapters on the Mathematical Art, parts of which date to around 150 BC. It is named after Carl Friedrich Gauss [@wiki-gaussian-elimination|History].",
+  "learnMore": [
+    { "source": "wiki-gaussian-elimination" },
+    { "source": "cp-gauss-linear" }
+  ]
+}

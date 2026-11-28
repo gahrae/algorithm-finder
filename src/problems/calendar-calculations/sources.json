@@ -1,0 +1,25 @@
+{
+  "skiena-repo-calendar": {
+    "title": "Calendrical Calculations",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Calendrical_Calculations.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-zeller": { "title": "Zeller's congruence", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Zeller%27s_congruence", "free": true, "kind": "encyclopedia" },
+  "wiki-doomsday": { "title": "Doomsday rule", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Doomsday_rule", "free": true, "kind": "encyclopedia" },
+  "wiki-day-of-week": { "title": "Determination of the day of the week", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Determination_of_the_day_of_the_week", "free": true, "kind": "encyclopedia" },
+  "wiki-leap-year": { "title": "Leap year", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Leap_year", "free": true, "kind": "encyclopedia" },
+  "wiki-easter": { "title": "Date of Easter", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Date_of_Easter", "free": true, "kind": "encyclopedia" },
+  "ecma-time-values": {
+    "title": "ECMAScript Language Specification, 21.4.1.1 Time Values and Time Range",
+    "authors": "Ecma International (TC39)",
+    "url": "https://tc39.es/ecma262/multipage/numbers-and-dates.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "mdn-date": { "title": "Date", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date", "free": true, "kind": "docs" },
+  "mdn-getday": { "title": "Date.prototype.getDay()", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getDay", "free": true, "kind": "docs" },
+  "mdn-temporal-plaindate": { "title": "Temporal.PlainDate", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainDate", "free": true, "kind": "docs" }
+}

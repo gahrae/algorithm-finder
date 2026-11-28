@@ -1,0 +1,54 @@
+{
+  "id": "greedy",
+  "problem": "clique",
+  "name": "Greedy (best-connected candidate first)",
+  "primarySource": "wiki-clique-problem",
+  "draftedBy": "ai",
+  "summary": "Grow a single clique: start with every vertex as a candidate, repeatedly add the candidate joined to the most other candidates, and keep only the candidates joined to it. Stop when none are left.",
+  "intuition": [
+    "Wikipedia describes the straightforward greedy algorithm for a maximal clique: grow the clique one vertex at a time, adding each vertex that is joined to everything already in it [@wiki-clique-problem|Finding a single maximal clique]. This version tries the best-connected candidate first, which keeps the most options open.",
+    "The result is maximal: nothing can be added. It need not be maximum, and no polynomial-time method can promise to get within a factor of n^(1−ε) of the largest clique unless P = NP [@wiki-clique-problem|Hardness of approximation]."
+  ],
+  "complexity": {
+    "time": "O(k · (n + m)) for a clique of size k",
+    "space": "O(n + m)",
+    "reasoning": "Each round counts, for every candidate, how many other candidates it is joined to, which looks at each edge at most twice, then keeps only the neighbours of the chosen vertex. There is one round per vertex added."
+  },
+  "guarantee": "A maximal clique. No guarantee on how far it is from the largest; none is possible in polynomial time unless P = NP [@wiki-clique-problem|Hardness of approximation].",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "You want a large clique instantly, for example as a starting bound for an exact search, or to seed a cluster.",
+  "worksWell": [
+    {
+      "text": "When the largest clique is also the best-connected group, it finds it at once: the group of five among the twelve friends, in 5 picks.",
+      "preset": "friends",
+      "compare": [
+        "bron-kerbosch-pivot"
+      ]
+    },
+    {
+      "text": "On the 40-vertex network it finds a clique of 4, the largest, without listing the 71 maximal cliques.",
+      "preset": "network",
+      "compare": [
+        "bron-kerbosch-pivot"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "A popular vertex that isn't in the largest clique pulls it the wrong way. A has 8 neighbours, so it is taken first, but its neighbours only pair up into triangles; the clique of four on the right is missed. Greedy ends with 3.",
+      "preset": "hub",
+      "compare": [
+        "bron-kerbosch-pivot"
+      ]
+    }
+  ],
+  "correctness": "Every vertex added is joined to all earlier ones, because candidates are always restricted to neighbours of everything chosen. It stops only when no vertex is joined to the whole clique, so the clique is maximal.",
+  "history": "Wikipedia notes that because maximal cliques are so easy to find, more attention has gone to the much harder problem of finding a maximum or large clique [@wiki-clique-problem|Finding a single maximal clique], including heuristics based on greedy choices, local search and branch and bound [@wiki-clique-problem|Finding maximum cliques in arbitrary graphs].",
+  "learnMore": [
+    {
+      "source": "wiki-clique-problem",
+      "locator": "Finding a single maximal clique"
+    }
+  ]
+}
