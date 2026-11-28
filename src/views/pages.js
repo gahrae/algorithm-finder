@@ -33,8 +33,9 @@ export function searchBox({ value = '', autofocus = false, big = false } = {}) {
 }
 
 export function homeView() {
-  const built = Object.values(problems);
-  const examples = ['plan a delivery route through all stops', 'fewest hops between two people', 'negative edge weights', 'Dijkstra', 'route on a map'];
+  const examples = ['shortest route visiting every customer', 'schedule meetings without overlap', 'is this number prime', 'outline around a set of points', 'Dijkstra'];
+  const total = catalogue.families.reduce((n, f) => n + f.problems.length, 0);
+  const builtOf = (f) => f.problems.filter((q) => q.built);
   return {
     title: 'Algorithm Finder',
     el: h(
@@ -48,20 +49,24 @@ export function homeView() {
       ),
       h(
         'section.block',
-        h('h2', 'Problems you can run today'),
+        h('h2', 'Or browse by family'),
+        h('p.muted', `${total} problems in ${catalogue.families.length} families, following Steven Skiena's Stony Brook Algorithm Repository.`),
         h(
           'div.cards',
-          built.map((p) =>
-            h(
-              'a.card',
-              { href: `/problem/${p.id}/` },
-              h('h3', p.name),
-              h('p', p.summary),
-              h('p.small.muted', `${p.algorithmCount} algorithms`),
-            ),
-          ),
+          catalogue.families.map((f) => {
+            const list = builtOf(f);
+            return h(
+              'div.card.family-card',
+              h('h3', h('a', { href: `/browse/#${f.id}` }, f.name)),
+              h('p.small.muted', `${list.length} problems`),
+              h(
+                'p.family-examples',
+                list.slice(0, 5).map((q, i) => [i ? ', ' : '', h('a', { href: `/problem/${q.built}/` }, problems[q.built]?.name ?? q.name)]),
+                list.length > 5 ? [', ', h('a', { href: `/browse/#${f.id}` }, `all ${list.length}`)] : null,
+              ),
+            );
+          }),
         ),
-        h('p', h('a', { href: '/browse/' }, 'Browse the full catalogue'), ` (${catalogue.families.reduce((n, f) => n + f.problems.length, 0)} problems in ${catalogue.families.length} families, following Skiena's Stony Brook repository).`),
       ),
       h(
         'section.block.how',
@@ -90,18 +95,18 @@ export function browseView(route) {
         'p.lead',
         'The problem families follow Steven Skiena\'s ',
         h('a', { href: 'https://algorist.com/algorist.html', target: '_blank', rel: 'noopener' }, 'Stony Brook Algorithm Repository'),
-        '. Problems marked "coming" link to Skiena\'s entry for now.',
+        '. Each problem has its own page, with the algorithms that solve it running side by side.',
       ),
       catalogue.families.map((f) =>
         h(
           'section.block.family#' + f.id,
-          h('h2', f.name, ' ', h('span.muted.small', `${f.problems.filter((p) => p.built).length} of ${f.problems.length} built`)),
+          h('h2', f.name, ' ', h('span.muted.small', `${f.problems.length} problems`)),
           h(
             'ul.family-list',
             f.problems.map((p) =>
               p.built
-                ? h('li.built', h('a', { href: `/problem/${p.built}/` }, problems[p.built].name), h('span.tag.tag-free', 'built'))
-                : h('li', h('a', { href: p.url, target: '_blank', rel: 'noopener' }, p.name), h('span.tag', 'coming')),
+                ? h('li', h('a', { href: `/problem/${p.built}/` }, problems[p.built].name))
+                : h('li', h('a', { href: p.url, target: '_blank', rel: 'noopener' }, p.name), h('span.tag', 'external')),
             ),
           ),
         ),

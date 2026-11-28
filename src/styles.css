@@ -2124,3 +2124,15 @@ pre.step-output {
 .chip-item.mark-done { background: color-mix(in srgb, var(--settled) 25%, var(--surface)); }
 .chip-item.mark-accent { background: var(--accent-soft); border-color: var(--accent); }
 .chip-item.mark-muted { opacity: 0.45; }
+
+.family-card h3 a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.family-card h3 a:hover {
+  text-decoration: underline;
+}
+.family-examples {
+  font-size: 0.9rem;
+  line-height: 1.7;
+}

@@ -1,6 +1,6 @@
 {
   "id": "bandwidth-reduction",
-  "name": "Bandwidth Reduction",
+  "name": "Bandwidth reduction",
   "short": "Bandwidth reduction",
   "family": "numerical",
   "catalogueId": "Bandwidth_Reduction",

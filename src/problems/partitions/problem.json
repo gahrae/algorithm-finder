@@ -1,6 +1,6 @@
 {
   "id": "partitions",
-  "name": "Generating Partitions",
+  "name": "Generating partitions",
   "short": "Partitions",
   "family": "combinatorial",
   "catalogueId": "Generating_Partitions",

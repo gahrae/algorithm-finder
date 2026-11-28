@@ -1,6 +1,6 @@
 {
   "id": "fourier-transform",
-  "name": "Discrete Fourier Transform",
+  "name": "Discrete Fourier transform",
   "short": "Fourier transform",
   "family": "numerical",
   "catalogueId": "Discrete_Fourier_Transform",

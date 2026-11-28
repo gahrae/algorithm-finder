@@ -1,6 +1,6 @@
 {
   "id": "subsets",
-  "name": "Generating Subsets",
+  "name": "Generating subsets",
   "short": "Subsets",
   "family": "combinatorial",
   "catalogueId": "Generating_Subsets",
