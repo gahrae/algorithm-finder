@@ -1,0 +1,50 @@
+{
+  "id": "two-opt",
+  "problem": "tsp",
+  "name": "2-opt",
+  "primarySource": "wiki-2opt",
+  "summary": "Start from any tour. Whenever removing two edges and reconnecting the two pieces the other way makes the tour shorter, do it. Stop when no such swap helps.",
+  "intuition": [
+    "In the plane, a tour that crosses itself can always be shortened by uncrossing it, and a 2-opt swap does exactly that. A finished 2-opt tour therefore has no crossings.",
+    "It is a local search: it improves an existing tour rather than building one. The starting tour matters; here it is nearest neighbour."
+  ],
+  "complexity": {
+    "time": "O(n²) per pass",
+    "space": "O(n)",
+    "reasoning": "One pass checks every pair of edges. The number of passes is small in practice but has no good worst-case bound; Johnson and McGeoch discuss the gap between worst-case and observed behaviour [@johnson-mcgeoch|§3]. Real implementations use neighbour lists to avoid checking all pairs [@johnson-mcgeoch|§3]."
+  },
+  "guarantee": "No constant-factor guarantee in the worst case. Observed: about 4.9% above the Held–Karp lower bound on random uniform instances [@johnson-mcgeoch|Table 3].",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "You want good tours for hundreds to thousands of points.",
+  "worksWell": [
+    {
+      "text": "Random inputs: it typically removes most of nearest neighbour's excess, ending around 5% above the Held–Karp bound [@johnson-mcgeoch|Table 3].",
+      "preset": "random-200",
+      "compare": [
+        "nearest-neighbour"
+      ]
+    },
+    {
+      "text": "Fixing the zig-zag that nearest neighbour produces on a line of points.",
+      "preset": "zigzag",
+      "compare": [
+        "nearest-neighbour"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "It stops at a local optimum. 3-opt and Lin–Kernighan search bigger moves and do better; 3-opt is about 2 points better again [@johnson-mcgeoch|§3].",
+      "preset": "clusters"
+    }
+  ],
+  "correctness": "Each accepted swap strictly shortens the tour, and there are finitely many tours, so it always stops. When it stops, no single swap helps, which is a local optimum, not necessarily the global one.",
+  "history": "Proposed by Croes in 1958, though Flood had suggested the basic move earlier [@wiki-2opt].",
+  "learnMore": [
+    {
+      "source": "johnson-mcgeoch",
+      "locator": "section 3"
+    }
+  ]
+}

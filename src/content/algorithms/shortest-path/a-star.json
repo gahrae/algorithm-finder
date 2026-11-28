@@ -1,0 +1,59 @@
+{
+  "id": "a-star",
+  "problem": "shortest-path",
+  "name": "A* search",
+  "primarySource": "redblob-astar",
+  "summary": "Dijkstra's algorithm with a sense of direction: order the queue by distance so far plus an estimate of the distance still to go.",
+  "intuition": [
+    "Dijkstra explores in every direction equally. A* adds a heuristic h(v), a guess at the remaining distance to the target, so vertices that look closer to the goal are explored first [@redblob-astar].",
+    "If h never overestimates the real remaining distance (it is admissible), A* still returns a shortest path [@wiki-astar]. With h = 0 it is exactly Dijkstra [@redblob-astar]."
+  ],
+  "complexity": {
+    "time": "O(E log V) worst case",
+    "space": "O(V)",
+    "reasoning": "In the worst case it explores as much as Dijkstra. In practice a good heuristic cuts the explored area sharply; ngraph.path's measurements on a city road graph show A* about five times faster than Dijkstra per query [@ngraph-path]."
+  },
+  "guarantee": "Exact when the heuristic never overestimates and weights are non-negative.",
+  "exact": true,
+  "ease": "Easy (if you already have Dijkstra)",
+  "chooseWhen": "One target, non-negative weights, and positions you can measure from (maps, grids, games).",
+  "weights": "Non-negative, plus a distance estimate",
+  "worksWell": [
+    {
+      "text": "Grids and maps: the straight-line distance is a natural, admissible estimate. Compare how many vertices it expands against Dijkstra.",
+      "preset": "grid",
+      "compare": [
+        "dijkstra"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "If an edge weighs less than its straight-line length, the estimate can overestimate and A* may return a longer path. The playground warns when this happens.",
+      "preset": "shortcut",
+      "compare": [
+        "dijkstra"
+      ]
+    },
+    {
+      "text": "With no useful estimate (here every estimate is 0) it does exactly what Dijkstra does [@redblob-astar].",
+      "preset": "unweighted",
+      "compare": [
+        "dijkstra"
+      ]
+    }
+  ],
+  "correctness": "With an admissible h, any vertex on the best path has priority g + h no larger than the true shortest distance, so the target cannot be taken from the queue with a worse distance while part of a better path is still waiting. This version also settles each vertex once, which is safe when h is consistent (h(u) ≤ w(u, v) + h(v) for every edge). Straight-line distance is consistent whenever every edge weighs at least its drawn length [@wiki-astar].",
+  "history": "Published by Peter Hart, Nils Nilsson and Bertram Raphael of the Stanford Research Institute in 1968 [@wiki-astar].",
+  "learnMore": [
+    {
+      "source": "redblob-astar"
+    },
+    {
+      "source": "redblob-astar-impl"
+    },
+    {
+      "source": "hart-nilsson-raphael-1968"
+    }
+  ]
+}

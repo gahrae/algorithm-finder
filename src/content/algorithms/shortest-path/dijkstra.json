@@ -1,0 +1,62 @@
+{
+  "id": "dijkstra",
+  "problem": "shortest-path",
+  "name": "Dijkstra's algorithm",
+  "primarySource": "dijkstra-1959",
+  "summary": "Like breadth-first search, but always continue from the closest vertex not yet finished. With non-negative weights, the closest one's distance is final.",
+  "intuition": [
+    "Replace BFS's first-in, first-out queue with a priority queue keyed by tentative distance and you get Dijkstra's algorithm [@erickson-sssp].",
+    "If no weight is negative, no path through a farther vertex can come back and beat the closest one. That is why each vertex can be settled once and never revisited [@wiki-dijkstra]."
+  ],
+  "complexity": {
+    "time": "O(E log V)",
+    "space": "O(V + E)",
+    "reasoning": "Each edge can push one entry into a binary heap, and each heap operation costs O(log V) [@erickson-sssp]. A Fibonacci heap improves the bound to O(E + V log V), though it is more complex [@erickson-sssp]."
+  },
+  "guarantee": "Exact when no edge weight is negative.",
+  "exact": true,
+  "ease": "Easy (with a heap)",
+  "chooseWhen": "Non-negative weights and no better estimate to guide the search.",
+  "weights": "Non-negative",
+  "worksWell": [
+    {
+      "text": "Road-like networks with positive lengths.",
+      "preset": "city"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "A single negative edge can make it settle a vertex too early and return the wrong distance [@wiki-dijkstra].",
+      "preset": "negative-edge",
+      "compare": [
+        "bellman-ford"
+      ]
+    },
+    {
+      "text": "With one target in a large graph, it explores in every direction. A* aims at the target.",
+      "preset": "grid",
+      "compare": [
+        "a-star"
+      ]
+    }
+  ],
+  "correctness": "Claim: when a vertex u is settled, dist[u] is its true distance. Suppose not, and look at the true shortest path to u. Some vertex on it is still unsettled; the first such vertex x has its correct distance already, and that distance is at most the path's total, which is less than dist[u]. Then x would have been taken from the queue before u. The step 'at most the path's total' needs every weight to be non-negative [@erickson-sssp].",
+  "history": "Edsger Dijkstra conceived it in 1956 and published it in 1959 [@wiki-dijkstra]. Erickson notes that a team led by Michael Leyzorek described it in a 1957 report, and that Minty, Whiting and Hillier, and Dantzig found it independently [@erickson-sssp].",
+  "variantNote": "Some books, including Erickson's, present a version that re-queues a vertex whenever its distance improves. That version stays correct with negative edges (as long as there is no negative cycle) but can take exponential time [@erickson-sssp]. This page uses the settle-once version, which is the usual textbook form [@wiki-dijkstra].",
+  "learnMore": [
+    {
+      "source": "dijkstra-1959"
+    },
+    {
+      "source": "erickson-sssp",
+      "locator": "Best-First: Dijkstra's Algorithm"
+    },
+    {
+      "source": "algs4-sp"
+    },
+    {
+      "source": "clrs",
+      "locator": "section 24.3"
+    }
+  ]
+}

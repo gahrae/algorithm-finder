@@ -1,0 +1,51 @@
+{
+  "id": "dag",
+  "problem": "shortest-path",
+  "name": "DAG shortest path",
+  "primarySource": "erickson-sssp",
+  "summary": "Put the vertices in topological order, so every edge points forward. Then relax each vertex's outgoing edges once, in that order.",
+  "intuition": [
+    "In a directed acyclic graph, by the time you reach a vertex in topological order, every edge into it has already been relaxed. So its distance is already final [@erickson-sssp].",
+    "That makes negative weights harmless: there are no cycles, so there can be no negative cycles [@erickson-sssp]."
+  ],
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V)",
+    "reasoning": "A topological sort is O(V + E) [@erickson-dfs], and the relaxation pass touches each edge once [@erickson-sssp]."
+  },
+  "guarantee": "Exact with any weights, as long as the graph is a DAG.",
+  "exact": true,
+  "ease": "Easy (needs a topological sort)",
+  "chooseWhen": "Directed graph with no cycles: task schedules, build steps, stages of a process.",
+  "weights": "Any (no cycles allowed)",
+  "worksWell": [
+    {
+      "text": "Negative weights in a DAG: same answer as Bellman–Ford in a single pass.",
+      "preset": "dag",
+      "compare": [
+        "bellman-ford"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Any cycle at all means there is no topological order, so it refuses to run. Undirected graphs count as cyclic.",
+      "preset": "negative-cycle"
+    }
+  ],
+  "correctness": "Induction along the topological order: when u is processed, every predecessor of u came earlier and already has its final distance, and each of their edges into u has been relaxed. So dist[u] is final [@erickson-sssp].",
+  "history": "Erickson calls it a completely standard dynamic programming algorithm [@erickson-sssp].",
+  "learnMore": [
+    {
+      "source": "erickson-sssp",
+      "locator": "Directed Acyclic Graphs"
+    },
+    {
+      "source": "algs4-sp"
+    },
+    {
+      "source": "clrs",
+      "locator": "section 24.2"
+    }
+  ]
+}

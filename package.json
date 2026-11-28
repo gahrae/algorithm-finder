@@ -1,0 +1,22 @@
+{
+  "name": "algorithm-finder",
+  "version": "0.1.0",
+  "description": "A problem-first catalogue of algorithms you can run, compare and read on one page.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "review": "node scripts/review.mjs",
+    "add-algorithm": "node scripts/add-algorithm.mjs"
+  },
+  "author": "Gareth Stretton",
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  },
+  "private": true,
+  "type": "module"
+}

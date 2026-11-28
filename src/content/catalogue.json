@@ -1,0 +1,432 @@
+{
+  "source": "skiena-repo",
+  "note": "Problem names and links from Steven Skiena's Stony Brook Algorithm Repository. The grouping follows his catalogue.",
+  "families": [
+    {
+      "id": "data-structures",
+      "name": "Data structures",
+      "url": "https://algorist.com/sections/Data_Structures.html",
+      "problems": [
+        {
+          "id": "Dictionaries",
+          "name": "Dictionaries",
+          "url": "https://algorist.com/problems/Dictionaries.html"
+        },
+        {
+          "id": "Priority_Queues",
+          "name": "Priority Queues",
+          "url": "https://algorist.com/problems/Priority_Queues.html"
+        },
+        {
+          "id": "Suffix_Trees_and_Arrays",
+          "name": "Suffix Trees and Arrays",
+          "url": "https://algorist.com/problems/Suffix_Trees_and_Arrays.html"
+        },
+        {
+          "id": "Graph_Data_Structures",
+          "name": "Graph Data Structures",
+          "url": "https://algorist.com/problems/Graph_Data_Structures.html"
+        },
+        {
+          "id": "Set_Data_Structures",
+          "name": "Set Data Structures",
+          "url": "https://algorist.com/problems/Set_Data_Structures.html"
+        },
+        {
+          "id": "Kd-Trees",
+          "name": "Kd-Trees",
+          "url": "https://algorist.com/problems/Kd-Trees.html"
+        }
+      ]
+    },
+    {
+      "id": "numerical",
+      "name": "Numerical problems",
+      "url": "https://algorist.com/sections/Numerical_Problems.html",
+      "problems": [
+        {
+          "id": "Solving_Linear_Equations",
+          "name": "Solving Linear Equations",
+          "url": "https://algorist.com/problems/Solving_Linear_Equations.html"
+        },
+        {
+          "id": "Bandwidth_Reduction",
+          "name": "Bandwidth Reduction",
+          "url": "https://algorist.com/problems/Bandwidth_Reduction.html"
+        },
+        {
+          "id": "Matrix_Multiplication",
+          "name": "Matrix Multiplication",
+          "url": "https://algorist.com/problems/Matrix_Multiplication.html"
+        },
+        {
+          "id": "Determinants_and_Permanents",
+          "name": "Determinants and Permanents",
+          "url": "https://algorist.com/problems/Determinants_and_Permanents.html"
+        },
+        {
+          "id": "Constrained_and_Unconstrained_Optimization",
+          "name": "Constrained and Unconstrained Optimization",
+          "url": "https://algorist.com/problems/Constrained_and_Unconstrained_Optimization.html"
+        },
+        {
+          "id": "Linear_Programming",
+          "name": "Linear Programming",
+          "url": "https://algorist.com/problems/Linear_Programming.html"
+        },
+        {
+          "id": "Random_Number_Generation",
+          "name": "Random Number Generation",
+          "url": "https://algorist.com/problems/Random_Number_Generation.html"
+        },
+        {
+          "id": "Factoring_and_Primality_Testing",
+          "name": "Factoring and Primality Testing",
+          "url": "https://algorist.com/problems/Factoring_and_Primality_Testing.html"
+        },
+        {
+          "id": "Arbitrary-Precision_Arithmetic",
+          "name": "Arbitrary-Precision Arithmetic",
+          "url": "https://algorist.com/problems/Arbitrary-Precision_Arithmetic.html"
+        },
+        {
+          "id": "Knapsack_Problem",
+          "name": "Knapsack Problem",
+          "url": "https://algorist.com/problems/Knapsack_Problem.html"
+        },
+        {
+          "id": "Discrete_Fourier_Transform",
+          "name": "Discrete Fourier Transform",
+          "url": "https://algorist.com/problems/Discrete_Fourier_Transform.html"
+        }
+      ]
+    },
+    {
+      "id": "combinatorial",
+      "name": "Combinatorial problems",
+      "url": "https://algorist.com/sections/Combinatorial_Problems.html",
+      "problems": [
+        {
+          "id": "Sorting",
+          "name": "Sorting",
+          "url": "https://algorist.com/problems/Sorting.html"
+        },
+        {
+          "id": "Searching",
+          "name": "Searching",
+          "url": "https://algorist.com/problems/Searching.html"
+        },
+        {
+          "id": "Median_and_Selection",
+          "name": "Median and Selection",
+          "url": "https://algorist.com/problems/Median_and_Selection.html"
+        },
+        {
+          "id": "Generating_Permutations",
+          "name": "Generating Permutations",
+          "url": "https://algorist.com/problems/Generating_Permutations.html"
+        },
+        {
+          "id": "Generating_Subsets",
+          "name": "Generating Subsets",
+          "url": "https://algorist.com/problems/Generating_Subsets.html"
+        },
+        {
+          "id": "Generating_Partitions",
+          "name": "Generating Partitions",
+          "url": "https://algorist.com/problems/Generating_Partitions.html"
+        },
+        {
+          "id": "Generating_Graphs",
+          "name": "Generating Graphs",
+          "url": "https://algorist.com/problems/Generating_Graphs.html"
+        },
+        {
+          "id": "Calendrical_Calculations",
+          "name": "Calendrical Calculations",
+          "url": "https://algorist.com/problems/Calendrical_Calculations.html"
+        },
+        {
+          "id": "Job_Scheduling",
+          "name": "Job Scheduling",
+          "url": "https://algorist.com/problems/Job_Scheduling.html"
+        },
+        {
+          "id": "Satisfiability",
+          "name": "Satisfiability",
+          "url": "https://algorist.com/problems/Satisfiability.html"
+        }
+      ]
+    },
+    {
+      "id": "graph-polynomial",
+      "name": "Graph problems: polynomial time",
+      "url": "https://algorist.com/sections/Graph_Problems_Polynomial.html",
+      "problems": [
+        {
+          "id": "Connected_Components",
+          "name": "Connected Components",
+          "url": "https://algorist.com/problems/Connected_Components.html"
+        },
+        {
+          "id": "Topological_Sorting",
+          "name": "Topological Sorting",
+          "url": "https://algorist.com/problems/Topological_Sorting.html"
+        },
+        {
+          "id": "Minimum_Spanning_Tree",
+          "name": "Minimum Spanning Tree",
+          "url": "https://algorist.com/problems/Minimum_Spanning_Tree.html"
+        },
+        {
+          "id": "Shortest_Path",
+          "name": "Shortest Path",
+          "url": "https://algorist.com/problems/Shortest_Path.html",
+          "built": "shortest-path"
+        },
+        {
+          "id": "Transitive_Closure_and_Reduction",
+          "name": "Transitive Closure and Reduction",
+          "url": "https://algorist.com/problems/Transitive_Closure_and_Reduction.html"
+        },
+        {
+          "id": "Matching",
+          "name": "Matching",
+          "url": "https://algorist.com/problems/Matching.html"
+        },
+        {
+          "id": "Eulerian_Cycle_Chinese_Postman",
+          "name": "Eulerian Cycle/Chinese Postman",
+          "url": "https://algorist.com/problems/Eulerian_Cycle_Chinese_Postman.html"
+        },
+        {
+          "id": "Edge_and_Vertex_Connectivity",
+          "name": "Edge and Vertex Connectivity",
+          "url": "https://algorist.com/problems/Edge_and_Vertex_Connectivity.html"
+        },
+        {
+          "id": "Network_Flow",
+          "name": "Network Flow",
+          "url": "https://algorist.com/problems/Network_Flow.html"
+        },
+        {
+          "id": "Drawing_Graphs_Nicely",
+          "name": "Drawing Graphs Nicely",
+          "url": "https://algorist.com/problems/Drawing_Graphs_Nicely.html"
+        },
+        {
+          "id": "Drawing_Trees",
+          "name": "Drawing Trees",
+          "url": "https://algorist.com/problems/Drawing_Trees.html"
+        },
+        {
+          "id": "Planarity_Detection_and_Embedding",
+          "name": "Planarity Detection and Embedding",
+          "url": "https://algorist.com/problems/Planarity_Detection_and_Embedding.html"
+        }
+      ]
+    },
+    {
+      "id": "graph-hard",
+      "name": "Graph problems: hard",
+      "url": "https://algorist.com/sections/Graph_Problems_Hard.html",
+      "problems": [
+        {
+          "id": "Clique",
+          "name": "Clique",
+          "url": "https://algorist.com/problems/Clique.html"
+        },
+        {
+          "id": "Independent_Set",
+          "name": "Independent Set",
+          "url": "https://algorist.com/problems/Independent_Set.html"
+        },
+        {
+          "id": "Vertex_Cover",
+          "name": "Vertex Cover",
+          "url": "https://algorist.com/problems/Vertex_Cover.html"
+        },
+        {
+          "id": "Traveling_Salesman_Problem",
+          "name": "Traveling Salesman Problem",
+          "url": "https://algorist.com/problems/Traveling_Salesman_Problem.html",
+          "built": "tsp"
+        },
+        {
+          "id": "Hamiltonian_Cycle",
+          "name": "Hamiltonian Cycle",
+          "url": "https://algorist.com/problems/Hamiltonian_Cycle.html"
+        },
+        {
+          "id": "Graph_Partition",
+          "name": "Graph Partition",
+          "url": "https://algorist.com/problems/Graph_Partition.html"
+        },
+        {
+          "id": "Vertex_Coloring",
+          "name": "Vertex Coloring",
+          "url": "https://algorist.com/problems/Vertex_Coloring.html"
+        },
+        {
+          "id": "Edge_Coloring",
+          "name": "Edge Coloring",
+          "url": "https://algorist.com/problems/Edge_Coloring.html"
+        },
+        {
+          "id": "Graph_Isomorphism",
+          "name": "Graph Isomorphism",
+          "url": "https://algorist.com/problems/Graph_Isomorphism.html"
+        },
+        {
+          "id": "Steiner_Tree",
+          "name": "Steiner Tree",
+          "url": "https://algorist.com/problems/Steiner_Tree.html"
+        },
+        {
+          "id": "Feedback_Edge_Vertex_Set",
+          "name": "Feedback Edge/Vertex Set",
+          "url": "https://algorist.com/problems/Feedback_Edge_Vertex_Set.html"
+        }
+      ]
+    },
+    {
+      "id": "geometry",
+      "name": "Computational geometry",
+      "url": "https://algorist.com/sections/Computational_Geometry.html",
+      "problems": [
+        {
+          "id": "Robust_Geometric_Primitives",
+          "name": "Robust Geometric Primitives",
+          "url": "https://algorist.com/problems/Robust_Geometric_Primitives.html"
+        },
+        {
+          "id": "Convex_Hull",
+          "name": "Convex Hull",
+          "url": "https://algorist.com/problems/Convex_Hull.html"
+        },
+        {
+          "id": "Triangulation",
+          "name": "Triangulation",
+          "url": "https://algorist.com/problems/Triangulation.html"
+        },
+        {
+          "id": "Voronoi_Diagrams",
+          "name": "Voronoi Diagrams",
+          "url": "https://algorist.com/problems/Voronoi_Diagrams.html"
+        },
+        {
+          "id": "Nearest_Neighbor_Search",
+          "name": "Nearest Neighbor Search",
+          "url": "https://algorist.com/problems/Nearest_Neighbor_Search.html"
+        },
+        {
+          "id": "Range_Search",
+          "name": "Range Search",
+          "url": "https://algorist.com/problems/Range_Search.html"
+        },
+        {
+          "id": "Point_Location",
+          "name": "Point Location",
+          "url": "https://algorist.com/problems/Point_Location.html"
+        },
+        {
+          "id": "Intersection_Detection",
+          "name": "Intersection Detection",
+          "url": "https://algorist.com/problems/Intersection_Detection.html"
+        },
+        {
+          "id": "Bin_Packing",
+          "name": "Bin Packing",
+          "url": "https://algorist.com/problems/Bin_Packing.html"
+        },
+        {
+          "id": "Medial-Axis_Transform",
+          "name": "Medial-Axis Transform",
+          "url": "https://algorist.com/problems/Medial-Axis_Transform.html"
+        },
+        {
+          "id": "Polygon_Partitioning",
+          "name": "Polygon Partitioning",
+          "url": "https://algorist.com/problems/Polygon_Partitioning.html"
+        },
+        {
+          "id": "Simplifying_Polygons",
+          "name": "Simplifying Polygons",
+          "url": "https://algorist.com/problems/Simplifying_Polygons.html"
+        },
+        {
+          "id": "Shape_Similarity",
+          "name": "Shape Similarity",
+          "url": "https://algorist.com/problems/Shape_Similarity.html"
+        },
+        {
+          "id": "Motion_Planning",
+          "name": "Motion Planning",
+          "url": "https://algorist.com/problems/Motion_Planning.html"
+        },
+        {
+          "id": "Maintaining_Line_Arrangements",
+          "name": "Maintaining Line Arrangements",
+          "url": "https://algorist.com/problems/Maintaining_Line_Arrangements.html"
+        },
+        {
+          "id": "Minkowski_Sum",
+          "name": "Minkowski Sum",
+          "url": "https://algorist.com/problems/Minkowski_Sum.html"
+        }
+      ]
+    },
+    {
+      "id": "sets-strings",
+      "name": "Set and string problems",
+      "url": "https://algorist.com/sections/Set_and_String_Problems.html",
+      "problems": [
+        {
+          "id": "Set_Cover",
+          "name": "Set Cover",
+          "url": "https://algorist.com/problems/Set_Cover.html"
+        },
+        {
+          "id": "Set_Packing",
+          "name": "Set Packing",
+          "url": "https://algorist.com/problems/Set_Packing.html"
+        },
+        {
+          "id": "String_Matching",
+          "name": "String Matching",
+          "url": "https://algorist.com/problems/String_Matching.html"
+        },
+        {
+          "id": "Approximate_String_Matching",
+          "name": "Approximate String Matching",
+          "url": "https://algorist.com/problems/Approximate_String_Matching.html"
+        },
+        {
+          "id": "Text_Compression",
+          "name": "Text Compression",
+          "url": "https://algorist.com/problems/Text_Compression.html"
+        },
+        {
+          "id": "Cryptography",
+          "name": "Cryptography",
+          "url": "https://algorist.com/problems/Cryptography.html"
+        },
+        {
+          "id": "Finite_State_Machine_Minimization",
+          "name": "Finite State Machine Minimization",
+          "url": "https://algorist.com/problems/Finite_State_Machine_Minimization.html"
+        },
+        {
+          "id": "Longest_Common_Substring",
+          "name": "Longest Common Substring/Subsequence",
+          "url": "https://algorist.com/problems/Longest_Common_Substring.html"
+        },
+        {
+          "id": "Shortest_Common_Superstring",
+          "name": "Shortest Common Superstring",
+          "url": "https://algorist.com/problems/Shortest_Common_Superstring.html"
+        }
+      ]
+    }
+  ]
+}

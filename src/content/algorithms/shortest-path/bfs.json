@@ -1,0 +1,47 @@
+{
+  "id": "bfs",
+  "problem": "shortest-path",
+  "name": "Breadth-first search",
+  "primarySource": "erickson-sssp",
+  "summary": "Explore outward from the start in rings: first everything one edge away, then two edges, and so on. The first time you reach a vertex, you have found the fewest edges to it.",
+  "intuition": [
+    "A first-in, first-out queue makes the search finish every vertex at distance k before touching any at distance k + 1. So the first route found to any vertex uses the fewest possible edges [@erickson-sssp].",
+    "It ignores weights. On a weighted graph it still finds the fewest edges, which is not the same as the lowest total weight. The playground shows both numbers."
+  ],
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V)",
+    "reasoning": "Each vertex enters the queue at most once and each edge is looked at once from each end [@erickson-sssp]."
+  },
+  "guarantee": "Exact for unweighted graphs (or all weights equal).",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Every edge costs the same: hops in a network, moves in a puzzle, steps on a grid.",
+  "weights": "Ignored",
+  "worksWell": [
+    {
+      "text": "Counting hops or moves, where every edge really is one step.",
+      "preset": "unweighted"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Weighted graphs: it happily takes two heavy edges over three light ones.",
+      "preset": "city",
+      "compare": [
+        "dijkstra"
+      ]
+    }
+  ],
+  "correctness": "By induction on k: when the first vertex at distance k leaves the queue, every vertex at distance k − 1 or less has already been discovered with its correct distance, so any vertex discovered now is exactly one edge further [@erickson-sssp].",
+  "history": "Often credited to Edward Moore, who published it as a way to find the shortest path through a maze. Chin Yang Lee applied it to circuit wiring, and Konrad Zuse had described an implementation more than a decade before Moore, for labelling the parts of a graph [@erickson-sssp].",
+  "learnMore": [
+    {
+      "source": "erickson-sssp",
+      "locator": "Unweighted Graphs: Breadth-First Search"
+    },
+    {
+      "source": "wiki-bfs"
+    }
+  ]
+}

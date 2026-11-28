@@ -1,0 +1,768 @@
+// "Draft an algorithm": a form for adding or editing an algorithm without
+// hand-editing JSON or registry files. It checks the draft as you type, runs
+// the code against the presets, previews it in the real playground, and then
+// saves it into the project (dev server) or downloads it for
+// `npm run add-algorithm`.
+import { h } from '../lib/dom.js';
+import { url } from '../lib/router.js';
+import { problems, loadAlgorithmContent, sources } from '../content/index.js';
+import { loadAlgorithms } from '../algorithms/registry.js';
+import { presetsFor } from '../playground/presets.js';
+import { createPlayground } from '../playground/playground.js';
+import { tspAdapter } from '../playground/tsp-adapter.js';
+import { graphAdapter } from '../playground/graph-adapter.js';
+import { loadSources } from '../lib/review.js';
+import { loadDraft } from '../authoring/sandbox.js';
+import { runChecks } from '../authoring/checks.js';
+import { validateDraft } from '../authoring/validate.js';
+import { codeTemplates, codeNotes, blankContent, slugify, syncMeta } from '../authoring/templates.js';
+
+const FORMAT = 'algorithm-finder-draft/1';
+const adapters = { tsp: tspAdapter, 'shortest-path': graphAdapter };
+const DEV = import.meta.env.DEV;
+
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const store = {
+  get(key) {
+    try {
+      return JSON.parse(localStorage.getItem(key));
+    } catch {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      /* storage blocked: the draft lasts until the tab closes */
+    }
+  },
+  remove(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      /* ignore */
+    }
+  },
+};
+
+function initialDraft(problem, from, edit, existing, codeOf) {
+  if (edit && existing[edit]) {
+    return { problem, mode: 'replace', author: 'human', idTouched: true, code: codeOf(edit), content: clone(existing[edit]), newSources: [] };
+  }
+  if (from && existing[from]) {
+    const content = clone(existing[from]);
+    content.id = `${from}-variant`;
+    content.name = `${content.name} (variant)`;
+    return { problem, mode: 'new', author: 'human', idTouched: false, code: syncMeta(codeOf(from), content), content, newSources: [] };
+  }
+  return { problem, mode: 'new', author: 'human', idTouched: false, code: codeTemplates[problem], content: blankContent(problem), newSources: [] };
+}
+
+export async function authorView(params) {
+  const problem = params.get('problem') ?? 'tsp';
+  const algos = problems[problem] ? await loadAlgorithms(problem) : null;
+  if (!algos) return null;
+  const existingContent = await loadAlgorithmContent(problem);
+  const codeFiles = await loadSources(algos.map((m) => `src/algorithms/${problem}/${m.meta.id}.js`));
+  const codeOf = (id) => codeFiles[`src/algorithms/${problem}/${id}.js`];
+  const from = params.get('from');
+  const edit = params.get('edit');
+  const key = `af-draft:${problem}:${edit ? `edit-${edit}` : from ? `from-${from}` : 'new'}`;
+  const restored = store.get(key);
+  const draft = restored ?? initialDraft(problem, from, edit, existingContent, codeOf);
+  const c = draft.content;
+  const presets = presetsFor[problem];
+  const others = () => algos.filter((m) => m.meta.id !== c.id);
+
+  let module = null;
+  let loadError = null;
+  let lastFocused = null;
+  let preview = null;
+
+  // ---- change plumbing ----
+  let saveTimer;
+  let validateTimer;
+  let loadTimer;
+  const changed = () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => store.set(key, draft), 300);
+    clearTimeout(validateTimer);
+    validateTimer = setTimeout(renderIssues, 200);
+  };
+  const codeChanged = () => {
+    changed();
+    clearTimeout(loadTimer);
+    loadTimer = setTimeout(loadCode, 500);
+  };
+  function loadCode() {
+    try {
+      module = loadDraft(draft.code, problem);
+      loadError = null;
+      codeStatus.replaceChildren(h('span.ok', `Code loads. meta.id "${module.meta.id}", ${module.pseudocode.length} pseudocode lines.`));
+    } catch (e) {
+      module = null;
+      loadError = e.message;
+      codeStatus.replaceChildren(h('span.warn', e.message));
+    }
+    renderIssues();
+  }
+
+  // ---- small form helpers ----
+  const track = (el) => {
+    el.addEventListener('focus', () => (lastFocused = el));
+    return el;
+  };
+  const textInput = (get, set, attrs = {}) => {
+    const el = track(h('input', { type: 'text', value: get() ?? '', ...attrs }));
+    el.addEventListener('input', () => {
+      set(el.value);
+      changed();
+    });
+    return el;
+  };
+  const textArea = (get, set, rows = 3, attrs = {}) => {
+    const el = track(h('textarea', { rows, ...attrs }));
+    el.value = get() ?? '';
+    el.addEventListener('input', () => {
+      set(el.value);
+      changed();
+    });
+    return el;
+  };
+  const field = (fieldKey, label, help, control) => h('div.field', { 'data-field': fieldKey }, h('label', h('span.field-label', label), control), help ? h('p.field-help', help) : null);
+
+  // ---- 1. Basics ----
+  const idInput = textInput(
+    () => c.id,
+    (v) => {
+      draft.idTouched = true;
+      c.id = v.trim();
+      draft.code = syncMeta(draft.code, { id: c.id });
+      codeArea.value = draft.code;
+      codeChanged();
+    },
+    { readonly: draft.mode === 'replace', spellcheck: false },
+  );
+  const nameInput = textInput(
+    () => c.name,
+    (v) => {
+      c.name = v;
+      if (!draft.idTouched && draft.mode === 'new') {
+        c.id = slugify(v);
+        idInput.value = c.id;
+      }
+      draft.code = syncMeta(draft.code, { id: c.id, name: v });
+      codeArea.value = draft.code;
+      codeChanged();
+    },
+  );
+  const authorSelect = h(
+    'select',
+    {
+      onchange: () => {
+        draft.author = authorSelect.value;
+        changed();
+      },
+    },
+    h('option', { value: 'human', selected: draft.author !== 'ai' }, 'A person'),
+    h('option', { value: 'ai', selected: draft.author === 'ai' }, 'AI-assisted'),
+  );
+  const easeInput = textInput(() => c.ease, (v) => (c.ease = v), { list: 'ease-options' });
+
+  const basics = h(
+    'section.block.author-section#a-basics',
+    h('h2', '1. Basics'),
+    field('name', 'Name', 'As readers will see it, e.g. "Greedy edge matching".', nameInput),
+    field('id', 'Id', draft.mode === 'replace' ? 'Fixed when editing.' : 'Used in links and file names. Filled in from the name; change it if you like.', idInput),
+    field('summary', 'Summary', 'One or two plain sentences: what it does.', textArea(() => c.summary, (v) => (c.summary = v), 2)),
+    field('chooseWhen', 'Choose it when', 'Short. Shown in the comparison table, e.g. "You need a tour now".', textInput(() => c.chooseWhen, (v) => (c.chooseWhen = v))),
+    h('div.field-row', field('ease', 'Ease', 'How hard to implement.', easeInput), field('author', 'Written by', 'Either way it starts as "not yet reviewed".', authorSelect)),
+    h('datalist#ease-options', ['Very easy', 'Easy', 'Moderate', 'Hard'].map((v) => h('option', { value: v }))),
+  );
+
+  // ---- 2. Code ----
+  const notes = codeNotes[problem];
+  const codeArea = track(h('textarea.code-editor', { rows: 24, spellcheck: false, wrap: 'off', 'aria-label': 'Algorithm code' }));
+  codeArea.value = draft.code;
+  codeArea.addEventListener('input', () => {
+    draft.code = codeArea.value;
+    codeChanged();
+  });
+  codeArea.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    e.preventDefault();
+    codeArea.setRangeText('  ', codeArea.selectionStart, codeArea.selectionEnd, 'end');
+    draft.code = codeArea.value;
+    codeChanged();
+  });
+  const codeStatus = h('p.code-status.small');
+  const copyFrom = h(
+    'select',
+    {
+      'aria-label': 'Replace the code with',
+      onchange: () => {
+        const v = copyFrom.value;
+        copyFrom.value = '';
+        if (!v) return;
+        const text = v === '__template' ? codeTemplates[problem] : codeOf(v);
+        draft.code = syncMeta(text, { id: c.id, name: c.name });
+        codeArea.value = draft.code;
+        codeChanged();
+      },
+    },
+    h('option', { value: '' }, 'Replace code with...'),
+    h('option', { value: '__template' }, 'The blank template'),
+    algos.map((m) => h('option', { value: m.meta.id }, `A copy of ${m.meta.name}`)),
+  );
+  const codeSection = h(
+    'section.block.author-section#a-code',
+    h('h2', '2. Code and pseudocode'),
+    h('p', 'Write JavaScript that runs in the page. The pseudocode is the ', h('code', 'pseudocode'), ' list in the code; each trace step points at one of its lines, and the playground highlights it.'),
+    h(
+      'details.code-notes',
+      h('summary', 'What the code must provide'),
+      h('p', h('code', 'export const meta'), ' with ', h('code', 'id'), ' and ', h('code', 'name'), ' (kept in step with the form), ', h('code', 'export const pseudocode'), ', and ', h('code', `export function ${notes.signature}`), '.'),
+      h('div.two-col', h('div', h('h4', 'solve() returns'), h('ul', notes.returns.map((x) => h('li', x)))), h('div', h('h4', 'A trace step can contain'), h('ul', notes.step.map((x) => h('li', x))))),
+      h('h4', 'Helpers you can import'),
+      h('ul', notes.helpers.map((x) => h('li', h('code', x)))),
+      h('p.small.muted', 'Everything on this site is MIT licensed; keep the two-line header at the top of the code.'),
+    ),
+    h('div.tools', copyFrom),
+    h('div', { 'data-field': 'code' }, codeArea),
+    codeStatus,
+  );
+
+  // ---- 3. Explanation ----
+  const intuitionList = h('div.list');
+  const renderIntuition = () =>
+    intuitionList.replaceChildren(
+      ...c.intuition.map((_, i) =>
+        h(
+          'div.list-row',
+          textArea(() => c.intuition[i], (v) => (c.intuition[i] = v), 3, { 'aria-label': `Paragraph ${i + 1}` }),
+          c.intuition.length > 1
+            ? h(
+                'button.btn.btn-small',
+                {
+                  type: 'button',
+                  onclick: () => {
+                    c.intuition.splice(i, 1);
+                    renderIntuition();
+                    changed();
+                  },
+                },
+                'Remove',
+              )
+            : null,
+        ),
+      ),
+      h(
+        'button.btn.btn-small',
+        {
+          type: 'button',
+          onclick: () => {
+            c.intuition.push('');
+            renderIntuition();
+            changed();
+          },
+        },
+        'Add paragraph',
+      ),
+    );
+  renderIntuition();
+
+  const explanation = h(
+    'section.block.author-section#a-explain',
+    h('h2', '3. Explanation'),
+    field('intuition', 'How it works', 'Plain words first. One idea per paragraph. Cite facts with [@source-id].', intuitionList),
+    h('div.field-row', field('complexity.time', 'Time', 'e.g. O(n²)', textInput(() => c.complexity.time, (v) => (c.complexity.time = v))), field('complexity.space', 'Memory', 'e.g. O(n)', textInput(() => c.complexity.space, (v) => (c.complexity.space = v)))),
+    field('complexity.reasoning', 'Why that running time', 'The reasoning, not just the bound.', textArea(() => c.complexity.reasoning, (v) => (c.complexity.reasoning = v), 3)),
+    field('guarantee', 'Guarantee', 'Exact? Within a factor of the best? Observed quality? Cite it.', textArea(() => c.guarantee, (v) => (c.guarantee = v), 2)),
+    problem === 'shortest-path' ? field('weights', 'Weights', 'e.g. "non-negative only" or "any, including negative".', textInput(() => c.weights, (v) => (c.weights = v))) : null,
+    field('correctness', 'Why it works (or fails)', 'A proof sketch or a counterexample.', textArea(() => c.correctness, (v) => (c.correctness = v), 4)),
+    field('history', 'History', 'Who invented it and when, with a citation.', textArea(() => c.history, (v) => (c.history = v), 2)),
+    field('variantNote', 'Note on variants (optional)', 'Anything about other versions readers may meet.', textArea(() => c.variantNote, (v) => (c.variantNote = v || undefined), 2)),
+  );
+
+  // ---- 4. Claims ----
+  const claimsBox = h('div');
+  const claimList = (listKey, title, help) => {
+    const list = c[listKey];
+    return h(
+      'div.claims-edit',
+      h('h3', title),
+      h('p.field-help', help),
+      list.map((cl, i) =>
+        h(
+          'div.claim-row',
+          textArea(() => cl.text, (v) => (cl.text = v), 2, { 'aria-label': `${title} ${i + 1}` }),
+          h(
+            'div.claim-opts',
+            h(
+              'label.inline',
+              'Example input ',
+              h(
+                'select',
+                {
+                  onchange: (e) => {
+                    cl.preset = e.target.value || undefined;
+                    changed();
+                  },
+                },
+                h('option', { value: '' }, 'none'),
+                presets.map((p) => h('option', { value: p.id, selected: cl.preset === p.id }, p.name)),
+              ),
+            ),
+            h(
+              'span.inline.small',
+              'Show next to: ',
+              others().map((m) =>
+                h(
+                  'label.chip',
+                  h('input', {
+                    type: 'checkbox',
+                    checked: cl.compare?.includes(m.meta.id),
+                    onchange: (e) => {
+                      const set = new Set(cl.compare ?? []);
+                      e.target.checked ? set.add(m.meta.id) : set.delete(m.meta.id);
+                      cl.compare = set.size ? [...set] : undefined;
+                      changed();
+                    },
+                  }),
+                  m.meta.name,
+                ),
+              ),
+            ),
+            h(
+              'button.btn.btn-small',
+              {
+                type: 'button',
+                onclick: () => {
+                  list.splice(i, 1);
+                  renderClaims();
+                  changed();
+                },
+              },
+              'Remove',
+            ),
+          ),
+        ),
+      ),
+      h(
+        'button.btn.btn-small',
+        {
+          type: 'button',
+          onclick: () => {
+            list.push({ text: '' });
+            renderClaims();
+            changed();
+          },
+        },
+        'Add claim',
+      ),
+    );
+  };
+  const renderClaims = () =>
+    claimsBox.replaceChildren(
+      claimList('worksWell', 'Works well', 'Where it shines. Pick an example input that shows it; "Show me" will load it.'),
+      claimList('fallsShort', 'Falls short', 'Where it struggles or fails, with an input that shows it.'),
+    );
+  renderClaims();
+  const claims = h(
+    'section.block.author-section#a-claims',
+    { 'data-field': 'claims' },
+    h('h2', '4. Works well and falls short'),
+    h('p', 'Tick "Show next to" only when the claim is a comparison, like "2-opt fixes what nearest neighbour gets wrong". Otherwise "Show me" shows this algorithm alone.'),
+    claimsBox,
+  );
+
+  // ---- 5. Sources ----
+  const allSourceIds = () => [...Object.keys(sources), ...draft.newSources.map((s) => s.id).filter(Boolean)];
+  const sourceInfo = (id) => sources[id] ?? draft.newSources.find((s) => s.id === id);
+  const primarySelect = h('select', {
+    onchange: () => {
+      c.primarySource = primarySelect.value;
+      changed();
+    },
+  });
+  const renderPrimary = () =>
+    primarySelect.replaceChildren(
+      h('option', { value: '' }, 'Choose...'),
+      ...allSourceIds().map((id) => {
+        const s = sourceInfo(id);
+        return h('option', { value: id, selected: c.primarySource === id, disabled: !s?.free }, `${s?.free ? '' : '(not free) '}${s?.authors ?? ''}: ${s?.title ?? id}`);
+      }),
+    );
+  const learnBox = h('div.list');
+  const renderLearn = () =>
+    learnBox.replaceChildren(
+      ...c.learnMore.map((l, i) =>
+        h(
+          'div.list-row',
+          h(
+            'select',
+            {
+              onchange: (e) => {
+                l.source = e.target.value;
+                changed();
+              },
+            },
+            allSourceIds().map((id) => h('option', { value: id, selected: l.source === id }, `${sourceInfo(id)?.title ?? id}`)),
+          ),
+          textInput(() => l.locator, (v) => (l.locator = v || undefined), { placeholder: 'Section or chapter (optional)' }),
+          h(
+            'button.btn.btn-small',
+            {
+              type: 'button',
+              onclick: () => {
+                c.learnMore.splice(i, 1);
+                renderLearn();
+                changed();
+              },
+            },
+            'Remove',
+          ),
+        ),
+      ),
+      h(
+        'button.btn.btn-small',
+        {
+          type: 'button',
+          onclick: () => {
+            c.learnMore.push({ source: allSourceIds()[0] });
+            renderLearn();
+            changed();
+          },
+        },
+        'Add reading',
+      ),
+    );
+  const newSourcesBox = h('div.list');
+  const renderNewSources = () =>
+    newSourcesBox.replaceChildren(
+      ...draft.newSources.map((s, i) => {
+        const upd = (k) => (v) => {
+          s[k] = v;
+          if (k === 'id') refreshSourceLists();
+        };
+        return h(
+          'div.source-row',
+          h('div.field-row', field('', 'Id', 'e.g. "smith-2019"', textInput(() => s.id, upd('id'), { spellcheck: false })), field('', 'Year', '', textInput(() => s.year, upd('year')))),
+          field('', 'Title', '', textInput(() => s.title, upd('title'))),
+          field('', 'Authors', '', textInput(() => s.authors, upd('authors'))),
+          field('', 'Link', 'Leave empty for a paid book with no free copy.', textInput(() => s.url, upd('url'), { type: 'url' })),
+          field('', 'Published in (optional)', 'Journal, book or publisher.', textInput(() => s.in, upd('in'))),
+          h(
+            'label.inline',
+            h('input', {
+              type: 'checkbox',
+              checked: !!s.free,
+              onchange: (e) => {
+                s.free = e.target.checked;
+                refreshSourceLists();
+                changed();
+              },
+            }),
+            ' Free to read',
+          ),
+          h(
+            'button.btn.btn-small',
+            {
+              type: 'button',
+              onclick: () => {
+                draft.newSources.splice(i, 1);
+                renderNewSources();
+                refreshSourceLists();
+                changed();
+              },
+            },
+            'Remove source',
+          ),
+        );
+      }),
+      h(
+        'button.btn.btn-small',
+        {
+          type: 'button',
+          onclick: () => {
+            draft.newSources.push({ id: '', title: '', authors: '', url: '', free: true });
+            renderNewSources();
+            changed();
+          },
+        },
+        'Add a new source',
+      ),
+    );
+  const insertBox = h('div.insert-chips');
+  const renderInsert = () =>
+    insertBox.replaceChildren(
+      h('span.small.muted', 'Click to insert at the cursor: '),
+      ...allSourceIds().map((id) => h('button.chip.chip-btn', { type: 'button', title: sourceInfo(id)?.title, onclick: () => insert(`[@${id}]`) }, `@${id}`)),
+      h('span.small.muted', ' Example inputs: '),
+      ...presets.map((p) => h('button.chip.chip-btn', { type: 'button', onclick: () => insert(`[#${p.id}|${p.name}]`) }, `#${p.id}`)),
+    );
+  function insert(text) {
+    const el = lastFocused;
+    if (!el || !document.body.contains(el) || el === codeArea) {
+      sourcesHint.textContent = 'Click into a text box first, then pick what to insert.';
+      return;
+    }
+    el.focus();
+    el.setRangeText(text, el.selectionStart, el.selectionEnd, 'end');
+    el.dispatchEvent(new Event('input'));
+    sourcesHint.textContent = '';
+  }
+  const sourcesHint = h('p.small.warn');
+  function refreshSourceLists() {
+    renderPrimary();
+    renderLearn();
+    renderInsert();
+    changed();
+  }
+  renderPrimary();
+  renderLearn();
+  renderNewSources();
+  renderInsert();
+
+  const sourcesSection = h(
+    'section.block.author-section#a-sources',
+    { 'data-field': 'sources' },
+    h('h2', '5. Sources'),
+    h('p', 'Every factual claim needs a citation: write ', h('code', '[@source-id]'), ' after it, or ', h('code', '[@source-id|section 3.2]'), ' to point at a section. The main source must be free to read; paid books go under Further reading.'),
+    field('primarySource', 'Main source (free)', 'Shown at the top of the algorithm section.', primarySelect),
+    h('div.insert-wrap', insertBox, sourcesHint),
+    field('learnMore', 'Further reading', 'Books and papers worth reading next. Paid books are fine here.', learnBox),
+    h('div', { 'data-field': 'newSources' }, h('h3', 'New sources'), h('p.field-help', 'Add any source that is not in the list yet. Check that a free one really is free.'), newSourcesBox),
+  );
+
+  // ---- 6. Check and preview ----
+  const checksOut = h('div.checks-out');
+  const previewOut = h('div.preview-out');
+  const compareSelect = h('select', { 'aria-label': 'Compare with' }, h('option', { value: '' }, 'nothing'), others().map((m) => h('option', { value: m.meta.id }, m.meta.name)));
+  const checkSection = h(
+    'section.block.author-section#a-check',
+    h('h2', '6. Check and preview'),
+    h('p', 'Runs your code on every example input and checks the answers', problem === 'tsp' ? ' (valid tour, correct length, gap to the optimum on small inputs)' : ' (valid path, distance against Bellman–Ford)', '. Then try it in the playground.'),
+    h(
+      'div.tools',
+      h('button.btn.btn-primary', { type: 'button', onclick: doChecks }, 'Run checks'),
+      h('label.inline', 'Preview next to ', compareSelect),
+      h('button.btn', { type: 'button', onclick: doPreview }, 'Preview in playground'),
+    ),
+    checksOut,
+    previewOut,
+  );
+
+  function doChecks() {
+    loadCode();
+    if (!module) {
+      checksOut.replaceChildren(h('p.warn', 'Fix the code first: ', loadError));
+      return;
+    }
+    const rows = runChecks(problem, module);
+    const counts = rows.reduce((m, r) => ((m[r.status] = (m[r.status] ?? 0) + 1), m), {});
+    checksOut.replaceChildren(
+      h('p', h('strong', `${counts.pass ?? 0} passed`), counts.fail ? h('span.warn', `, ${counts.fail} failed`) : '', counts.warn ? `, ${counts.warn} to look at` : '', counts.info ? `, ${counts.info} for information` : '', '.'),
+      h(
+        'div.table-wrap',
+        h(
+          'table.data',
+          h('thead', h('tr', h('th', 'Input'), h('th', 'Result'), h('th', 'Details'), h('th.num', 'ms'))),
+          h(
+            'tbody',
+            rows.map((r) => h('tr', h('td', r.name), h(`td.check-${r.status}`, { pass: 'Pass', fail: 'Fail', warn: 'Check', info: 'Info' }[r.status]), h('td', r.detail), h('td.num', r.ms.toFixed(1)))),
+          ),
+        ),
+      ),
+    );
+  }
+
+  function doPreview() {
+    loadCode();
+    preview?.destroy?.();
+    if (!module) {
+      previewOut.replaceChildren(h('p.warn', 'Fix the code first: ', loadError));
+      return;
+    }
+    const compareId = compareSelect.value;
+    const list = [module, ...others()];
+    preview = createPlayground({
+      problem: problems[problem],
+      algorithms: list,
+      adapter: adapters[problem],
+      initialAlgo: [module.meta.id, compareId].filter(Boolean).join(','),
+      useUrl: false,
+    });
+    previewOut.replaceChildren(preview.el);
+  }
+
+  // ---- 7. Save ----
+  const issuesBox = h('div.issues');
+  const reviewCmd = h('code');
+  const saveOut = h('div.save-out', { role: 'status' });
+  const saveBtn = h('button.btn.btn-primary', { type: 'button', onclick: saveToProject }, draft.mode === 'replace' ? 'Save changes to project' : 'Add to project');
+
+  function bundle() {
+    const out = clone(c);
+    const trim = (o) => {
+      for (const [k, v] of Object.entries(o)) {
+        if (typeof v === 'string') o[k] = v.trim();
+        if (o[k] === '' || o[k] === undefined) delete o[k];
+      }
+    };
+    trim(out);
+    trim(out.complexity);
+    out.intuition = out.intuition.map((p) => p.trim()).filter(Boolean);
+    for (const cl of [...out.worksWell, ...out.fallsShort]) trim(cl);
+    out.learnMore.forEach(trim);
+    out.exact = module?.meta.exact ?? out.exact ?? false;
+    const newSources = Object.fromEntries(
+      draft.newSources
+        .filter((s) => s.id)
+        .map(({ id, ...s }) => {
+          const o = { ...s };
+          trim(o);
+          if (o.year && /^\d{4}$/.test(o.year)) o.year = Number(o.year);
+          o.free = !!s.free;
+          o.kind ??= o.url ? 'web' : 'book';
+          return [id, o];
+        }),
+    );
+    return { format: FORMAT, problem, id: c.id, mode: draft.mode, author: draft.author, code: draft.code, content: out, newSources };
+  }
+
+  function download(name, text, type = 'application/json') {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = h('a', { href: url, download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function saveToProject() {
+    saveBtn.disabled = true;
+    saveOut.replaceChildren(h('p', 'Saving...'));
+    // The dev server reloads the page as soon as the registry file changes,
+    // which can happen before this request returns. main.js picks this up
+    // after the reload and opens the new algorithm.
+    const after = { page: `/problem/${problem}/${c.id}/`, at: Date.now() };
+    try {
+      sessionStorage.setItem('af-after-save', JSON.stringify(after));
+    } catch {
+      /* fall back to the redirect below */
+    }
+    try {
+      const res = await fetch('/__author/install', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bundle()) });
+      const body = await res.json();
+      if (!res.ok) throw Object.assign(new Error('rejected'), { errors: body.errors });
+      store.remove(key);
+      saveOut.replaceChildren(h('p.ok', 'Saved. Opening its page...'), h('ul.small', body.changed.map((f) => h('li', h('code', f)))));
+      // Full load, so the newly written files are picked up.
+      location.href = url(body.page);
+    } catch (e) {
+      try {
+        sessionStorage.removeItem('af-after-save');
+      } catch {
+        /* ignore */
+      }
+      saveBtn.disabled = false;
+      saveOut.replaceChildren(h('p.warn', 'Not saved:'), h('ul', (e.errors ?? [e.message]).map((x) => h('li', x))));
+    }
+  }
+
+  function renderIssues() {
+    reviewCmd.textContent = `npm run review -- mark algorithm/${problem}/${c.id || '<id>'} --by "Name"`;
+    const issues = validateDraft(draft, { module, loadError, algoIds: algos.map((m) => m.meta.id) });
+    const errors = issues.filter((i) => i.level === 'error');
+    const warns = issues.filter((i) => i.level === 'warn');
+    saveBtn.disabled = !!errors.length;
+    saveBtn.title = errors.length ? 'Fix the problems listed first' : '';
+    const item = (i) =>
+      h(
+        `li.issue-${i.level}`,
+        h(
+          'button.linkish',
+          {
+            type: 'button',
+            onclick: () => {
+              const el = document.querySelector(`[data-field="${i.field}"]`);
+              el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              el?.querySelector('input, textarea, select')?.focus({ preventScroll: true });
+            },
+          },
+          i.message,
+        ),
+      );
+    issuesBox.replaceChildren(
+      errors.length || warns.length
+        ? h('p', errors.length ? h('strong.warn', `${errors.length} to fix`) : h('strong.ok', 'Ready to save'), warns.length ? `, ${warns.length} suggestion${warns.length === 1 ? '' : 's'}` : '')
+        : h('p', h('strong.ok', 'Ready to save')),
+      h('ul.issues-list', errors.map(item), warns.map(item)),
+    );
+  }
+
+  const aside = h(
+    'aside.author-aside',
+    h('h2', '7. Save'),
+    issuesBox,
+    DEV
+      ? h('div', saveBtn, h('p.field-help', 'Writes the files into this project, registers the algorithm and adds its review entry. The page then reloads on the new algorithm.'))
+      : h('p.field-help', '"Add to project" only works on the local dev server (npm run dev). Download the draft instead.'),
+    saveOut,
+    h('h3', 'Or download'),
+    h(
+      'div.tools',
+      h('button.btn', { type: 'button', onclick: () => download(`algorithm-draft-${problem}-${c.id}.json`, JSON.stringify(bundle(), null, 2)) }, 'Draft file'),
+      h('button.btn', { type: 'button', onclick: () => download(`${c.id}.js`, draft.code, 'text/javascript') }, 'Code only'),
+      h('button.btn', { type: 'button', onclick: () => download(`${c.id}.json`, JSON.stringify(bundle().content, null, 2)) }, 'Content only'),
+    ),
+    h('p.field-help', 'To add a downloaded draft file: ', h('code', 'npm run add-algorithm -- path/to/file.json')),
+    h('h3', 'After saving'),
+    h('ol.small', h('li', h('code', 'npm test')), h('li', 'Read the new page and run its "Show me" examples.'), h('li', 'Ask someone else to review it, then ', reviewCmd)),
+    h(
+      'p',
+      h(
+        'button.btn.btn-small',
+        {
+          type: 'button',
+          onclick: () => {
+            store.remove(key);
+            location.reload();
+          },
+        },
+        'Discard this draft',
+      ),
+    ),
+  );
+
+  // ---- page ----
+  const intro = h(
+    'header',
+    h('p.crumbs', h('a', { href: `/problem/${problem}/` }, problems[problem].name), ' / ', draft.mode === 'replace' ? 'Edit algorithm' : 'Draft a new algorithm'),
+    h('h1', draft.mode === 'replace' ? `Edit: ${c.name}` : from ? `New algorithm, starting from ${existingContent[from]?.name}` : 'Draft a new algorithm'),
+    h(
+      'p.lead',
+      'Fill in the sections, write or paste the code, run the checks, then save. Problems are listed on the right as you go. ',
+      restored ? h('strong', 'Your earlier draft was restored. ') : null,
+      'Drafts save automatically in this browser.',
+    ),
+  );
+
+  const el = h('div.author-page', intro, h('div.author-grid', h('div.author-main', basics, codeSection, explanation, claims, sourcesSection, checkSection), aside));
+
+  loadCode();
+  renderIssues();
+
+  return {
+    title: draft.mode === 'replace' ? `Edit ${c.name}` : 'Draft an algorithm',
+    el,
+    destroy() {
+      clearTimeout(saveTimer);
+      store.set(key, draft);
+      preview?.destroy?.();
+    },
+  };
+}
+

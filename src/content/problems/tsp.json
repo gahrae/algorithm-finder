@@ -1,0 +1,97 @@
+{
+  "id": "tsp",
+  "name": "Traveling salesman problem",
+  "short": "TSP",
+  "family": "graph-hard",
+  "catalogueId": "Traveling_Salesman_Problem",
+  "inputKind": "points",
+  "summary": "Find the shortest round trip that visits every location exactly once and returns to the start.",
+  "statement": {
+    "input": "A set of cities (here, points in the plane) and the distance between every pair.",
+    "output": "An order to visit them, as a closed tour, with the smallest total length."
+  },
+  "primarySource": "skiena-repo-tsp",
+  "aka": ["travelling salesman", "traveling salesperson", "TSP", "shortest tour", "Hamiltonian cycle of minimum weight", "route optimisation", "tour planning"],
+  "phrasings": [
+    "shortest route visiting every customer",
+    "plan a delivery route through all stops and back to the depot",
+    "order to visit a list of places with the least travel",
+    "drill or solder points on a circuit board in the fastest order",
+    "minimise pen or tool movement when plotting or cutting",
+    "visit every node once and come back"
+  ],
+  "cues": [
+    "You must visit **every** location. Getting from A to B is a different problem.",
+    "The trip ends where it started (or can be made to by adding the return leg).",
+    "Order is the only thing you choose; the locations are fixed.",
+    "Each location is visited once; you are not allowed to skip any."
+  ],
+  "intro": [
+    "Skiena calls TSP the most notorious NP-complete problem, and notes that its most important uses are in manufacturing: the order a robot arm visits solder points, or a plotter draws a figure [@skiena-repo-tsp].",
+    "No known algorithm finds the best tour quickly for large inputs, and in general graphs you cannot even guarantee an answer within any fixed factor of the best in polynomial time unless P = NP [@erickson-approx|J.8]. When distances obey the triangle inequality, as straight-line distances do, simple methods get within a factor of 2 [@erickson-approx|J.9]. In practice, a quick construction followed by local improvement usually lands within about 5% of a strong lower bound on random inputs [@johnson-mcgeoch|Table 3]."
+  ],
+  "recommendations": [
+    { "when": "Up to about 15 points and you need the true optimum", "use": "held-karp", "why": "Exact, and far fewer steps than trying every order [@wiki-held-karp]." },
+    { "when": "Hundreds or thousands of points, good is good enough", "use": "two-opt", "why": "Around 5% above the Held–Karp lower bound on random uniform instances in Johnson and McGeoch's tests [@johnson-mcgeoch|Table 3]." },
+    { "when": "You need a written guarantee on quality", "use": "mst-double-tree", "why": "Never more than twice the optimum when the triangle inequality holds [@erickson-approx|Theorem J.5]." },
+    { "when": "Production routing with real constraints", "use": null, "why": "Use a dedicated solver such as Concorde (exact) [@concorde] or the OR-Tools routing library [@ortools-tsp]. Skiena's repository rates Concorde 10 out of 10 [@skiena-repo-tsp]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "n", "text": "How many stops?", "options": [
+        { "value": "tiny", "label": "10 or fewer" },
+        { "value": "small", "label": "11 to 16" },
+        { "value": "medium", "label": "17 to a few thousand" },
+        { "value": "large", "label": "Tens of thousands or more" }
+      ] },
+      { "id": "quality", "text": "How good must the tour be?", "options": [
+        { "value": "exact", "label": "The true shortest" },
+        { "value": "close", "label": "Within a few percent" },
+        { "value": "bound", "label": "A guaranteed bound" },
+        { "value": "rough", "label": "Anything reasonable, fast" }
+      ] },
+      { "id": "triangle", "text": "Is going direct always at least as short as going via another stop?", "help": "True for straight-line and most road distances. This is the triangle inequality.", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No, or not sure" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "n": "tiny", "quality": "exact" }, "use": "held-karp", "reason": "At this size an exact answer is cheap. Brute force also works, but Held–Karp does far less work." },
+      { "if": { "n": "small", "quality": "exact" }, "use": "held-karp", "reason": "Held–Karp needs about n²·2ⁿ steps [@wiki-held-karp]: fine at 16, hopeless at 40." },
+      { "if": { "quality": "exact" }, "use": null, "reason": "Too many stops for the exact methods on this page. Use Concorde, an exact solver that handles far larger inputs [@concorde]." },
+      { "if": { "n": "large" }, "use": null, "reason": "Use a tuned solver with a time limit, such as OR-Tools [@ortools-tsp] or Helsgaun's LKH, which Skiena's repository lists [@skiena-repo-tsp]. 2-opt on this page is O(n²) per pass." },
+      { "if": { "quality": "bound", "triangle": "yes" }, "use": "mst-double-tree", "reason": "Guaranteed at most twice the optimum under the triangle inequality [@erickson-approx|Theorem J.5]." },
+      { "if": { "quality": "bound", "triangle": "no" }, "use": null, "reason": "Without the triangle inequality, no polynomial-time algorithm can promise any fixed factor unless P = NP [@erickson-approx|J.8]. Check whether your distances can be made metric (for example, use shortest-path distances)." },
+      { "if": { "quality": "close" }, "use": "two-opt", "reason": "A fast start plus local improvement. About 5% above the Held–Karp lower bound on random uniform inputs [@johnson-mcgeoch|Table 3]." },
+      { "if": {}, "use": "nearest-neighbour", "reason": "The simplest method. Typically about 25% above the Held–Karp lower bound on random uniform inputs [@johnson-mcgeoch|§2.3]." }
+    ]
+  },
+  "related": [
+    { "type": "reduces-from", "target": "Hamiltonian_Cycle", "note": "Hamiltonian cycle reduces to TSP, which is why TSP is NP-hard [@erickson-approx|J.8]." },
+    { "type": "uses", "target": "Minimum_Spanning_Tree", "note": "The MST is a lower bound on any tour and the first step of the double-tree and Christofides heuristics [@erickson-approx|J.9]." },
+    { "type": "confused-with", "target": "shortest-path", "note": "Shortest path gets from A to B. TSP must visit everything." },
+    { "type": "related", "target": "Convex_Hull", "note": "Listed as related by Skiena's repository [@skiena-repo-tsp]." }
+  ],
+  "libraries": [
+    { "name": "Concorde", "lang": "C (command line)", "source": "concorde", "note": "Exact solver for symmetric TSP. Rated 10 by Skiena's repository [@skiena-repo-tsp]." },
+    { "name": "OR-Tools routing", "lang": "Not JavaScript; call from a service", "source": "ortools-tsp", "note": "Handles TSP and vehicle routing with time limits and extra constraints." }
+  ],
+  "workedExample": {
+    "title": "A delivery van's route",
+    "steps": [
+      "**Situation.** A van leaves the depot, drops parcels at 20 addresses and comes back. Fuel and driver time grow with distance.",
+      "**Recognise.** Every address must be visited and the van returns to the depot: that is TSP, not shortest path.",
+      "**Model.** Each address is a point. Straight-line distance stands in for road distance here; with real roads, use the road distance between each pair, which you would get from a shortest-path search.",
+      "**Choose.** 20 stops is too many for brute force and borderline for Held–Karp. Start with nearest neighbour, then improve with 2-opt.",
+      "**Run.** [#random-20|Load 20 random stops|nearest-neighbour,two-opt] and compare nearest neighbour with 2-opt. Watch the crossing edges disappear.",
+      "**Check.** The results table shows each tour as a percentage above the minimum spanning tree weight. No tour can be shorter than that tree, so the optimum also sits somewhere above it, and the real gap to the optimum is smaller than the one shown [@erickson-approx|J.9]."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-approx", "locator": "J.8–J.9" },
+    { "source": "johnson-mcgeoch" },
+    { "source": "cook-tsp" },
+    { "source": "skiena-adm", "locator": "catalogue entry on the traveling salesman problem" },
+    { "source": "clrs", "locator": "section 35.2" }
+  ]
+}

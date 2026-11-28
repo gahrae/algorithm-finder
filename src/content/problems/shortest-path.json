@@ -1,0 +1,98 @@
+{
+  "id": "shortest-path",
+  "name": "Shortest path",
+  "short": "Shortest path",
+  "family": "graph-polynomial",
+  "catalogueId": "Shortest_Path",
+  "inputKind": "graph",
+  "summary": "Find the cheapest way to get from one vertex to another in a network with weighted links.",
+  "statement": {
+    "input": "A graph whose edges have weights (lengths, times, costs), a start vertex s and a target t.",
+    "output": "A path from s to t whose total weight is as small as possible."
+  },
+  "primarySource": "skiena-repo-sp",
+  "aka": ["shortest route", "single-source shortest paths", "SSSP", "least-cost path", "minimum-weight path", "pathfinding", "routing", "fewest hops"],
+  "phrasings": [
+    "fastest route between two places on a map",
+    "least number of hops between two people in a social network",
+    "cheapest sequence of currency conversions",
+    "find a path for a game character around obstacles",
+    "route network packets to a destination",
+    "minimum number of moves to solve a puzzle"
+  ],
+  "cues": [
+    "You go from **one** place to **another**; you don't need to visit everything.",
+    "Each step has a cost, and costs add up along the way.",
+    "You need the route itself, not only whether one exists.",
+    "If every step costs the same, you are counting steps (unweighted)."
+  ],
+  "intro": [
+    "Skiena's repository lists uses from road and network routing to image segmentation and speech recognition, where the best reading of a sentence is a shortest path through a graph of candidate words [@skiena-repo-sp].",
+    "Unlike TSP, this problem is solved efficiently. The right algorithm depends on the weights: all equal, all non-negative, or some negative [@erickson-sssp]. With negative weights there may be a negative cycle, a loop you can go round forever to make the cost smaller; then no shortest path exists [@erickson-sssp]."
+  ],
+  "recommendations": [
+    { "when": "Every edge costs the same", "use": "bfs", "why": "Fewest edges in O(V + E) [@erickson-sssp]." },
+    { "when": "Non-negative weights", "use": "dijkstra", "why": "O(E log V) with a binary heap [@erickson-sssp]." },
+    { "when": "Non-negative weights, one target, and you can estimate distance to it", "use": "a-star", "why": "Same answer as Dijkstra, usually exploring far less of the graph [@redblob-astar]." },
+    { "when": "Directed graph with no cycles", "use": "dag", "why": "O(V + E), and negative weights are fine [@erickson-sssp]." },
+    { "when": "Negative weights in a graph with cycles", "use": "bellman-ford", "why": "O(VE), and it reports a negative cycle if one is reachable [@erickson-sssp]." }
+  ],
+  "guide": {
+    "questions": [
+      { "id": "weights", "text": "What are the edge weights like?", "options": [
+        { "value": "unit", "label": "All the same (or no weights)" },
+        { "value": "nonneg", "label": "Different, none negative" },
+        { "value": "neg", "label": "Some are negative" }
+      ] },
+      { "id": "dag", "text": "Is the graph directed with no cycles (a DAG)?", "help": "For example, tasks with dependencies, or stages that only move forward.", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No, or not sure" }
+      ] },
+      { "id": "estimate", "text": "Can you estimate the remaining distance to the target, without ever overestimating?", "help": "Straight-line distance on a map works when no road is shorter than the straight line.", "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No" }
+      ] },
+      { "id": "pairs", "text": "Do you need distances between all pairs of vertices?", "options": [
+        { "value": "no", "label": "No, one start" },
+        { "value": "yes", "label": "Yes, all pairs" }
+      ] }
+    ],
+    "rules": [
+      { "if": { "pairs": "yes" }, "use": null, "reason": "That is the all-pairs problem (not built yet). Floyd–Warshall handles it in O(V³), or run Dijkstra from every vertex on sparse graphs with non-negative weights [@erickson-apsp]." },
+      { "if": { "weights": "unit" }, "use": "bfs", "reason": "With equal weights, the shortest path is the one with fewest edges, and breadth-first search finds it in O(V + E) [@erickson-sssp]." },
+      { "if": { "dag": "yes" }, "use": "dag", "reason": "Relax edges in topological order: one pass, O(V + E), negative weights allowed [@erickson-sssp]." },
+      { "if": { "weights": "neg" }, "use": "bellman-ford", "reason": "Dijkstra's settle-once rule can give wrong answers with negative edges [@wiki-dijkstra]. Bellman–Ford handles them and detects negative cycles [@erickson-sssp]." },
+      { "if": { "estimate": "yes" }, "use": "a-star", "reason": "With an estimate that never overestimates, A* returns a shortest path and usually explores fewer vertices than Dijkstra [@redblob-astar]." },
+      { "if": {}, "use": "dijkstra", "reason": "The standard choice for non-negative weights: O(E log V) with a binary heap [@erickson-sssp]." }
+    ]
+  },
+  "related": [
+    { "type": "special-case", "target": "bfs", "note": "Unweighted graphs are the special case where every edge weighs 1 [@erickson-sssp]." },
+    { "type": "generalises-to", "target": "all-pairs", "note": "All-pairs shortest paths: every start at once [@erickson-apsp]." },
+    { "type": "uses", "target": "Priority_Queues", "note": "Dijkstra and A* are only as fast as their priority queue [@erickson-sssp]." },
+    { "type": "confused-with", "target": "tsp", "note": "TSP must visit every vertex. Shortest path only joins two." },
+    { "type": "related", "target": "Network_Flow", "note": "Listed as related by Skiena's repository, along with motion planning and Steiner tree [@skiena-repo-sp]." },
+    { "type": "related", "target": "Motion_Planning", "note": "Finding a path for a robot or game character is shortest path on a map of free space [@skiena-repo-sp]." }
+  ],
+  "libraries": [
+    { "name": "graphology-shortest-path", "lang": "JavaScript", "source": "graphology-sp", "note": "Unweighted (BFS), Dijkstra and bidirectional A* for graphology graphs." },
+    { "name": "ngraph.path", "lang": "JavaScript", "source": "ngraph-path", "note": "A*, NBA* and Dijkstra. Its README measures A* at about 55 ms and Dijkstra at about 264 ms per query on a New York City road graph." }
+  ],
+  "workedExample": {
+    "title": "When Dijkstra gets it wrong",
+    "steps": [
+      "**Situation.** Edges are costs, and one edge is a rebate: taking it _reduces_ the total. Think of a currency trade with a bonus, or a task that saves time later.",
+      "**Recognise.** It is still shortest path, but with a negative weight. That rules out the usual default.",
+      "**Run.** [#negative-edge|Load the rebate graph|dijkstra,bellman-ford] and compare Dijkstra with Bellman–Ford. Dijkstra settles a vertex before it sees the cheaper route through the rebate, and never looks again.",
+      "**Choose.** Bellman–Ford gets it right. If the graph has no cycles, the DAG algorithm does too, and faster.",
+      "**Check for loops.** [#negative-cycle|Load a graph with a negative loop|bellman-ford]. Bellman–Ford reports the cycle, because going round it again always lowers the cost, so no shortest path exists [@erickson-sssp]."
+    ]
+  },
+  "learnMore": [
+    { "source": "erickson-sssp" },
+    { "source": "algs4-sp" },
+    { "source": "redblob-astar" },
+    { "source": "skiena-adm", "locator": "catalogue entry on shortest path" },
+    { "source": "clrs", "locator": "chapter 24" }
+  ]
+}

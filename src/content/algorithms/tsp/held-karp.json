@@ -1,0 +1,43 @@
+{
+  "id": "held-karp",
+  "problem": "tsp",
+  "name": "Held–Karp dynamic programming",
+  "primarySource": "wiki-held-karp",
+  "summary": "For every set of cities S and every end city j, record the shortest path that starts at city 0, visits exactly S, and ends at j. Build larger sets from smaller ones.",
+  "intuition": [
+    "The best path through a set of cities ending at j does not depend on the order used inside the set, only on which cities are in it and where it ends. That lets you reuse answers instead of re-trying every ordering.",
+    "There are 2ⁿ subsets, so this is still exponential, but far less than the n! orders that brute force tries [@wiki-held-karp]."
+  ],
+  "complexity": {
+    "time": "Θ(n² 2ⁿ)",
+    "space": "Θ(n 2ⁿ)",
+    "reasoning": "About n·2ⁿ table entries, each computed by checking up to n predecessors [@wiki-held-karp]. The memory is usually what runs out first; this page stops at 16 points."
+  },
+  "guarantee": "Exact: always finds an optimal tour.",
+  "exact": true,
+  "ease": "Moderate (bitmask bookkeeping)",
+  "chooseWhen": "You need the true optimum for up to roughly 20 points.",
+  "worksWell": [
+    {
+      "text": "Small inputs where you want the real optimum, for example to measure how far a heuristic is off.",
+      "preset": "small-10"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Each extra city roughly doubles the time and memory. At 16 points the table already has about half a million entries.",
+      "preset": "random-20"
+    }
+  ],
+  "correctness": "Any optimal path that visits S and ends at j must reach j from some k in S, and the part before that must itself be an optimal path visiting S without j and ending at k. The recurrence tries every such k, so by induction on |S| each entry is optimal [@wiki-held-karp].",
+  "history": "Proposed independently by Bellman and by Held and Karp in 1962 [@wiki-held-karp]. Whether any exact algorithm can beat this to run in O(1.9999ⁿ) time is still an open question [@wiki-tsp].",
+  "learnMore": [
+    {
+      "source": "held-karp-1962"
+    },
+    {
+      "source": "erickson-book",
+      "locator": "chapter 3 on dynamic programming"
+    }
+  ]
+}

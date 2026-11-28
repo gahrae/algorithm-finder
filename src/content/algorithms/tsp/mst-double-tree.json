@@ -1,0 +1,47 @@
+{
+  "id": "mst-double-tree",
+  "problem": "tsp",
+  "name": "MST double tree",
+  "primarySource": "erickson-approx",
+  "summary": "Build a minimum spanning tree, walk around it depth-first, and visit cities in the order the walk first reaches them.",
+  "intuition": [
+    "A minimum spanning tree connects every city as cheaply as possible. Remove any one edge from the best tour and you get a spanning tree, so the tree can be no heavier than the best tour [@erickson-approx|J.9].",
+    "Walking around the tree uses every edge twice, so the walk costs at most twice the best tour. Skipping cities you have already seen turns the walk into a tour, and with the triangle inequality each shortcut can only make it shorter [@erickson-approx|Theorem J.5]."
+  ],
+  "complexity": {
+    "time": "O(n²)",
+    "space": "O(n)",
+    "reasoning": "Prim's algorithm on the complete graph takes O(n²) with a plain array, which suits dense graphs [@erickson-mst]. The depth-first walk is O(n)."
+  },
+  "guarantee": "At most 2× the optimum when the triangle inequality holds [@erickson-approx|Theorem J.5].",
+  "exact": false,
+  "ease": "Moderate (needs an MST)",
+  "chooseWhen": "You want a guarantee and a clear proof of why it holds.",
+  "worksWell": [
+    {
+      "text": "It always respects its guarantee, so it is a safe teaching baseline. The playground shows its tour length divided by the tree weight, which can never exceed 2.",
+      "preset": "random-20"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "In practice it is usually beaten by simpler greedy methods despite the better worst case [@johnson-mcgeoch|§2.2]. On the 200-point set it is longer than nearest neighbour.",
+      "preset": "random-200",
+      "compare": [
+        "nearest-neighbour"
+      ]
+    }
+  ],
+  "correctness": "Let T be the minimum spanning tree and OPT the best tour. Deleting an edge of OPT leaves a spanning tree, so w(T) ≤ OPT. The full walk around T costs 2·w(T). Shortcutting past repeated cities never increases length under the triangle inequality. So the tour is at most 2·OPT [@erickson-approx|Theorem J.5].",
+  "history": "Christofides (1976) improved the idea by adding a minimum-weight matching on the tree's odd-degree vertices, which gives a 3/2 guarantee [@erickson-approx|Theorem J.6].",
+  "learnMore": [
+    {
+      "source": "erickson-approx",
+      "locator": "J.9"
+    },
+    {
+      "source": "clrs",
+      "locator": "section 35.2.1"
+    }
+  ]
+}

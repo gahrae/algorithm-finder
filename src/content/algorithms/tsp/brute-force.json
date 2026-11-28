@@ -1,0 +1,43 @@
+{
+  "id": "brute-force",
+  "problem": "tsp",
+  "name": "Brute force",
+  "primarySource": "wiki-tsp",
+  "summary": "Try every possible order of the cities and keep the shortest tour.",
+  "intuition": [
+    "Fix the start city, since a tour is a cycle and can start anywhere. That leaves (n−1)! orders for the rest. This is the baseline every smarter method is measured against.",
+    "Factorials grow fast: 9! is 362,880, and 19! is over 10¹⁷."
+  ],
+  "complexity": {
+    "time": "Θ(n!)",
+    "space": "O(n)",
+    "reasoning": "(n−1)! orders, each measured in O(n). Held–Karp improves this to Θ(n² 2ⁿ) [@wiki-held-karp]."
+  },
+  "guarantee": "Exact: always finds an optimal tour.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Up to about 10 points, or as a test oracle for other implementations.",
+  "worksWell": [
+    {
+      "text": "As a correctness check: the tests for this site compare Held–Karp against it on random inputs.",
+      "preset": "small-8",
+      "compare": [
+        "held-karp"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Anything beyond about 10 points: 10 points is already 362,880 tours, and each extra point multiplies the work.",
+      "preset": "small-10"
+    }
+  ],
+  "correctness": "It checks every tour, so the shortest one is among them.",
+  "history": "Karl Menger, studying the problem in the 1930s, already noted that it can be solved by trying every permutation, and that no rule was known to need fewer trials [@wiki-tsp].",
+  "learnMore": [
+    {
+      "source": "erickson-approx",
+      "locator": "J.8"
+    }
+  ]
+}

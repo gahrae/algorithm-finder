@@ -1,0 +1,41 @@
+# Dependencies (restored with `npm ci` from package-lock.json, which IS committed)
+node_modules/
+
+# Build output (GitHub Actions builds and publishes the site)
+dist/
+dist-ssr/
+*.local
+
+# Vite and Vitest caches
+.vite/
+node_modules/.vite/
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment files (may hold secrets)
+.env
+.env.*
+!.env.example
+
+# Algorithm drafts downloaded from the /author/ page
+algorithm-draft-*.json
+
+# Editors and operating systems
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Claude Code local settings
+.claude/settings.local.json

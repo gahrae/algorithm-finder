@@ -1,0 +1,61 @@
+{
+  "id": "bellman-ford",
+  "problem": "shortest-path",
+  "name": "Bellman–Ford",
+  "primarySource": "erickson-sssp",
+  "summary": "Relax every edge, over and over. After V − 1 rounds, every shortest path has been found. If an edge can still be improved after that, there is a negative cycle.",
+  "intuition": [
+    "A shortest path without cycles has at most V − 1 edges. Each round of relaxing every edge extends the correctly-known paths by at least one more edge, so V − 1 rounds are enough [@erickson-sssp].",
+    "Because it never assumes a distance is final, negative weights don't fool it [@erickson-sssp]."
+  ],
+  "complexity": {
+    "time": "O(VE)",
+    "space": "O(V)",
+    "reasoning": "Up to V − 1 rounds, each relaxing all E edges [@erickson-sssp]. Stopping early when a round changes nothing often helps in practice."
+  },
+  "guarantee": "Exact with any weights, and detects negative cycles reachable from the start.",
+  "exact": true,
+  "ease": "Very easy",
+  "chooseWhen": "Some weights are negative and the graph may have cycles.",
+  "weights": "Any",
+  "worksWell": [
+    {
+      "text": "Negative weights, where Dijkstra fails.",
+      "preset": "negative-edge",
+      "compare": [
+        "dijkstra"
+      ]
+    },
+    {
+      "text": "Detecting a negative cycle, such as a currency arbitrage loop.",
+      "preset": "negative-cycle"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Speed: with non-negative weights Dijkstra is faster in the worst case [@erickson-sssp]. Compare relaxation counts on the grid.",
+      "preset": "grid",
+      "compare": [
+        "dijkstra"
+      ]
+    }
+  ],
+  "correctness": "After round i, dist[v] is at most the length of the shortest path to v that uses at most i edges (induction on i). With no negative cycle, some shortest path has at most V − 1 edges, so V − 1 rounds suffice. If any edge can still be relaxed after that, some shortest walk keeps getting shorter, which only a negative cycle allows [@erickson-sssp].",
+  "history": "First sketched by Alfonso Shimbel, then described by Edward Moore, and found again independently by Woodbury and Dantzig, by Richard Bellman, and by George Minty. It is called Bellman–Ford because Bellman used Lester Ford's formulation of the problem [@erickson-sssp].",
+  "learnMore": [
+    {
+      "source": "erickson-sssp",
+      "locator": "Relax ALL the Edges: Bellman-Ford"
+    },
+    {
+      "source": "wiki-bellman-ford"
+    },
+    {
+      "source": "algs4-sp"
+    },
+    {
+      "source": "clrs",
+      "locator": "section 24.1"
+    }
+  ]
+}

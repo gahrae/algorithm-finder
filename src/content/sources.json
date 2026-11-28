@@ -1,0 +1,248 @@
+{
+  "erickson-book": {
+    "title": "Algorithms",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/",
+    "free": true,
+    "kind": "book",
+    "note": "Free textbook from the University of Illinois. The site's main free reference."
+  },
+  "erickson-sssp": {
+    "title": "Chapter 8: Shortest Paths",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/08-sssp.pdf",
+    "free": true,
+    "kind": "book-chapter"
+  },
+  "erickson-mst": {
+    "title": "Chapter 7: Minimum Spanning Trees",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/07-mst.pdf",
+    "free": true,
+    "kind": "book-chapter"
+  },
+  "erickson-dfs": {
+    "title": "Chapter 6: Depth-First Search",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/06-dfs.pdf",
+    "free": true,
+    "kind": "book-chapter"
+  },
+  "erickson-approx": {
+    "title": "Lecture notes J: Approximation Algorithms",
+    "authors": "Jeff Erickson",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/notes/J-approx.pdf",
+    "free": true,
+    "kind": "lecture-notes",
+    "note": "Sections J.8 and J.9 cover the traveling salesman problem."
+  },
+  "johnson-mcgeoch": {
+    "title": "The Traveling Salesman Problem: A Case Study in Local Optimization",
+    "authors": "David S. Johnson and Lyle A. McGeoch",
+    "year": 1997,
+    "in": "Local Search in Combinatorial Optimization (E. Aarts and J. K. Lenstra, eds.), Wiley",
+    "url": "https://www.cs.ubc.ca/~hutter/previous-earg/EmpAlgReadingGroup/TSP-JohMcg97.pdf",
+    "free": true,
+    "kind": "paper",
+    "note": "Large experimental study of TSP heuristics. Copy hosted by a UBC reading group."
+  },
+  "dijkstra-1959": {
+    "title": "A note on two problems in connexion with graphs",
+    "authors": "E. W. Dijkstra",
+    "year": 1959,
+    "in": "Numerische Mathematik 1, 269–271",
+    "url": "https://ir.cwi.nl/pub/9256/9256D.pdf",
+    "free": true,
+    "kind": "paper",
+    "note": "The original paper, from the CWI repository."
+  },
+  "algs4-sp": {
+    "title": "4.4 Shortest Paths",
+    "authors": "Robert Sedgewick and Kevin Wayne",
+    "in": "Algorithms, 4th edition (book website)",
+    "url": "https://algs4.cs.princeton.edu/44sp/",
+    "free": true,
+    "kind": "web",
+    "note": "The free companion site, not the printed book."
+  },
+  "redblob-astar": {
+    "title": "Introduction to the A* Algorithm",
+    "authors": "Amit Patel (Red Blob Games)",
+    "url": "https://www.redblobgames.com/pathfinding/a-star/introduction.html",
+    "free": true,
+    "kind": "web"
+  },
+  "redblob-astar-impl": {
+    "title": "Implementation of A*",
+    "authors": "Amit Patel (Red Blob Games)",
+    "url": "https://www.redblobgames.com/pathfinding/a-star/implementation.html",
+    "free": true,
+    "kind": "web"
+  },
+  "skiena-repo": {
+    "title": "The Stony Brook Algorithm Repository",
+    "authors": "Steven Skiena",
+    "url": "https://algorist.com/algorist.html",
+    "free": true,
+    "kind": "web"
+  },
+  "skiena-repo-tsp": {
+    "title": "Traveling Salesman Problem",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Traveling_Salesman_Problem.html",
+    "free": true,
+    "kind": "web"
+  },
+  "skiena-repo-sp": {
+    "title": "Shortest Path",
+    "authors": "Steven Skiena",
+    "in": "The Stony Brook Algorithm Repository",
+    "url": "https://algorist.com/problems/Shortest_Path.html",
+    "free": true,
+    "kind": "web"
+  },
+  "wiki-tsp": {
+    "title": "Travelling salesman problem",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Travelling_salesman_problem",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-held-karp": {
+    "title": "Held–Karp algorithm",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Held%E2%80%93Karp_algorithm",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-nn": {
+    "title": "Nearest neighbour algorithm",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Nearest_neighbour_algorithm",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-2opt": {
+    "title": "2-opt",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/2-opt",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-dijkstra": {
+    "title": "Dijkstra's algorithm",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-bellman-ford": {
+    "title": "Bellman–Ford algorithm",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bellman%E2%80%93Ford_algorithm",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-astar": {
+    "title": "A* search algorithm",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/A*_search_algorithm",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "wiki-bfs": {
+    "title": "Breadth-first search",
+    "authors": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Breadth-first_search",
+    "free": true,
+    "kind": "encyclopedia"
+  },
+  "cook-tsp": {
+    "title": "The Traveling Salesman Problem (website)",
+    "authors": "William Cook, University of Waterloo",
+    "url": "https://www.math.uwaterloo.ca/tsp/",
+    "free": true,
+    "kind": "web"
+  },
+  "concorde": {
+    "title": "Concorde TSP Solver",
+    "authors": "David Applegate, Robert Bixby, Vašek Chvátal and William Cook",
+    "url": "https://www.math.uwaterloo.ca/tsp/concorde.html",
+    "free": true,
+    "kind": "software"
+  },
+  "ortools-tsp": {
+    "title": "Traveling Salesperson Problem (OR-Tools guide)",
+    "authors": "Google",
+    "url": "https://developers.google.com/optimization/routing/tsp",
+    "free": true,
+    "kind": "docs"
+  },
+  "graphology-sp": {
+    "title": "graphology-shortest-path",
+    "authors": "graphology project",
+    "url": "https://graphology.github.io/standard-library/shortest-path.html",
+    "free": true,
+    "kind": "docs"
+  },
+  "ngraph-path": {
+    "title": "ngraph.path",
+    "authors": "Andrei Kashcha",
+    "url": "https://github.com/anvaka/ngraph.path",
+    "free": true,
+    "kind": "software"
+  },
+  "skiena-adm": {
+    "title": "The Algorithm Design Manual, 3rd edition",
+    "authors": "Steven S. Skiena",
+    "year": 2020,
+    "in": "Springer",
+    "free": false,
+    "kind": "book",
+    "note": "Not free. Cited for further reading; nothing on this site is copied from it."
+  },
+  "clrs": {
+    "title": "Introduction to Algorithms, 3rd edition",
+    "authors": "Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest and Clifford Stein",
+    "year": 2009,
+    "in": "MIT Press",
+    "free": false,
+    "kind": "book",
+    "note": "Not free. Cited for further reading; nothing on this site is copied from it."
+  },
+  "held-karp-1962": {
+    "title": "A dynamic programming approach to sequencing problems",
+    "authors": "Michael Held and Richard M. Karp",
+    "year": 1962,
+    "in": "Journal of the Society for Industrial and Applied Mathematics 10(1)",
+    "free": false,
+    "kind": "paper",
+    "note": "Original paper, behind a paywall."
+  },
+  "hart-nilsson-raphael-1968": {
+    "title": "A Formal Basis for the Heuristic Determination of Minimum Cost Paths",
+    "authors": "Peter E. Hart, Nils J. Nilsson and Bertram Raphael",
+    "year": 1968,
+    "in": "IEEE Transactions on Systems Science and Cybernetics 4(2)",
+    "free": false,
+    "kind": "paper",
+    "note": "Original A* paper."
+  },
+  "erickson-apsp": {
+    "title": "Chapter 9: All-Pairs Shortest Paths",
+    "authors": "Jeff Erickson",
+    "year": 2019,
+    "in": "Algorithms",
+    "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/09-apsp.pdf",
+    "free": true,
+    "kind": "book-chapter"
+  }
+}

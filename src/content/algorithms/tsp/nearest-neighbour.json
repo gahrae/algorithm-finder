@@ -1,0 +1,55 @@
+{
+  "id": "nearest-neighbour",
+  "problem": "tsp",
+  "name": "Nearest neighbour",
+  "primarySource": "wiki-nn",
+  "summary": "From the current city, always go to the closest city you have not visited yet. When none are left, go home.",
+  "intuition": [
+    "It is what most people do by hand. Each step is locally sensible, but the early choices strand far-away cities, and the last few legs are often long [@wiki-nn].",
+    "It is one of the first algorithms used for TSP and is a common starting tour for local search such as 2-opt [@wiki-nn]."
+  ],
+  "complexity": {
+    "time": "O(n²)",
+    "space": "O(n)",
+    "reasoning": "n steps, and each step scans the remaining cities for the closest one. Faster versions use a k-d tree to find the nearest city quickly [@johnson-mcgeoch|§2.4]."
+  },
+  "guarantee": "No constant factor. Under the triangle inequality it is at most ½(log₂ n + 1) times the optimum, and there are inputs where the ratio grows as Θ(log n) [@johnson-mcgeoch|§2.2]. So for any constant r, some input makes the tour more than r times the optimum [@wiki-nn].",
+  "exact": false,
+  "ease": "Very easy",
+  "chooseWhen": "You need a tour now, or a starting point for improvement.",
+  "worksWell": [
+    {
+      "text": "Random, evenly spread points: about 25% above the Held–Karp lower bound on average in Johnson and McGeoch's tests [@johnson-mcgeoch|§2.3].",
+      "preset": "random-20"
+    },
+    {
+      "text": "Very large inputs where anything slower than O(n²) is too slow [@johnson-mcgeoch|Table 2].",
+      "preset": "random-200"
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Points on a line that zig-zag outward: each nearest step jumps to the other side, so the tour crosses back and forth.",
+      "preset": "zigzag"
+    },
+    {
+      "text": "Long closing legs and stranded cities add up. On the 200-point set its tour is about 22% longer than the 2-opt tour built from it.",
+      "preset": "random-200",
+      "compare": [
+        "two-opt"
+      ]
+    }
+  ],
+  "correctness": "There is nothing to prove about optimality, because it is not optimal. It always produces a valid tour because it adds each unvisited city exactly once.",
+  "history": "In the 1930s Karl Menger observed that going to the closest point each time does not in general give the shortest route [@wiki-tsp]. Rosenkrantz, Stearns and Lewis analysed its worst case in 1977 [@johnson-mcgeoch|§2.2].",
+  "learnMore": [
+    {
+      "source": "johnson-mcgeoch",
+      "locator": "section 2"
+    },
+    {
+      "source": "skiena-adm",
+      "locator": "chapter 1, on why heuristics need counterexamples"
+    }
+  ]
+}

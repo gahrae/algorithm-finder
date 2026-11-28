@@ -1,0 +1,46 @@
+{
+  "id": "nearest-insertion",
+  "problem": "tsp",
+  "name": "Nearest insertion",
+  "primarySource": "johnson-mcgeoch",
+  "summary": "Grow a closed loop. Repeatedly take the outside city closest to the loop and splice it in where it adds the least length.",
+  "intuition": [
+    "Instead of walking a path and hoping the return trip is short, insertion keeps a closed tour at every step, so there is never a long forced leg home.",
+    "Choosing the closest outside city keeps the tour compact as it grows; choosing the cheapest place to insert it avoids detours."
+  ],
+  "complexity": {
+    "time": "O(n²)",
+    "space": "O(n)",
+    "reasoning": "Each of n steps finds the closest outside city in O(n) by keeping each city's distance to the tour up to date, then scans the O(n) tour edges for the cheapest insertion point."
+  },
+  "guarantee": "At most 2× the optimum when the triangle inequality holds, a result due to Rosenkrantz, Stearns and Lewis [@johnson-mcgeoch|§2.2].",
+  "exact": false,
+  "ease": "Easy",
+  "chooseWhen": "You want a simple method with a worst-case guarantee.",
+  "worksWell": [
+    {
+      "text": "On the small random inputs here it usually beats nearest neighbour. On the 20-point set its tour is about 17% shorter.",
+      "preset": "random-20",
+      "compare": [
+        "nearest-neighbour"
+      ]
+    }
+  ],
+  "fallsShort": [
+    {
+      "text": "Johnson and McGeoch chose not to study it in detail because, in their large experiments, nearest neighbour, greedy and savings dominate it in practice despite its better worst case [@johnson-mcgeoch|§2.2]. Small examples don't always agree: on the clustered set, nearest neighbour wins.",
+      "preset": "clusters",
+      "compare": [
+        "nearest-neighbour"
+      ]
+    }
+  ],
+  "correctness": "The 2× bound comes from comparing the insertions with the steps of Prim's algorithm building a minimum spanning tree: the city chosen each time is the one Prim would add next, and each insertion costs at most twice that tree edge under the triangle inequality. The tree weighs no more than the optimal tour [@erickson-approx|J.9].",
+  "history": "Analysed with several other insertion rules by Rosenkrantz, Stearns and Lewis in 1977 [@johnson-mcgeoch|§2.2].",
+  "learnMore": [
+    {
+      "source": "johnson-mcgeoch",
+      "locator": "section 2"
+    }
+  ]
+}
