@@ -39,3 +39,9 @@ Desktop.ini
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Local guide for Claude sessions (never committed)
+CLAUDE_REFERENCE.md
+
+# Local HTML reports for Gareth (never committed)
+reports/

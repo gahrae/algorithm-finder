@@ -70,7 +70,7 @@ test/problems/<problem>.test.js  locks the numbers quoted in that page's claims
 
 - **Cite every claim.** In content strings, `[@source-id]` or `[@source-id|section]` makes a numbered citation. Sources live in `sources.json`.
 - **Free source first.** Each problem and algorithm has a `primarySource` that is free to read. Paid books (Skiena, CLRS) are cited as further reading only. Nothing is copied from them.
-- **Claims are demonstrable.** "Works well / falls short" items name a preset; `test/presets.test.js` checks that the preset really shows what the claim says.
+- **Claims are demonstrable.** "Works well / falls short" items name a preset; that problem's `test/problems/<problem>.test.js` checks that the preset really shows what the claim says.
 - Markup: `**bold**`, `_italic_`, `` `code` ``, `[#preset-id|button label]`.
 
 To add or edit an algorithm, use the draft page (`/author/`, linked from each algorithm on the dev server). See [AUTHORING.md](AUTHORING.md) for that, adding a problem, and the review workflow.
