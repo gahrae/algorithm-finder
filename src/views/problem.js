@@ -12,6 +12,7 @@ import { loadSources, loadSource } from '../lib/source-text.js';
 import { withLicence, helperFiles } from '../lib/licence.js';
 import { reviewBadge, referenceList, section } from './components.js';
 import { exampleTools } from './download.js';
+import { resizableColumns } from '../lib/resizable-columns.js';
 
 // Authoring links show on the local dev server only. The /author/ page itself
 // works anywhere, but saving into the project needs the dev server.
@@ -92,30 +93,26 @@ export async function problemView(problemId, focusAlgo) {
   const compare = section(
     'compare',
     'Compare the algorithms',
-    h(
-      'div.table-wrap',
+    compareTable(
       h(
-        'table.data',
-        h('thead', h('tr', ['Algorithm', 'Time', 'Memory', 'Answer', 'Guarantee', 'Ease', 'Choose it when'].map((t) => h('th', t)))),
-        h(
-          'tbody',
-          modules.map((m) => {
-            const a = content[m.meta.id];
-            if (!a) return null;
-            return h(
-              'tr',
-              h('td', h('a', { href: `/problem/${problemId}/${a.id}/` }, a.name)),
-              h('td.nowrap', a.complexity.time),
-              h('td.nowrap', a.complexity.space),
-              h('td', a.exact ? 'Exact' : 'Approximate'),
-              h('td', { html: renderInline(a.guarantee, cites) }),
-              h('td', a.ease),
-              h('td', a.chooseWhen),
-            );
-          }),
-        ),
+        'tbody',
+        modules.map((m) => {
+          const a = content[m.meta.id];
+          if (!a) return null;
+          return h(
+            'tr',
+            h('td', h('a', { href: `/problem/${problemId}/${a.id}/` }, a.name)),
+            h('td', a.complexity.time),
+            h('td', a.complexity.space),
+            h('td', a.exact ? 'Exact' : 'Approximate'),
+            h('td', { html: renderInline(a.guarantee, cites) }),
+            h('td', a.ease),
+            h('td', a.chooseWhen),
+          );
+        }),
       ),
     ),
+    h('p.small.muted.table-hint', 'Drag the edge of a column heading to widen it; double-click the edge to reset.'),
   );
 
   // ---- 6. Start here ----
@@ -335,6 +332,16 @@ function guidedSelection(problem, cites, nameOf, onUse) {
     h('p', 'A few questions narrow it down. Skip any you are unsure of, and click a chosen answer again to clear it.'),
     h('div.guide-wrap', h('div', form, clearBtn), out),
   );
+}
+
+// Starting widths (percent) of the Compare table's columns: Algorithm, Time,
+// Memory, Answer, Guarantee, Ease, Choose it when. Readers can drag them.
+const COMPARE_WIDTHS = [15, 17, 9, 10, 21, 10, 18];
+
+function compareTable(tbody) {
+  const table = h('table.data.compare', h('thead', h('tr', ['Algorithm', 'Time', 'Memory', 'Answer', 'Guarantee', 'Ease', 'Choose it when'].map((t) => h('th', t)))), tbody);
+  resizableColumns(table, COMPARE_WIDTHS, 'af-compare-widths');
+  return h('div.table-wrap', table);
 }
 
 function showMeTitle(c, content) {

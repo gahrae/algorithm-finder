@@ -585,6 +585,62 @@ table.data th {
   font-weight: 600;
 }
 
+/* Compare table: fixed column widths the reader can drag (resizable-columns.js). */
+table.data.resizable {
+  table-layout: fixed;
+  min-width: 760px;
+}
+
+table.data.resizable td {
+  overflow-wrap: break-word;
+}
+
+table.data.resizable th {
+  position: relative;
+}
+
+.col-grip {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  width: 10px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 1;
+  touch-action: none;
+}
+
+.col-grip::after {
+  content: '';
+  position: absolute;
+  top: 20%;
+  bottom: 20%;
+  left: 4px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--edge);
+}
+
+.col-grip:hover::after,
+.col-grip:focus-visible::after,
+table.resizing .col-grip::after {
+  background: var(--accent);
+}
+
+.col-grip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+table.resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+.table-hint {
+  margin-top: 6px;
+}
+
 table.data .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
