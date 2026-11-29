@@ -15,6 +15,7 @@ import { loadDraft, prepareSandbox } from '../authoring/sandbox.js';
 import { runChecks } from '../authoring/checks.js';
 import { validateDraft } from '../authoring/validate.js';
 import { genericTemplate, genericNotes, blankContent, slugify, syncMeta } from '../authoring/templates.js';
+import { exampleTools } from './download.js';
 
 const FORMAT = 'algorithm-finder-draft/1';
 const DEV = import.meta.env.DEV;
@@ -541,6 +542,26 @@ export async function authorView(params) {
   const checksOut = h('div.checks-out');
   const previewOut = h('div.preview-out');
   const compareSelect = h('select', { 'aria-label': 'Compare with' }, h('option', { value: '' }, 'nothing'), others().map((m) => h('option', { value: m.meta.id }, m.meta.name)));
+  const example = exampleTools({ pm, problem: problems[problem], algo: () => module, name: () => c.name, code: () => draft.code, preferred: () => c.example });
+  const usageOut = h('code');
+  const exampleSelect = h(
+    'select',
+    {
+      onchange: () => {
+        if (exampleSelect.value) c.example = exampleSelect.value;
+        else delete c.example;
+        changed();
+        refreshUsage();
+      },
+    },
+    h('option', { value: '' }, 'Automatic: the first one it accepts'),
+    presets.map((p) => h('option', { value: p.id, selected: c.example === p.id }, p.name)),
+  );
+  function refreshUsage() {
+    loadCode();
+    usageOut.textContent = 'Loading...';
+    example.showUsage(usageOut);
+  }
   const checkSection = h(
     'section.block.author-section#a-check',
     h('h2', '6. Check and preview'),
@@ -553,6 +574,19 @@ export async function authorView(params) {
     ),
     checksOut,
     previewOut,
+    h('h3', 'Download and run'),
+    h(
+      'p',
+      h('em', 'Download all'),
+      ' on the algorithm\'s page gives readers a folder that runs as it is: the code and its helpers, ',
+      h('code', 'usage.js'),
+      ' (runs it on one example input and prints the answer), ',
+      h('code', 'index.html'),
+      ' (steps through that run in a browser) and a README. Nothing extra is saved: the files are made from your code when someone downloads them.',
+    ),
+    field('example', 'Example input for usage.js', 'Pick a small input that shows the algorithm well. Automatic uses the first example input it accepts.', exampleSelect),
+    h('div.tools', h('button.btn', { type: 'button', onclick: refreshUsage }, 'Update usage.js'), example.button, example.status),
+    h('pre.source', usageOut),
   );
 
   function doChecks() {
@@ -561,7 +595,7 @@ export async function authorView(params) {
       checksOut.replaceChildren(h('p.warn', 'Fix the code first: ', loadError));
       return;
     }
-    const rows = runChecks(pm, module, adapter.run);
+    const rows = runChecks(pm, module, adapter.run, c.example);
     const counts = rows.reduce((m, r) => ((m[r.status] = (m[r.status] ?? 0) + 1), m), {});
     checksOut.replaceChildren(
       h('p', h('strong', `${counts.pass ?? 0} passed`), counts.fail ? h('span.warn', `, ${counts.fail} failed`) : '', counts.warn ? `, ${counts.warn} to look at` : '', counts.info ? `, ${counts.info} for information` : '', '.'),
@@ -755,6 +789,7 @@ export async function authorView(params) {
 
   loadCode();
   renderIssues();
+  example.showUsage(usageOut);
 
   return {
     title: draft.mode === 'replace' ? `Edit ${c.name}` : 'Draft an algorithm',

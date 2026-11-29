@@ -11,6 +11,7 @@ import { loadStatuses } from '../lib/review.js';
 import { loadSources, loadSource } from '../lib/source-text.js';
 import { withLicence, helperFiles } from '../lib/licence.js';
 import { reviewBadge, referenceList, section } from './components.js';
+import { exampleTools } from './download.js';
 
 // Authoring links show on the local dev server only. The /author/ page itself
 // works anywhere, but saving into the project needs the dev server.
@@ -150,7 +151,7 @@ export async function problemView(problemId, focusAlgo) {
     'The algorithms',
     h('p.algo-intro', 'Click an algorithm to read about it. ', toggleAll),
     AUTHORING ? h('p.author-links', h('a', { href: `/author/?problem=${problemId}` }, '+ Add an algorithm')) : null,
-    modules.map((m) => algorithmSection(problemId, m, content[m.meta.id], cites, playground, toPlayground, content, m.meta.id === focusAlgo, code)),
+    modules.map((m) => algorithmSection(problemId, m, content[m.meta.id], cites, playground, toPlayground, content, m.meta.id === focusAlgo, code, { pm, problem })),
   );
 
   // ---- 8. Worked example ----
@@ -341,7 +342,7 @@ function showMeTitle(c, content) {
   return `Loads this example into the playground${names?.length ? `, next to ${names.join(' and ')}` : ''}`;
 }
 
-function algorithmSection(problemId, module, a, cites, playground, toPlayground, content, open, sourceFiles) {
+function algorithmSection(problemId, module, a, cites, playground, toPlayground, content, open, sourceFiles, { pm, problem }) {
   if (!a) return null;
   const id = a.id;
   const codePath = `src/problems/${problemId}/${id}.js`;
@@ -396,28 +397,57 @@ function algorithmSection(problemId, module, a, cites, playground, toPlayground,
     ),
     h('details', h('summary', 'Pseudocode'), h('ol.pseudo.pseudo-static', module.pseudocode.map((l) => h('li', h('code', l))))),
     h('details', h('summary', 'Why it works (or fails)'), para(a.correctness, cites), a.variantNote ? para(a.variantNote, cites) : null),
-    h(
-      'details',
-      h('summary', 'JavaScript source'),
-      h(
-        'p.small',
-        h('strong', 'Free to use (MIT licence). '),
-        'You can use this code in your own projects, including commercial ones. ',
-        h('em', 'Copy with licence'),
-        ' puts the licence text at the top of what you copy; keep it there. ',
-        h('a', { href: '/licence/' }, 'How to use this code'),
-        '.',
-      ),
-      codeTools(code, codePath),
-      h('pre.source', h('code', code)),
-    ),
+    sourcePanel(code, codePath, exampleTools({ pm, problem: { ...problem, id: problemId }, algo: module, name: () => a.name, code: () => code, preferred: () => a.example })),
     h('details', h('summary', 'History and further reading'), para(a.history, cites), h('ul', a.learnMore.map((l) => h('li', { html: sourceLine(l.source) + (l.locator ? ` <span class="muted">(${l.locator})</span>` : '') })))),
     ),
   );
 }
 
+/** The "JavaScript source" panel: download, copy buttons, the code and its usage example. */
+function sourcePanel(code, codePath, example) {
+  const usage = h('code');
+  const panel = h(
+    'details',
+    h('summary', 'JavaScript source'),
+    h(
+      'p.small',
+      h('strong', 'Free to use (MIT licence). '),
+      'You can use this code in your own projects, including commercial ones. ',
+      h('em', 'Copy with licence'),
+      ' puts the licence text at the top of what you copy; keep it there. ',
+      h('a', { href: '/licence/' }, 'How to use this code'),
+      '.',
+    ),
+    h(
+      'p.small',
+      h('em', 'Download all'),
+      ' gives you a folder that runs as it is: the code and its helpers, ',
+      h('code', 'usage.js'),
+      ' (shown below), ',
+      h('code', 'index.html'),
+      ' for watching it step by step in a browser, and a README. In that folder, run ',
+      h('code', 'node usage.js'),
+      '.',
+    ),
+    codeTools(code, codePath, example),
+    h('pre.source', h('code', code)),
+    h('h4', 'Example: usage.js'),
+    h('p.small.muted', 'Runs it on one of the example inputs above and prints the answer. It is included in the download.'),
+    h('pre.source', usage),
+  );
+  let filled = false;
+  panel.addEventListener('toggle', () => {
+    if (panel.open && !filled) {
+      filled = true;
+      usage.textContent = 'Loading...';
+      example.showUsage(usage);
+    }
+  });
+  return panel;
+}
+
 /** Copy buttons for a file and every helper file it needs, directly or not. */
-function codeTools(code, codePath) {
+function codeTools(code, codePath, example) {
   const copyBtn = (label, getText) => {
     const btn = h('button.btn', { type: 'button' }, label);
     btn.addEventListener('click', async () => {
@@ -445,5 +475,5 @@ function codeTools(code, codePath) {
     }
     if (seen.size) helpersEl.replaceChildren('It also needs: ', ...[...seen.values()].map((f) => copyBtn(`Copy ${f.name}`, () => f.text)));
   })();
-  return h('div.code-tools', copyBtn('Copy with licence', () => code), helpersEl);
+  return h('div.code-tools', example.button, h('span.small.muted', 'or'), copyBtn('Copy with licence', () => code), helpersEl, example.status);
 }

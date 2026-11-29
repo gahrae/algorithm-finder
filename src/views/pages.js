@@ -286,6 +286,7 @@ export function licenceView() {
         h('li', 'If the panel says the code ', h('strong', 'also needs'), ' other files (such as ', h('code', 'geometry.js'), '), copy each with its own button. Copied files import each other from the same folder, so put them all side by side.'),
         h('li', 'Paste the files into your project and keep the notice at the top of each one.'),
       ),
+      h('p', 'Or click ', h('strong', 'Download all (.zip)'), ' in the same panel. You get one folder with the code, its helpers, a ', h('code', 'LICENSE'), ' file and a small example: ', h('code', 'usage.js'), ' runs the algorithm on one of the example inputs and prints the answer (', h('code', 'node usage.js'), '), and ', h('code', 'index.html'), ' shows the same run step by step in a browser. The README in the folder explains both.'),
       h('p', 'The code also records each step for the playground (the lines that mention ', h('code', 'trace'), '). You can leave them in, or delete them if you only need the answer.'),
       h('h2', 'Reusing the writing'),
       h('p', 'The explanations, worked examples and pseudocode are under the same licence. If you reuse them, include the copyright line and the licence below, or link to it.'),

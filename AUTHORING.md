@@ -46,6 +46,12 @@ npm run add-algorithm -- <file> --check     # only report problems
 
 Then `npm test`, read the page, and get it reviewed.
 
+## Download all and usage.js
+
+Every algorithm's **JavaScript source** panel has **Download all (.zip)**: a folder with the code, its helpers (imports flattened to `./`), `usage.js`, `index.html`, `README.md`, `package.json` (`"type": "module"`) and `LICENSE`. `usage.js` runs the algorithm on one preset and prints the answer; `index.html` imports it and steps through the trace.
+
+Nothing is stored per algorithm. `src/lib/example.js` builds the folder when someone downloads it, using the first preset the algorithm accepts (exponential methods refuse big inputs). To choose a different one, add `"example": "<preset-id>"` to the algorithm's `.json`, or pick it under **Example input for usage.js** on the draft page. `test/download.test.js` builds every algorithm's folder, runs each `usage.js` under Node and checks it prints the same answer as the site (`DOWNLOAD_DIR=/some/dir` keeps the folders for a look).
+
 ## Adding one algorithm by hand
 
 Copy a sibling pair in the problem's folder (`src/problems/<problem>/<algo>.js` and `<algo>.json`), rewrite both, and add the import to the list in that folder's `index.js`. Nothing else needs editing: review units, search and the catalogue all find it by themselves. Then `npm test`.

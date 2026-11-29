@@ -14,8 +14,12 @@ export const MIT_TEXT = `MIT License\n\nCopyright (c) 2026 Gareth Stretton\n\n${
  */
 export function withLicence(code) {
   const block = ['/*', ...MIT_TEXT.split('\n').map((l) => (l ? ` * ${l}` : ' *')), ' */', ''].join('\n');
-  const flat = code.replace(/(^\s*import\s[^'"]*['"])\.{1,2}\/(?:[^'"]*\/)?([^/'"]+)(['"])/gm, '$1./$2$3');
-  return block + flat;
+  return block + flattenImports(code);
+}
+
+/** Point relative imports at the same folder: "../../lib/trace.js" becomes "./trace.js". */
+export function flattenImports(code) {
+  return code.replace(/(^\s*import\s[^'"]*['"])\.{1,2}\/(?:[^'"]*\/)?([^/'"]+)(['"])/gm, '$1./$2$3');
 }
 
 /** Relative imports in a file, resolved to repository paths. */

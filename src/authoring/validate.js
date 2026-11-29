@@ -58,6 +58,8 @@ export function validateDraft(draft, { module, loadError, algoIds, presetIds }) 
     if (s.free && !s.url?.trim()) add('warn', 'newSources', `New source ${s.id}: a free source should have a link.`);
   });
 
+  if (c.example && !presetIds.includes(c.example)) add('error', 'example', `The example input "${c.example}" for usage.js doesn't match a preset.`);
+
   if (loadError) add('error', 'code', `Code: ${loadError}`);
   else if (module) {
     if (module.meta.id !== c.id) add('error', 'code', `The code's meta.id is "${module.meta.id}" but the id is "${c.id}".`);
