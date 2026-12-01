@@ -35,6 +35,35 @@ export function solve(input) {
 `;
 }
 
+/**
+ * Starting code for an Everyday JavaScript entry: a built-in the problem's
+ * "Start here" advice recommends, run on the same input as the algorithms.
+ */
+export function everydayTemplate(pm) {
+  return `${HEADER}import { createTrace } from '../../lib/trace.js';
+
+export const meta = { id: 'builtin-my-feature', name: 'Built-in feature', everyday: true };
+
+export const pseudocode = [
+  'the call to the built-in, written as you would write it',
+  'return the answer',
+];
+
+// Not an algorithm: this shows the built-in that the "Start here" advice
+// recommends, on the same input every algorithm on this page receives
+// (input kind: ${pm.kind}). Return the answer fields this problem checks (copy
+// an existing algorithm to see them). A step or two of trace is enough.
+export function solve(input) {
+  const trace = createTrace(10);
+  trace.push({ line: 1, note: 'Call the built-in.' });
+  return {
+    summary: { Answer: '?' }, // columns in the results table
+    trace: trace.finish({ line: 2, note: 'Done.' }),
+  };
+}
+`;
+}
+
 /** Notes shown beside the code editor when a problem has none of its own. */
 export function genericNotes(pm) {
   return {
@@ -45,11 +74,17 @@ export function genericNotes(pm) {
   };
 }
 
-export function blankContent(problem, { weights = false } = {}) {
+/** Fields only an Everyday JavaScript entry has, and the only fields it keeps. */
+export const EVERYDAY_FIELDS = ['id', 'problem', 'name', 'everyday', 'builtin', 'primarySource', 'summary', 'notes', 'example', 'draftedBy'];
+
+export function blankContent(problem, { weights = false, everyday = false } = {}) {
   return {
-    id: 'my-algorithm',
+    id: everyday ? 'builtin-my-feature' : 'my-algorithm',
     problem,
-    name: 'My algorithm',
+    name: everyday ? 'Built-in feature' : 'My algorithm',
+    ...(everyday ? { everyday: true } : {}),
+    builtin: '',
+    notes: [''],
     primarySource: '',
     summary: '',
     intuition: [''],
@@ -77,9 +112,20 @@ export function slugify(text) {
     .replace(/^-+|-+$/g, '');
 }
 
-/** Point meta.id / meta.name in the code at new values, if the pattern is there. */
-export function syncMeta(code, { id, name }) {
+/** Point meta.id / meta.name (and the everyday flag) in the code at new values, if the pattern is there. */
+export function syncMeta(code, { id, name, everyday }) {
   let out = code;
+  if (everyday !== undefined) {
+    out = out.replace(/export const meta\s*=\s*\{[^}]*\}/, (block) => {
+      const has = /\beveryday:\s*true\b/.test(block);
+      if (everyday && !has) return block.replace(/(\bname:\s*(['"])(?:\\.|(?!\2).)*\2)/, '$1, everyday: true');
+      if (!everyday && has) {
+        const once = block.replace(/,\s*everyday:\s*true\b/, '');
+        return once !== block ? once : block.replace(/\beveryday:\s*true\s*,\s*/, '');
+      }
+      return block;
+    });
+  }
   if (id !== undefined) out = out.replace(/(export const meta\s*=\s*\{[^}]*?\bid:\s*)(['"])[^'"]*\2/, `$1'${id}'`);
   if (name !== undefined) out = out.replace(/(export const meta\s*=\s*\{[^}]*?\bname:\s*)(['"])((?:\\.|(?!\2).)*)\2/, (_, pre) => `${pre}'${name.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`);
   return out;

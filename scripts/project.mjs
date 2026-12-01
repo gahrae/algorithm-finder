@@ -7,7 +7,8 @@
 //   index.js            algorithms list, input kind, presets, extras (required)
 //   presets.js          example inputs
 //   sources.json        sources only this problem cites (optional)
-//   <algo>.json + <algo>.js   one pair per algorithm
+//   <algo>.json + <algo>.js   one pair per algorithm (or per Everyday JavaScript
+//                             entry: a built-in, marked "everyday": true)
 //   other *.js          shared helpers for this problem
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -67,7 +68,7 @@ export function discoverUnits(root) {
     units.push({ id: `code/${id}/shared`, title: `Shared code: ${pj.name}`, author: 'ai', problem: id, files: [f.index, ...f.shared] });
     for (const a of f.algorithms) {
       const aj = tryJson(root, `${f.dir}/${a}.json`) ?? {};
-      units.push({ id: `algorithm/${id}/${a}`, title: `Algorithm: ${aj.name ?? a}`, author: authorOf(aj), problem: id, algorithm: a, files: [`${f.dir}/${a}.json`, `${f.dir}/${a}.js`] });
+      units.push({ id: `algorithm/${id}/${a}`, title: `${aj.everyday ? 'Everyday JavaScript' : 'Algorithm'}: ${aj.name ?? a}`, author: authorOf(aj), problem: id, algorithm: a, files: [`${f.dir}/${a}.json`, `${f.dir}/${a}.js`] });
     }
   }
   return units;
@@ -79,7 +80,7 @@ export function problemIndex(root) {
     .map((id) => {
       const p = tryJson(root, `src/problems/${id}/problem.json`);
       if (!p?.name) return null;
-      return { id, name: p.name, family: p.family, catalogueId: p.catalogueId, summary: p.summary ?? '', algorithmCount: problemFiles(root, id).algorithms.length };
+      return { id, name: p.name, family: p.family, catalogueId: p.catalogueId, summary: p.summary ?? '', algorithmCount: problemFiles(root, id).algorithms.filter((a) => !tryJson(root, `src/problems/${id}/${a}.json`)?.everyday).length };
     })
     .filter(Boolean);
 }
@@ -103,7 +104,7 @@ export function algorithmIndex(root) {
     for (const a of f.algorithms) {
       const j = tryJson(root, `${f.dir}/${a}.json`);
       if (!j?.name) continue;
-      out.push({ problem: id, id: j.id ?? a, name: j.name, summary: j.summary ?? '', chooseWhen: j.chooseWhen ?? '' });
+      out.push({ problem: id, id: j.id ?? a, name: j.name, summary: j.summary ?? '', chooseWhen: j.chooseWhen ?? '', ...(j.everyday ? { everyday: true } : {}) });
     }
   }
   return out;

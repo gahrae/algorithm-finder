@@ -8,8 +8,9 @@ import * as interpolationSearch from './interpolation-search.js';
 import * as exponentialSearch from './exponential-search.js';
 import { sortedDistinct } from './presets.js';
 import { mulberry32 } from '../../lib/rng.js';
+import * as builtinIndexof from './builtin-indexof.js';
 
-export const algorithms = [linearSearch, binarySearch, interpolationSearch, exponentialSearch];
+export const algorithms = [linearSearch, binarySearch, interpolationSearch, exponentialSearch, builtinIndexof];
 
 export { presets } from './presets.js';
 

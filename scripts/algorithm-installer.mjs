@@ -36,6 +36,24 @@ export function addToIndex(text, problem, id) {
   return text.replace(list, `$1${items ? `${items}, ${ident}` : ident}]`);
 }
 
+/**
+ * Point a "Start here" recommendation at an Everyday JavaScript entry with
+ * "try": id (index null: link it from nowhere). Edits the text in place so the
+ * file keeps its layout. Pure, for testing.
+ */
+export function setStartHereLink(text, id, index) {
+  const link = `, "try": "${id}"`;
+  let out = text.split(link).join('');
+  if (index === null || index === undefined) return out;
+  const r = JSON.parse(out).recommendations?.[index];
+  if (!r) throw new Error(`There is no "Start here" item ${index + 1}.`);
+  if (r.try) throw new Error(`"Start here" item ${index + 1} already links to "${r.try}".`);
+  const why = `"why": ${JSON.stringify(r.why)}`;
+  if (out.split(why).length !== 2) throw new Error(`Could not find "Start here" item ${index + 1} in problem.json; add "try": "${id}" to it by hand.`);
+  out = out.replace(why, why + link);
+  if (JSON.parse(out).recommendations[index].try !== id) throw new Error('Linking from "Start here" went wrong; problem.json was not changed.');
+  return out;
+}
 
 /**
  * Check a bundle against the project. Returns a list of error strings;
@@ -59,6 +77,17 @@ export function checkBundle(root, b) {
   else if (!new RegExp(`id:\\s*['"]${b.id}['"]`).test(b.code)) errors.push(`The code's meta.id must be '${b.id}'.`);
 
   const c = b.content ?? {};
+  // An Everyday JavaScript entry is a built-in, not an algorithm; the code's meta says so too.
+  const flagged = /export const meta\s*=\s*\{[^}]*\beveryday:\s*true/.test(b.code ?? '');
+  if (!!c.everyday !== flagged) errors.push(c.everyday ? "An Everyday JavaScript entry's code needs everyday: true in its meta." : 'The code says everyday: true, but the content is an algorithm.');
+  if (b.startHere !== undefined && !c.everyday) errors.push('Only Everyday JavaScript entries are linked from "Start here".');
+  if (b.startHere !== undefined && b.startHere !== null) {
+    try {
+      setStartHereLink(readFileSync(join(root, `src/problems/${b.problem}/problem.json`), 'utf8'), b.id, b.startHere);
+    } catch (e) {
+      errors.push(e.message);
+    }
+  }
   if (c.id !== b.id || c.problem !== b.problem) errors.push('content.id and content.problem must match the draft.');
   const sources = allSources(root, b.problem);
   const all = { ...sources, ...(b.newSources ?? {}) };
@@ -122,6 +151,13 @@ export function installDraft(root, b) {
       }
     }
     if (added) write(file, JSON.stringify(sources, null, 2) + '\n');
+  }
+
+  if (b.startHere !== undefined) {
+    const file = `src/problems/${b.problem}/problem.json`;
+    const before = readFileSync(join(root, file), 'utf8');
+    const after = setStartHereLink(before, b.id, b.startHere);
+    if (after !== before) write(file, after);
   }
 
   if (b.mode === 'new') {

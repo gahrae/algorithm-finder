@@ -1,0 +1,15 @@
+{
+  "id": "builtin-sort",
+  "problem": "selection",
+  "name": "Array sort, then pick",
+  "everyday": true,
+  "builtin": "Array.prototype.sort",
+  "primarySource": "mdn-array-sort",
+  "summary": "Sort a copy with JavaScript's own sort, then read position k − 1. Fine for small data [@mdn-array-sort].",
+  "notes": [
+    "sort() sorts in place, so copy the array first if the original order matters, or use toSorted(), which returns a sorted copy [@mdn-array-sort].",
+    "Remember the comparison function: without one, numbers are compared as strings [@mdn-array-sort].",
+    "For large data, d3-array's quickselect avoids sorting the whole list [@d3-quickselect]."
+  ],
+  "draftedBy": "ai"
+}

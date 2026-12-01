@@ -29,7 +29,7 @@
     "The choices trade update cost against lookup cost and order. A sorted array finds a key in about lg n comparisons but shifts keys on every insert [@algs4-st|Proposition B]; a search tree keeps keys in order with no shifting; a hash table gives constant expected time but keeps no order [@wiki-associative-array|Comparison]."
   ],
   "recommendations": [
-    { "when": "In everyday JavaScript", "use": null, "why": "Use the built-in Map. The language standard requires access times that are sublinear on average, so engines use a hash table or similar [@mdn-map]." },
+    { "when": "In everyday JavaScript", "use": null, "why": "Use the built-in Map. The language standard requires access times that are sublinear on average, so engines use a hash table or similar [@mdn-map].", "try": "builtin-map" },
     { "when": "Only insert, find and delete", "use": "hash-table", "why": "Constant expected time per operation if the hash function spreads the keys [@algs4-hash|Proposition M]." },
     { "when": "You also need sorted order or range queries", "use": "avl", "why": "Keeps keys in order, with O(log n) time in the worst case [@wiki-avl]." },
     { "when": "Built once, then mostly read", "use": "sorted-array", "why": "Binary search takes at most lg n + 1 comparisons, and the array is compact [@algs4-st|Proposition B]." },

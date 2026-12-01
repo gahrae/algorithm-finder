@@ -1,0 +1,15 @@
+{
+  "id": "builtin-bigint",
+  "problem": "big-numbers",
+  "name": "Built-in BigInt",
+  "everyday": true,
+  "builtin": "BigInt",
+  "primarySource": "mdn-bigint",
+  "summary": "JavaScript's own whole numbers of any size. Write 123n, or BigInt('123') for a string of digits [@mdn-bigint].",
+  "notes": [
+    "A BigInt can't be mixed with a Number in arithmetic. Both sides of * must be BigInts, so convert first [@mdn-bigint|Operators].",
+    "The Math object's methods don't accept BigInts, and turning a large BigInt back into a Number can lose precision [@mdn-bigint].",
+    "For decimals with many digits, use a library such as bignumber.js [@bignumber-js]."
+  ],
+  "draftedBy": "ai"
+}

@@ -5,5 +5,7 @@
   "wiki-adjacency-matrix": { "title": "Adjacency matrix", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Adjacency_matrix", "free": true, "kind": "encyclopedia" },
   "wiki-adjacency-list": { "title": "Adjacency list", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Adjacency_list", "free": true, "kind": "encyclopedia" },
   "wiki-edge-list": { "title": "Edge list", "authors": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Edge_list", "free": true, "kind": "encyclopedia" },
-  "graphology": { "title": "graphology", "authors": "Guillaume Plique and contributors", "url": "https://github.com/graphology/graphology", "free": true, "kind": "code" }
+  "graphology": { "title": "graphology", "authors": "Guillaume Plique and contributors", "url": "https://github.com/graphology/graphology", "free": true, "kind": "code" },
+  "mdn-map": {"title": "Map", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map", "free": true, "kind": "docs"},
+  "mdn-set": {"title": "Set", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set", "free": true, "kind": "docs"}
 }

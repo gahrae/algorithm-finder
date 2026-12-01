@@ -8,8 +8,9 @@ import * as quicksort from './quicksort.js';
 import * as randomizedQuicksort from './randomized-quicksort.js';
 import * as heapsort from './heapsort.js';
 import { mulberry32 } from '../../lib/rng.js';
+import * as builtinSort from './builtin-sort.js';
 
-export const algorithms = [insertionSort, mergeSort, quicksort, randomizedQuicksort, heapsort];
+export const algorithms = [insertionSort, mergeSort, quicksort, randomizedQuicksort, heapsort, builtinSort];
 
 export { presets } from './presets.js';
 

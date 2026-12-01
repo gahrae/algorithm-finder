@@ -1,0 +1,16 @@
+{
+  "id": "builtin-sort",
+  "problem": "sorting",
+  "name": "Array sort",
+  "everyday": true,
+  "builtin": "Array.prototype.sort",
+  "primarySource": "mdn-array-sort",
+  "summary": "JavaScript's own sort. Pass a comparison function such as (a, b) => a − b to sort numbers [@mdn-array-sort].",
+  "notes": [
+    "Without a comparison function it compares items as strings, so [40, 1, 5, 200] sorts as 1, 200, 40, 5 [@mdn-array-sort].",
+    "It sorts the array in place and returns the same array. toSorted() returns a sorted copy instead [@mdn-array-sort].",
+    "It has been stable since ECMAScript 2019: equal items keep their order [@mdn-array-sort|Sort stability].",
+    "The standard doesn't fix how it sorts, so the comparison count in the playground depends on the JavaScript engine."
+  ],
+  "draftedBy": "ai"
+}

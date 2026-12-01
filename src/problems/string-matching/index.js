@@ -6,8 +6,9 @@ import * as naive from './naive.js';
 import * as kmp from './kmp.js';
 import * as horspool from './horspool.js';
 import * as rabinKarp from './rabin-karp.js';
+import * as builtinIndexof from './builtin-indexof.js';
 
-export const algorithms = [naive, kmp, horspool, rabinKarp];
+export const algorithms = [naive, kmp, horspool, rabinKarp, builtinIndexof];
 
 export { presets } from './presets.js';
 

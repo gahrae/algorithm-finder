@@ -28,7 +28,7 @@
     "Any method that sorts only by comparing items needs about n log₂ n comparisons in the worst case, and mergesort reaches that bound [@algs4-mergesort|Propositions on compare-based sorting]. The practical differences are in the constant factors, the extra memory, how the method behaves on input that is already partly sorted, and whether equal items keep their original order (stability)."
   ],
   "recommendations": [
-    { "when": "In everyday JavaScript", "use": null, "why": "Use Array.prototype.sort with a comparison function such as (a, b) => a − b. Without one, it compares items as strings. It has been stable since ECMAScript 2019 [@mdn-array-sort]." },
+    { "when": "In everyday JavaScript", "use": null, "why": "Use Array.prototype.sort with a comparison function such as (a, b) => a − b. Without one, it compares items as strings. It has been stable since ECMAScript 2019 [@mdn-array-sort].", "try": "builtin-sort" },
     { "when": "Small or nearly sorted input", "use": "insertion-sort", "why": "Its work is proportional to the number of out-of-order pairs, so it is fast when there are few [@algs4-elementary]." },
     { "when": "You need a guaranteed n log n, or stability", "use": "merge-sort", "why": "Never more than about n log₂ n comparisons, and stable [@algs4-mergesort] [@wiki-merge-sort]." },
     { "when": "General purpose, in place", "use": "randomized-quicksort", "why": "About 2n ln n comparisons on average, and a random pivot protects against the quadratic worst case [@algs4-quicksort]." },

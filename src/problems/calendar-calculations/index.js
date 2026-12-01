@@ -6,8 +6,9 @@ import * as doomsday from './doomsday.js';
 import * as countDays from './count-days.js';
 import { readDate, dateProblem, isLeap, WEEKDAYS } from './dates.js';
 import { mulberry32 } from '../../lib/rng.js';
+import * as builtinDate from './builtin-date.js';
 
-export const algorithms = [zeller, doomsday, countDays];
+export const algorithms = [zeller, doomsday, countDays, builtinDate];
 
 export { presets } from './presets.js';
 

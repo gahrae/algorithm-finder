@@ -29,7 +29,7 @@
     "Binary search finds a key in about ⌈lg n⌉ comparisons, against the n/2 expected for sequential search [@skiena-repo-searching]. Two variants can do better in special cases: interpolation search guesses the position from the values, and exponential search is cheap when the target is near the front [@wiki-binary-search|Variations]. Here we count probes: array items read and compared with the target."
   ],
   "recommendations": [
-    { "when": "In everyday JavaScript, unsorted data", "use": null, "why": "Array.prototype.indexOf returns the first position of a value, or −1, comparing with strict equality [@mdn-array-indexof]. It is a linear search." },
+    { "when": "In everyday JavaScript, unsorted data", "use": null, "why": "Array.prototype.indexOf returns the first position of a value, or −1, comparing with strict equality [@mdn-array-indexof]. It is a linear search.", "try": "builtin-indexof" },
     { "when": "Sorted array, any values you can compare", "use": "binary-search", "why": "At most ⌊log₂ n⌋ + 1 iterations in the worst case, and no comparison-based method does better on average or in the worst case [@wiki-binary-search|Performance]." },
     { "when": "Sorted, evenly spread numbers and slow probes", "use": "interpolation-search", "why": "About log log n comparisons on uniformly spread values. It pays off when each probe is expensive, such as a seek in a large sorted file on disk [@wiki-interpolation-search|Performance]." },
     { "when": "Target usually near the front, or the length is unknown", "use": "exponential-search", "why": "Its cost grows with the target's position i, O(log i), not with the length of the list [@wiki-exponential-search]." },

@@ -10,8 +10,9 @@ import * as hashTable from './hash-table.js';
 import { parseOp, expectedAnswers, rowsOf } from './common.js';
 import { createTreeRecordsView } from './tree-view.js';
 import { mulberry32 } from '../../lib/rng.js';
+import * as builtinMap from './builtin-map.js';
 
-export const algorithms = [unsortedArray, sortedArray, bst, avl, hashTable];
+export const algorithms = [unsortedArray, sortedArray, bst, avl, hashTable, builtinMap];
 
 export { presets } from './presets.js';
 

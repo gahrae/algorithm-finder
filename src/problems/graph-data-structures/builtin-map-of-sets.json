@@ -1,0 +1,15 @@
+{
+  "id": "builtin-map-of-sets",
+  "problem": "graph-data-structures",
+  "name": "Built-in Map of Sets",
+  "everyday": true,
+  "builtin": "Map and Set",
+  "primarySource": "mdn-map",
+  "summary": "An adjacency list made from JavaScript's own Map and Set: a Map from each vertex to the Set of its neighbours.",
+  "notes": [
+    "A Set keeps each value once, so adding the same edge twice stores it once [@mdn-set].",
+    "Set's has() is on average quicker than looking through the items one by one, so asking whether s and t are joined takes one lookup [@mdn-set]. Map lookups have the same promise [@mdn-map].",
+    "For bigger jobs, graphology provides a full Graph object for directed, undirected or mixed graphs [@graphology]."
+  ],
+  "draftedBy": "ai"
+}

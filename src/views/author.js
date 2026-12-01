@@ -6,7 +6,7 @@
 import { h } from '../lib/dom.js';
 import { url } from '../lib/router.js';
 import { problems, sources } from '../content/index.js';
-import { loadAlgorithmContent } from '../content/problem-content.js';
+import { loadAlgorithmContent, loadProblemContent } from '../content/problem-content.js';
 import { loadProblemModule } from '../lib/problems.js';
 import { adapterFor } from '../playground/kinds/index.js';
 import { createPlayground } from '../playground/playground.js';
@@ -14,7 +14,7 @@ import { loadSources } from '../lib/source-text.js';
 import { loadDraft, prepareSandbox } from '../authoring/sandbox.js';
 import { runChecks } from '../authoring/checks.js';
 import { validateDraft } from '../authoring/validate.js';
-import { genericTemplate, genericNotes, blankContent, slugify, syncMeta } from '../authoring/templates.js';
+import { genericTemplate, genericNotes, everydayTemplate, blankContent, slugify, syncMeta, EVERYDAY_FIELDS } from '../authoring/templates.js';
 import { exampleTools } from './download.js';
 
 const FORMAT = 'algorithm-finder-draft/1';
@@ -45,18 +45,38 @@ const store = {
   },
 };
 
-function initialDraft(problem, from, edit, existing, codeOf, template) {
+/** The "Start here" item an Everyday JavaScript entry is linked from: the one already pointing at it, else the first JavaScript advice with no link. */
+function startHereFor(recs, id) {
+  const linked = recs.findIndex((r) => r.try === id);
+  if (linked >= 0) return linked;
+  const free = recs.findIndex((r) => !r.use && !r.try && /javascript/i.test(r.when));
+  return free >= 0 ? free : '';
+}
+
+function initialDraft(problem, from, edit, existing, codeOf, templates, everyday, recs) {
+  const hasWeights = Object.values(existing).some((a) => 'weights' in a);
+  let draft;
   if (edit && existing[edit]) {
-    return { problem, mode: 'replace', author: 'human', idTouched: true, code: codeOf(edit), content: clone(existing[edit]), newSources: [] };
-  }
-  if (from && existing[from]) {
+    draft = { problem, mode: 'replace', author: 'human', idTouched: true, code: codeOf(edit), content: clone(existing[edit]), newSources: [] };
+  } else if (from && existing[from]) {
     const content = clone(existing[from]);
     content.id = `${from}-variant`;
     content.name = `${content.name} (variant)`;
-    return { problem, mode: 'new', author: 'human', idTouched: false, code: syncMeta(codeOf(from), content), content, newSources: [] };
+    draft = { problem, mode: 'new', author: 'human', idTouched: false, code: syncMeta(codeOf(from), content), content, newSources: [] };
+  } else {
+    draft = { problem, mode: 'new', author: 'human', idTouched: false, code: everyday ? templates.everyday : templates.algorithm, content: blankContent(problem, { weights: hasWeights, everyday }), newSources: [] };
   }
-  const hasWeights = Object.values(existing).some((a) => 'weights' in a);
-  return { problem, mode: 'new', author: 'human', idTouched: false, code: template, content: blankContent(problem, { weights: hasWeights }), newSources: [] };
+  if (draft.content.everyday) draft.startHere = startHereFor(recs, draft.content.id);
+  return draft;
+}
+
+/** Give a draft every field the form uses, whichever kind it is; bundle() drops the ones its kind doesn't keep. */
+function fillShape(c, weights) {
+  const blank = blankContent(c.problem, { weights });
+  for (const [k, v] of Object.entries(blank)) if (!(k in c) && !['id', 'name'].includes(k)) c[k] = clone(v);
+  for (const [k, v] of Object.entries(blank.complexity)) c.complexity[k] ??= v;
+  if (!c.notes.length) c.notes.push('');
+  if (!c.intuition.length) c.intuition.push('');
 }
 
 export async function authorView(params) {
@@ -64,17 +84,22 @@ export async function authorView(params) {
   const pm = problems[problem] ? await loadProblemModule(problem) : null;
   if (!pm) return null;
   const algos = pm.algorithms;
-  const [existingContent, adapter] = await Promise.all([loadAlgorithmContent(problem), adapterFor(pm), prepareSandbox(problem)]);
+  const [existingContent, adapter, problemContent] = await Promise.all([loadAlgorithmContent(problem), adapterFor(pm), loadProblemContent(problem), prepareSandbox(problem)]);
+  const recs = problemContent?.recommendations ?? [];
   const codeFiles = await loadSources(algos.map((m) => `src/problems/${problem}/${m.meta.id}.js`));
   const codeOf = (id) => codeFiles[`src/problems/${problem}/${id}.js`];
   const template = pm.codeTemplate ?? genericTemplate(pm);
+  const templates = { algorithm: template, everyday: everydayTemplate(pm) };
   const notes = pm.codeNotes ?? genericNotes(pm);
   const from = params.get('from');
   const edit = params.get('edit');
-  const key = `af-draft:${problem}:${edit ? `edit-${edit}` : from ? `from-${from}` : 'new'}`;
+  const everydayParam = params.get('everyday') === '1';
+  const key = `af-draft:${problem}:${edit ? `edit-${edit}` : from ? `from-${from}` : everydayParam ? 'new-everyday' : 'new'}`;
   const restored = store.get(key);
-  const draft = restored ?? initialDraft(problem, from, edit, existingContent, codeOf, template);
+  const draft = restored ?? initialDraft(problem, from, edit, existingContent, codeOf, templates, everydayParam, recs);
   const c = draft.content;
+  fillShape(c, Object.values(existingContent).some((a) => 'weights' in a));
+  const isEveryday = () => !!c.everyday;
   const presets = pm.presets;
   const others = () => algos.filter((m) => m.meta.id !== c.id);
 
@@ -172,15 +197,44 @@ export async function authorView(params) {
     h('option', { value: 'ai', selected: draft.author === 'ai' }, 'AI-assisted'),
   );
   const easeInput = textInput(() => c.ease, (v) => (c.ease = v), { list: 'ease-options' });
+  const kindSelect = h(
+    'select',
+    { onchange: () => setKind(kindSelect.value === 'everyday') },
+    h('option', { value: 'algorithm', selected: !isEveryday() }, 'An algorithm'),
+    h('option', { value: 'everyday', selected: isEveryday() }, 'Everyday JavaScript: a built-in, not an algorithm'),
+  );
+  const startHereSelect = h(
+    'select',
+    {
+      onchange: () => {
+        draft.startHere = startHereSelect.value === '' ? '' : Number(startHereSelect.value);
+        changed();
+      },
+    },
+    h('option', { value: '' }, 'Not linked'),
+    recs.map((r, i) => h('option', { value: i, selected: draft.startHere === i, disabled: !!r.try && r.try !== c.id }, `${r.when}${r.try && r.try !== c.id ? ` (links to ${r.try})` : ''}`)),
+  );
+  const algoBasics = h(
+    'div',
+    field('chooseWhen', 'Choose it when', 'Short. Shown in the comparison table, e.g. "You need a tour now".', textInput(() => c.chooseWhen, (v) => (c.chooseWhen = v))),
+    field('ease', 'Ease', 'How hard to implement.', easeInput),
+  );
+  const everydayBasics = h(
+    'div',
+    field('builtin', 'Built-in', 'What it uses, as readers will see it in code, e.g. "Map" or "Array.prototype.sort".', textInput(() => c.builtin, (v) => (c.builtin = v), { spellcheck: false })),
+    field('startHere', 'Linked from "Start here"', 'The advice it lets readers try. Saving adds a "Try it" link to that item on the problem page.', startHereSelect),
+  );
 
   const basics = h(
     'section.block.author-section#a-basics',
-    h('h2', '1. Basics'),
-    field('name', 'Name', 'As readers will see it, e.g. "Greedy edge matching".', nameInput),
+    h('h2', 'Basics'),
+    field('kind', 'Kind', 'Everyday JavaScript entries show a built-in that "Start here" recommends. They run in the playground, but get their own section on the page with a short write-up and no claims.', kindSelect),
+    field('name', 'Name', 'As readers will see it, e.g. "Greedy edge matching" or "Built-in Map".', nameInput),
     field('id', 'Id', draft.mode === 'replace' ? 'Fixed when editing.' : 'Used in links and file names. Filled in from the name; change it if you like.', idInput),
     field('summary', 'Summary', 'One or two plain sentences: what it does.', textArea(() => c.summary, (v) => (c.summary = v), 2)),
-    field('chooseWhen', 'Choose it when', 'Short. Shown in the comparison table, e.g. "You need a tour now".', textInput(() => c.chooseWhen, (v) => (c.chooseWhen = v))),
-    h('div.field-row', field('ease', 'Ease', 'How hard to implement.', easeInput), field('author', 'Written by', 'Either way it starts as "not yet reviewed".', authorSelect)),
+    algoBasics,
+    everydayBasics,
+    field('author', 'Written by', 'Either way it starts as "not yet reviewed".', authorSelect),
     h('datalist#ease-options', ['Very easy', 'Easy', 'Moderate', 'Hard'].map((v) => h('option', { value: v }))),
   );
 
@@ -207,19 +261,20 @@ export async function authorView(params) {
         const v = copyFrom.value;
         copyFrom.value = '';
         if (!v) return;
-        const text = v === '__template' ? template : codeOf(v);
-        draft.code = syncMeta(text, { id: c.id, name: c.name });
+        const text = v === '__template' ? template : v === '__everyday' ? templates.everyday : codeOf(v);
+        draft.code = syncMeta(text, { id: c.id, name: c.name, everyday: isEveryday() });
         codeArea.value = draft.code;
         codeChanged();
       },
     },
     h('option', { value: '' }, 'Replace code with...'),
     h('option', { value: '__template' }, 'The blank template'),
+    h('option', { value: '__everyday' }, 'The blank Everyday JavaScript template'),
     algos.map((m) => h('option', { value: m.meta.id }, `A copy of ${m.meta.name}`)),
   );
   const codeSection = h(
     'section.block.author-section#a-code',
-    h('h2', '2. Code and pseudocode'),
+    h('h2', 'Code and pseudocode'),
     h('p', 'Write JavaScript that runs in the page. The pseudocode is the ', h('code', 'pseudocode'), ' list in the code; each trace step points at one of its lines, and the playground highlights it.'),
     h(
       'details.code-notes',
@@ -230,6 +285,7 @@ export async function authorView(params) {
       h('ul', notes.helpers.map((x) => h('li', h('code', x)))),
       h('p.small.muted', 'Everything on this site is MIT licensed; keep the two-line header at the top of the code.'),
     ),
+    h('p.small.everyday-only', 'For a built-in: call it the way readers would in their own code, return the same answer fields as the algorithms, and keep ', h('code', 'everyday: true'), ' in ', h('code', 'meta'), '. A step or two of trace is enough; the pseudocode can be the calls themselves.'),
     h('div.tools', copyFrom),
     h('div', { 'data-field': 'code' }, codeArea),
     codeStatus,
@@ -276,7 +332,7 @@ export async function authorView(params) {
 
   const explanation = h(
     'section.block.author-section#a-explain',
-    h('h2', '3. Explanation'),
+    h('h2', 'Explanation'),
     field('intuition', 'How it works', 'Plain words first. One idea per paragraph. Cite facts with [@source-id].', intuitionList),
     h('div.field-row', field('complexity.time', 'Time', 'e.g. O(n²)', textInput(() => c.complexity.time, (v) => (c.complexity.time = v))), field('complexity.space', 'Memory', 'e.g. O(n)', textInput(() => c.complexity.space, (v) => (c.complexity.space = v)))),
     field('complexity.reasoning', 'Why that running time', 'The reasoning, not just the bound.', textArea(() => c.complexity.reasoning, (v) => (c.complexity.reasoning = v), 3)),
@@ -285,6 +341,51 @@ export async function authorView(params) {
     field('correctness', 'Why it works (or fails)', 'A proof sketch or a counterexample.', textArea(() => c.correctness, (v) => (c.correctness = v), 4)),
     field('history', 'History', 'Who invented it and when, with a citation.', textArea(() => c.history, (v) => (c.history = v), 2)),
     field('variantNote', 'Note on variants (optional)', 'Anything about other versions readers may meet.', textArea(() => c.variantNote, (v) => (c.variantNote = v || undefined), 2)),
+  );
+
+  // ---- 3b. Notes (Everyday JavaScript) ----
+  const notesList = h('div.list');
+  const renderNotes = () =>
+    notesList.replaceChildren(
+      ...c.notes.map((_, i) =>
+        h(
+          'div.list-row',
+          textArea(() => c.notes[i], (v) => (c.notes[i] = v), 2, { 'aria-label': `Note ${i + 1}` }),
+          c.notes.length > 1
+            ? h(
+                'button.btn.btn-small',
+                {
+                  type: 'button',
+                  onclick: () => {
+                    c.notes.splice(i, 1);
+                    renderNotes();
+                    changed();
+                  },
+                },
+                'Remove',
+              )
+            : null,
+        ),
+      ),
+      h(
+        'button.btn.btn-small',
+        {
+          type: 'button',
+          onclick: () => {
+            c.notes.push('');
+            renderNotes();
+            changed();
+          },
+        },
+        'Add note',
+      ),
+    );
+  renderNotes();
+  const notesSection = h(
+    'section.block.author-section#a-notes',
+    h('h2', 'Notes'),
+    h('p', 'No analysis or claims: this is a recommendation, not an algorithm. Say what readers should know when they use it, such as surprises and limits, with a citation for each fact.'),
+    field('notes', 'Notes', 'One point per note, shown as a list. Cite facts with [@source-id].', notesList),
   );
 
   // ---- 4. Claims ----
@@ -374,7 +475,7 @@ export async function authorView(params) {
   const claims = h(
     'section.block.author-section#a-claims',
     { 'data-field': 'claims' },
-    h('h2', '4. Works well and falls short'),
+    h('h2', 'Works well and falls short'),
     h('p', 'Tick "Show next to" only when the claim is a comparison, like "2-opt fixes what nearest neighbour gets wrong". Otherwise "Show me" shows this algorithm alone.'),
     claimsBox,
   );
@@ -530,11 +631,11 @@ export async function authorView(params) {
   const sourcesSection = h(
     'section.block.author-section#a-sources',
     { 'data-field': 'sources' },
-    h('h2', '5. Sources'),
+    h('h2', 'Sources'),
     h('p', 'Every factual claim needs a citation: write ', h('code', '[@source-id]'), ' after it, or ', h('code', '[@source-id|section 3.2]'), ' to point at a section. The main source must be free to read; paid books go under Further reading.'),
     field('primarySource', 'Main source (free)', 'Shown at the top of the algorithm section.', primarySelect),
     h('div.insert-wrap', insertBox, sourcesHint),
-    field('learnMore', 'Further reading', 'Books and papers worth reading next. Paid books are fine here.', learnBox),
+    h('div.algorithm-only', field('learnMore', 'Further reading', 'Books and papers worth reading next. Paid books are fine here.', learnBox)),
     h('div', { 'data-field': 'newSources' }, h('h3', 'New sources'), h('p.field-help', 'Add any source that is not in the list yet. Check that a free one really is free.'), newSourcesBox),
   );
 
@@ -564,7 +665,7 @@ export async function authorView(params) {
   }
   const checkSection = h(
     'section.block.author-section#a-check',
-    h('h2', '6. Check and preview'),
+    h('h2', 'Check and preview'),
     h('p', 'Runs your code on every example input and checks each answer with this problem\'s own checks (is the answer valid, and how does it compare with a trusted method). Then try it in the playground.'),
     h(
       'div.tools',
@@ -639,19 +740,30 @@ export async function authorView(params) {
   const saveBtn = h('button.btn.btn-primary', { type: 'button', onclick: saveToProject }, draft.mode === 'replace' ? 'Save changes to project' : 'Add to project');
 
   function bundle() {
-    const out = clone(c);
+    let out = clone(c);
     const trim = (o) => {
       for (const [k, v] of Object.entries(o)) {
         if (typeof v === 'string') o[k] = v.trim();
         if (o[k] === '' || o[k] === undefined) delete o[k];
       }
     };
-    trim(out);
-    trim(out.complexity);
-    out.intuition = out.intuition.map((p) => p.trim()).filter(Boolean);
-    for (const cl of [...out.worksWell, ...out.fallsShort]) trim(cl);
-    out.learnMore.forEach(trim);
-    out.exact = module?.meta.exact ?? out.exact ?? false;
+    if (out.everyday) {
+      // Keep only what an Everyday JavaScript entry shows.
+      out = Object.fromEntries(EVERYDAY_FIELDS.filter((k) => k in out).map((k) => [k, out[k]]));
+      trim(out);
+      out.everyday = true;
+      out.notes = (out.notes ?? []).map((p) => p.trim()).filter(Boolean);
+    } else {
+      delete out.everyday;
+      delete out.builtin;
+      delete out.notes;
+      trim(out);
+      trim(out.complexity);
+      out.intuition = out.intuition.map((p) => p.trim()).filter(Boolean);
+      for (const cl of [...out.worksWell, ...out.fallsShort]) trim(cl);
+      out.learnMore.forEach(trim);
+      out.exact = module?.meta.exact ?? out.exact ?? false;
+    }
     const newSources = Object.fromEntries(
       draft.newSources
         .filter((s) => s.id)
@@ -664,7 +776,8 @@ export async function authorView(params) {
           return [id, o];
         }),
     );
-    return { format: FORMAT, problem, id: c.id, mode: draft.mode, author: draft.author, code: draft.code, content: out, newSources };
+    const startHere = out.everyday ? { startHere: draft.startHere === '' || draft.startHere === undefined ? null : draft.startHere } : {};
+    return { format: FORMAT, problem, id: c.id, mode: draft.mode, author: draft.author, code: draft.code, content: out, newSources, ...startHere };
   }
 
   function download(name, text, type = 'application/json') {
@@ -709,7 +822,7 @@ export async function authorView(params) {
 
   function renderIssues() {
     reviewCmd.textContent = `npm run review -- mark algorithm/${problem}/${c.id || '<id>'} --by "Name"`;
-    const issues = validateDraft(draft, { module, loadError, algoIds: algos.map((m) => m.meta.id), presetIds: presets.map((p) => p.id) });
+    const issues = validateDraft(draft, { module, loadError, algoIds: algos.map((m) => m.meta.id), presetIds: presets.map((p) => p.id), recommendations: recs });
     const errors = issues.filter((i) => i.level === 'error');
     const warns = issues.filter((i) => i.level === 'warn');
     saveBtn.disabled = !!errors.length;
@@ -740,10 +853,10 @@ export async function authorView(params) {
 
   const aside = h(
     'aside.author-aside',
-    h('h2', '7. Save'),
+    h('h2', 'Save'),
     issuesBox,
     DEV
-      ? h('div', saveBtn, h('p.field-help', 'Writes the files into this project, registers the algorithm and adds its review entry. The page then reloads on the new algorithm.'))
+      ? h('div', saveBtn, h('p.field-help', 'Writes the files into this project, registers it on the problem page and adds its review entry. The page then reloads on it.'))
       : h('p.field-help', '"Add to project" only works on the local dev server (npm run dev). Download the draft instead.'),
     saveOut,
     h('h3', 'Or download'),
@@ -773,10 +886,12 @@ export async function authorView(params) {
   );
 
   // ---- page ----
+  const crumb = h('span');
+  const heading = h('h1');
   const intro = h(
     'header',
-    h('p.crumbs', h('a', { href: `/problem/${problem}/` }, problems[problem].name), ' / ', draft.mode === 'replace' ? 'Edit algorithm' : 'Draft a new algorithm'),
-    h('h1', draft.mode === 'replace' ? `Edit: ${c.name}` : from ? `New algorithm, starting from ${existingContent[from]?.name}` : 'Draft a new algorithm'),
+    h('p.crumbs', h('a', { href: `/problem/${problem}/` }, problems[problem].name), ' / ', crumb),
+    heading,
     h(
       'p.lead',
       'Fill in the sections, write or paste the code, run the checks, then save. Problems are listed on the right as you go. ',
@@ -785,14 +900,44 @@ export async function authorView(params) {
     ),
   );
 
-  const el = h('div.author-page', intro, h('div.author-grid', h('div.author-main', basics, codeSection, explanation, claims, sourcesSection, checkSection), aside));
+  const el = h('div.author-page', intro, h('div.author-grid', h('div.author-main', basics, codeSection, explanation, claims, notesSection, sourcesSection, checkSection), aside));
+
+  // ---- kind: algorithm or Everyday JavaScript ----
+  const sections = [basics, codeSection, explanation, claims, notesSection, sourcesSection, checkSection, aside];
+  const titles = new Map(sections.map((s) => [s, s.querySelector('h2').textContent]));
+  function showKind() {
+    const ev = isEveryday();
+    for (const x of [explanation, claims, algoBasics, ...el.querySelectorAll('.algorithm-only')]) x.hidden = ev;
+    for (const x of [notesSection, everydayBasics, ...el.querySelectorAll('.everyday-only')]) x.hidden = !ev;
+    let n = 0;
+    for (const s of sections) if (!s.hidden) s.querySelector('h2').textContent = `${++n}. ${titles.get(s)}`;
+    const what = ev ? 'Everyday JavaScript entry' : 'algorithm';
+    crumb.textContent = draft.mode === 'replace' ? `Edit ${what}` : `Draft a new ${what}`;
+    heading.textContent = draft.mode === 'replace' ? `Edit: ${c.name}` : from ? `New ${what}, starting from ${existingContent[from]?.name}` : `Draft a new ${what}`;
+  }
+  function setKind(everyday) {
+    if (everyday === isEveryday()) return;
+    if (everyday) c.everyday = true;
+    else delete c.everyday;
+    // Swap an untouched template for the other kind's; otherwise just flip the flag in meta.
+    const untouched = [templates.algorithm, templates.everyday].some((tpl) => syncMeta(tpl, { id: c.id, name: c.name, everyday: !everyday }) === draft.code);
+    draft.code = syncMeta(untouched ? (everyday ? templates.everyday : templates.algorithm) : draft.code, { id: c.id, name: c.name, everyday });
+    codeArea.value = draft.code;
+    if (everyday && draft.startHere === undefined) {
+      draft.startHere = startHereFor(recs, c.id);
+      startHereSelect.value = String(draft.startHere);
+    }
+    showKind();
+    codeChanged();
+  }
+  showKind();
 
   loadCode();
   renderIssues();
   example.showUsage(usageOut);
 
   return {
-    title: draft.mode === 'replace' ? `Edit ${c.name}` : 'Draft an algorithm',
+    title: draft.mode === 'replace' ? `Edit ${c.name}` : isEveryday() ? 'Draft an Everyday JavaScript entry' : 'Draft an algorithm',
     el,
     destroy() {
       clearTimeout(saveTimer);

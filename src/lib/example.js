@@ -229,16 +229,17 @@ export function indexHtml({ algoName, problemName, fileName, presetName, pageUrl
 `;
 }
 
-function readme({ algoName, problemName, fileName, helperNames, kind, presetName, pageUrl }) {
-  const helpers = helperNames.length ? `- ${helperNames.map((n) => `\`${n}\``).join(', ')}: helper${helperNames.length === 1 ? '' : 's'} the algorithm imports.\n` : '';
+function readme({ algoName, problemName, fileName, helperNames, kind, presetName, pageUrl, everyday }) {
+  const it = everyday ? 'the code' : 'the algorithm';
+  const helpers = helperNames.length ? `- ${helperNames.map((n) => `\`${n}\``).join(', ')}: helper${helperNames.length === 1 ? '' : 's'} ${it} imports.\n` : '';
   return `# ${algoName}
 
 Problem: ${problemName}. From Algorithm Finder: ${pageUrl}
 
 ## What's in this folder
 
-- \`${fileName}\`: the algorithm. Import \`solve\` from it.
-${helpers}- \`usage.js\`: runs the algorithm on the "${presetName}" example and prints the answer.
+- \`${fileName}\`: ${everyday ? 'the code that uses the built-in. It is not an algorithm: it shows the built-in that the problem page recommends for everyday JavaScript' : 'the algorithm'}. Import \`solve\` from it.
+${helpers}- \`usage.js\`: runs ${it} on the "${presetName}" example and prints the answer.
 - \`index.html\`: the same run in a browser, with the answer and a step-by-step view of the pseudocode.
 - \`package.json\`: tells Node.js that these files are ES modules.
 - \`LICENSE\`: the MIT licence. Keep it with the code if you reuse it.
@@ -285,8 +286,9 @@ Copy \`${fileName}\`${helperNames.length ? ' and its helpers' : ''} into one fol
  * @param {(path: string) => Promise<string|undefined>} o.load  reads a repository file
  * @param {{ preset: object, input: any }} o.example  from pickExample()
  * @param {string} o.pageUrl     the algorithm's page on the site
+ * @param {boolean} [o.everyday] an Everyday JavaScript entry (a built-in), not an algorithm
  */
-export async function exampleFiles({ problemId, problemName, kind, algoId, algoName, code, load, example, pageUrl }) {
+export async function exampleFiles({ problemId, problemName, kind, algoId, algoName, code, load, example, pageUrl, everyday = false }) {
   const folder = `${problemId}-${algoId}`;
   const fileName = `${algoId}.js`;
   const codePath = `src/problems/${problemId}/${fileName}`;
@@ -308,7 +310,7 @@ export async function exampleFiles({ problemId, problemName, kind, algoId, algoN
     names.set(name, path);
   }
 
-  const info = { algoName, problemName, fileName, kind, presetName: example.preset.name, input: example.input, pageUrl, helperNames: [...helpers.values()].map((h) => h.name) };
+  const info = { algoName, problemName, fileName, kind, presetName: example.preset.name, input: example.input, pageUrl, everyday, helperNames: [...helpers.values()].map((h) => h.name) };
   const files = [
     { name: 'README.md', text: readme(info) },
     { name: fileName, text: flattenImports(code) },

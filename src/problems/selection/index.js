@@ -7,8 +7,9 @@ import * as quickselect from './quickselect.js';
 import * as quickselectLast from './quickselect-last.js';
 import * as medianOfMedians from './median-of-medians.js';
 import { random } from './presets.js';
+import * as builtinSort from './builtin-sort.js';
 
-export const algorithms = [sortThenPick, quickselect, quickselectLast, medianOfMedians];
+export const algorithms = [sortThenPick, quickselect, quickselectLast, medianOfMedians, builtinSort];
 
 export { presets } from './presets.js';
 

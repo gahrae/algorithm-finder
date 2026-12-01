@@ -2192,3 +2192,26 @@ pre.step-output {
   font-size: 0.9rem;
   line-height: 1.7;
 }
+
+/* Everyday JavaScript: built-ins the page recommends. They run in the
+   playground like algorithms, so their chips are dashed to tell them apart. */
+.chip.chip-everyday {
+  border-style: dashed;
+}
+
+.everyday-intro {
+  max-width: 70ch;
+}
+
+.everyday-notes li {
+  margin: 6px 0;
+}
+
+.try-link {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.try-link::after {
+  content: ' →';
+}

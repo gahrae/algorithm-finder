@@ -1,0 +1,15 @@
+{
+  "id": "builtin-map",
+  "problem": "dictionaries",
+  "name": "Built-in Map",
+  "everyday": true,
+  "builtin": "Map",
+  "primarySource": "mdn-map",
+  "summary": "JavaScript's own dictionary. In everyday code, use it instead of writing one of the structures above.",
+  "notes": [
+    "The language standard requires access times that are sublinear on average, so an engine can store a Map as a hash table, a search tree or something similar [@mdn-map].",
+    "Keys can be any value, objects included. They are compared like ===, except that NaN matches NaN. An object key matches only that same object, not another object with the same contents [@mdn-map].",
+    "A Map remembers the order in which keys were first inserted, and loops over them in that order [@mdn-map]."
+  ],
+  "draftedBy": "ai"
+}

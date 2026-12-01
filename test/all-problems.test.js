@@ -70,14 +70,22 @@ for (const id of problemIds(root).filter((p) => !only || only.includes(p))) {
         expect(c.id).toBe(a);
         expect(c.problem).toBe(id);
         expect(sources[c.primarySource]?.free, `${a}: primary source must be free`).toBe(true);
-        for (const k of ['summary', 'intuition', 'complexity', 'guarantee', 'ease', 'chooseWhen', 'worksWell', 'fallsShort', 'correctness', 'history']) expect(c[k], `${a}.json ${k}`).toBeTruthy();
-        for (const cl of [...c.worksWell, ...c.fallsShort]) {
+        // Everyday JavaScript entries (a built-in the page recommends) carry a
+        // short write-up: what it is, which built-in, and notes. No claims.
+        const mod = pm.algorithms.find((m) => m.meta.id === a);
+        expect(!!mod?.meta.everyday, `${a}: meta.everyday must match the .json`).toBe(!!c.everyday);
+        const required = c.everyday ? ['summary', 'builtin', 'notes'] : ['summary', 'intuition', 'complexity', 'guarantee', 'ease', 'chooseWhen', 'worksWell', 'fallsShort', 'correctness', 'history'];
+        for (const k of required) expect(c[k], `${a}.json ${k}`).toBeTruthy();
+        for (const cl of [...(c.worksWell ?? []), ...(c.fallsShort ?? [])]) {
           if (cl.preset) expect(presetIds, `${a}: preset ${cl.preset}`).toContain(cl.preset);
           for (const x of cl.compare ?? []) expect(algoIds, `${a}: compare ${x}`).toContain(x);
         }
       }
       expect(sources[problem.primarySource]?.free, 'problem primary source must be free').toBe(true);
+      const everydayIds = files.algorithms.filter((a) => json(`${files.dir}/${a}.json`).everyday);
       for (const r of problem.recommendations) if (r.use) expect(algoIds).toContain(r.use);
+      for (const r of problem.recommendations) if (r.try) expect(everydayIds, `recommendation "try": ${r.try} must be an Everyday JavaScript entry`).toContain(r.try);
+      for (const r of problem.recommendations) if (r.use) expect(everydayIds, `recommendation "use": ${r.use} is an Everyday JavaScript entry; link it with "try"`).not.toContain(r.use);
       for (const r of problem.guide.rules) if (r.use) expect(algoIds).toContain(r.use);
       for (const l of [...problem.learnMore, ...problem.libraries.map((x) => ({ source: x.source }))]) expect(sources[l.source], `source ${l.source}`).toBeTruthy();
       for (const t of texts) {

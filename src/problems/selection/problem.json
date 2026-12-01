@@ -29,7 +29,7 @@
     "Sorting first and reading position k is simple and takes O(n log n) time [@wiki-selection-algorithm|Sorting and heapselect]. Quickselect and the median of medians method do it in linear time, the first on average and the second in the worst case [@wiki-selection-algorithm]. We count comparisons between items."
   ],
   "recommendations": [
-    { "when": "In everyday JavaScript", "use": null, "why": "d3-array's quickselect rearranges an array in place so that array[k] is the (k + 1)-th smallest and everything before it is smaller [@d3-quickselect]. Sorting a copy and reading position k − 1 is also fine for small data." },
+    { "when": "In everyday JavaScript", "use": null, "why": "d3-array's quickselect rearranges an array in place so that array[k] is the (k + 1)-th smallest and everything before it is smaller [@d3-quickselect]. Sorting a copy and reading position k − 1 is also fine for small data.", "try": "builtin-sort" },
     { "when": "General purpose", "use": "quickselect", "why": "Linear time on average, and a random pivot makes the quadratic worst case very unlikely [@wiki-quickselect|Time complexity]." },
     { "when": "You need a worst-case guarantee", "use": "median-of-medians", "why": "Linear time even in the worst case, though usually slower than a random pivot in practice [@wiki-median-of-medians]." },
     { "when": "You need several ranks, or the sorted list anyway", "use": "sort-then-pick", "why": "One O(n log n) sort answers every rank afterwards, and for moderate sizes sorting can be faster than non-random selection because of its smaller constant factors [@wiki-selection-algorithm|Sorting and heapselect]." }

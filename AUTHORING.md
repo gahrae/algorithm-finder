@@ -28,7 +28,7 @@ The `/review/` page (linked from the About page) shows the same status in the br
 
 Run `npm run dev` and open a problem page. Each algorithm has **Edit** and **Draft a new algorithm from this** links, and the Algorithms section has **+ Add an algorithm**. (These links only appear on the local dev server.)
 
-The draft page walks through seven sections: basics, code, explanation, claims, sources, check and preview, save. As you type it:
+The draft page walks through seven sections: basics, code, explanation, claims, sources, check and preview, save. (An Everyday JavaScript entry has notes in place of explanation and claims; see below.) As you type it:
 
 - keeps the code's `meta.id` and `meta.name` in step with the form,
 - lists everything that still needs fixing in the right-hand panel (click an item to jump to it),
@@ -45,6 +45,19 @@ npm run add-algorithm -- <file> --check     # only report problems
 ```
 
 Then `npm test`, read the page, and get it reviewed.
+
+## Everyday JavaScript entries
+
+When a page's **Start here** advice says to use something built into JavaScript (`Map`, `BigInt`, `Array.prototype.sort` and so on), the page can let readers try it. Each one is an **Everyday JavaScript entry**: a recommendation, not an algorithm. It runs in the playground on the same input as the algorithms (its chip has a dashed border), and it gets its own **Everyday JavaScript** section after the algorithms. It has no Compare row, analysis or claims, just a short write-up: summary, the built-in it uses, a few notes with citations, the code and its usage example.
+
+On disk it is an ordinary `<id>.js` + `<id>.json` pair, registered in `index.js` like an algorithm, with two differences:
+
+- the code's `meta` has `everyday: true`,
+- the `.json` has `"everyday": true`, `"builtin"` (for example `"Map"`) and `"notes"` (a list), instead of the algorithm fields. The full set is `id`, `problem`, `name`, `everyday`, `builtin`, `primarySource`, `summary`, `notes`, optional `example`, and `draftedBy`.
+
+The **Start here** item that recommends it gets `"try": "<id>"` in `problem.json`, which adds a **Try ...** link after its advice. Use `try`, not `use`, for these entries; the tests check both.
+
+On the dev server, **+ Add an Everyday JavaScript entry** (in the Algorithms section) and **Edit** on an entry open the draft page with **Kind** set to Everyday JavaScript. The form then shows only what an entry needs, including **Linked from "Start here"**, and saving sets the `try` link in `problem.json` for you. The blank template's `solve()` calls the built-in the way a reader would; a step or two of trace is enough.
 
 ## Download all and usage.js
 

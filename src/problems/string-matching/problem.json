@@ -28,7 +28,7 @@
     "The obvious method compares the pattern at every position and can take O(nm) time, while smarter methods avoid re-reading the text and run in O(n + m) [@erickson-strings]. On ordinary text the obvious method is often fine, because most positions fail after one or two characters [@erickson-strings|7.1]."
   ],
   "recommendations": [
-    { "when": "In everyday JavaScript", "use": null, "why": "Use the built-in indexOf, includes or a regular expression [@mdn-indexof]." },
+    { "when": "In everyday JavaScript", "use": null, "why": "Use the built-in indexOf, includes or a regular expression [@mdn-indexof].", "try": "builtin-indexof" },
     { "when": "A guaranteed linear time, whatever the input", "use": "kmp", "why": "Never re-reads a text character: O(n + m) in the worst case [@erickson-strings|7.5]." },
     { "when": "Natural-language text and longer patterns", "use": "horspool", "why": "Skips ahead by up to the pattern's length; O(n) on average for random text [@wiki-horspool]." },
     { "when": "Short patterns in short texts", "use": "naive", "why": "Simple, and on typical text most positions fail after a character or two [@erickson-strings|7.1]." }

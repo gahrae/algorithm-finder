@@ -1,0 +1,15 @@
+{
+  "id": "builtin-date",
+  "problem": "calendar-calculations",
+  "name": "Built-in Date",
+  "everyday": true,
+  "builtin": "Date",
+  "primarySource": "mdn-getday",
+  "summary": "JavaScript's own dates. getDay() returns the weekday, 0 for Sunday to 6 for Saturday [@mdn-getday].",
+  "notes": [
+    "Months count from 0: January is 0 and December is 11 [@mdn-date-setfullyear].",
+    "The Date constructor reads a two-digit year as 19xx, so new Date(99, 5, 24) is 24 June 1999. To use years 0 to 99 as they are, set the year with setFullYear() [@mdn-date|Interpretation of two-digit years].",
+    "MDN now recommends Temporal for new code; Temporal.PlainDate is a calendar date with no time zone [@mdn-temporal-plaindate]."
+  ],
+  "draftedBy": "ai"
+}

@@ -29,7 +29,7 @@
     "A matrix answers \"is uv an edge?\" in constant time but uses n² space and n steps to list any vertex's neighbours. A list uses O(n + m) space and lists neighbours in time proportional to the degree [@erickson-graphs|Data Structures]. For a sparse graph, where most pairs are not joined, lists are much more space-efficient [@wiki-adjacency-list|Trade-offs]."
   ],
   "recommendations": [
-    { "when": "In everyday JavaScript", "use": null, "why": "For small graphs, an array of arrays or a Map from vertex to a Set of neighbours. graphology provides a full Graph object for directed, undirected or mixed graphs [@graphology]." },
+    { "when": "In everyday JavaScript", "use": null, "why": "For small graphs, an array of arrays or a Map from vertex to a Set of neighbours. graphology provides a full Graph object for directed, undirected or mixed graphs [@graphology].", "try": "builtin-map-of-sets" },
     { "when": "Most graphs, especially sparse ones", "use": "adjacency-list", "why": "O(n + m) space, and neighbours listed in time proportional to the degree [@erickson-graphs|Data Structures]." },
     { "when": "Small or dense graphs, many \"is uv an edge?\" questions", "use": "adjacency-matrix", "why": "Constant-time edge tests; Θ(n²) space is acceptable when n is small or most pairs are joined [@erickson-graphs|Data Structures]." },
     { "when": "Storing or loading the graph, or processing edges one at a time", "use": "edge-list", "why": "Θ(m) space, two numbers per edge [@wiki-edge-list]." }

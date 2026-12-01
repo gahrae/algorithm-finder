@@ -1,0 +1,13 @@
+{
+  "id": "builtin-indexof",
+  "problem": "string-matching",
+  "name": "String indexOf",
+  "everyday": true,
+  "builtin": "String.prototype.indexOf",
+  "primarySource": "mdn-indexof",
+  "summary": "JavaScript's own substring search. indexOf returns the first position of the pattern, or −1 if it isn't there [@mdn-indexof].",
+  "notes": [
+    "A second argument says where to start looking [@mdn-indexof]. Starting again one place after each match finds every match, overlapping ones included."
+  ],
+  "draftedBy": "ai"
+}

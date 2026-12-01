@@ -40,7 +40,7 @@
     {
       "when": "In everyday JavaScript",
       "use": null,
-      "why": "Use the built-in BigInt (write 123n or BigInt('123')), which represents integers too large for the number type [@mdn-bigint]. For decimals with many digits, use a library such as bignumber.js [@bignumber-js]."
+      "why": "Use the built-in BigInt (write 123n or BigInt('123')), which represents integers too large for the number type [@mdn-bigint]. For decimals with many digits, use a library such as bignumber.js [@bignumber-js].", "try": "builtin-bigint"
     },
     {
       "when": "Up to a few dozen digits, or one short factor",

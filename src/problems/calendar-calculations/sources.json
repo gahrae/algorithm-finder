@@ -21,5 +21,6 @@
   },
   "mdn-date": { "title": "Date", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date", "free": true, "kind": "docs" },
   "mdn-getday": { "title": "Date.prototype.getDay()", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getDay", "free": true, "kind": "docs" },
-  "mdn-temporal-plaindate": { "title": "Temporal.PlainDate", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainDate", "free": true, "kind": "docs" }
+  "mdn-temporal-plaindate": { "title": "Temporal.PlainDate", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainDate", "free": true, "kind": "docs" },
+  "mdn-date-setfullyear": {"title": "Date.prototype.setFullYear()", "authors": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/setFullYear", "free": true, "kind": "docs"}
 }

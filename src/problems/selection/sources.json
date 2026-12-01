@@ -35,5 +35,12 @@
     "url": "https://d3js.org/d3-array/sort#quickselect",
     "free": true,
     "kind": "docs"
+  },
+  "mdn-array-sort": {
+    "title": "Array.prototype.sort()",
+    "authors": "MDN Web Docs",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort",
+    "free": true,
+    "kind": "docs"
   }
 }

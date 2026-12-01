@@ -40,6 +40,12 @@ export async function problemView(problemId, focusAlgo) {
   const cites = new Citations();
   const family = familyOf(problem);
   const nameOf = (id) => content[id]?.name ?? id;
+  // Everyday JavaScript entries (built-ins the page recommends) run in the
+  // playground like algorithms, but get their own section and stay out of the
+  // Compare table.
+  const isEveryday = (m) => !!(m.meta.everyday || content[m.meta.id]?.everyday);
+  const algoModules = modules.filter((m) => !isEveryday(m));
+  const everydayModules = modules.filter(isEveryday);
 
   const playground = createPlayground({
     problem,
@@ -96,7 +102,7 @@ export async function problemView(problemId, focusAlgo) {
     compareTable(
       h(
         'tbody',
-        modules.map((m) => {
+        algoModules.map((m) => {
           const a = content[m.meta.id];
           if (!a) return null;
           return h(
@@ -125,9 +131,9 @@ export async function problemView(problemId, focusAlgo) {
         h(
           'li',
           h('strong', r.when, ': '),
-          r.use ? h('a', { href: `/problem/${problemId}/${r.use}/` }, nameOf(r.use)) : 'a dedicated library',
-          '. ',
+          r.use ? [h('a', { href: `/problem/${problemId}/${r.use}/` }, nameOf(r.use)), '. '] : r.try ? null : 'a dedicated library. ',
           h('span', { html: renderInline(r.why, cites) }),
+          r.try ? [' ', h('a.try-link', { href: `/problem/${problemId}/${r.try}/`, title: 'Opens it under Everyday JavaScript, where you can run it in the playground' }, `Try ${nameOf(r.try)}`)] : null,
         ),
       ),
     ),
@@ -147,9 +153,19 @@ export async function problemView(problemId, focusAlgo) {
     'algorithms',
     'The algorithms',
     h('p.algo-intro', 'Click an algorithm to read about it. ', toggleAll),
-    AUTHORING ? h('p.author-links', h('a', { href: `/author/?problem=${problemId}` }, '+ Add an algorithm')) : null,
-    modules.map((m) => algorithmSection(problemId, m, content[m.meta.id], cites, playground, toPlayground, content, m.meta.id === focusAlgo, code, { pm, problem })),
+    AUTHORING ? h('p.author-links', h('a', { href: `/author/?problem=${problemId}` }, '+ Add an algorithm'), h('a', { href: `/author/?problem=${problemId}&everyday=1` }, '+ Add an Everyday JavaScript entry')) : null,
+    algoModules.map((m) => algorithmSection(problemId, m, content[m.meta.id], cites, playground, toPlayground, content, m.meta.id === focusAlgo, code, { pm, problem })),
   );
+
+  // ---- 7b. Everyday JavaScript ----
+  const everyday = everydayModules.length
+    ? section(
+        'everyday',
+        'Everyday JavaScript',
+        h('p.everyday-intro', h('strong', 'These are not algorithms. '), 'They are what "Start here" recommends for everyday code: features built into JavaScript, so there is nothing to write yourself. Each one runs in the playground on the same input as the algorithms above, so you can try it and compare the answers.'),
+        everydayModules.map((m) => everydaySection(problemId, m, content[m.meta.id], cites, playground, toPlayground, m.meta.id === focusAlgo, code, { pm, problem })),
+      )
+    : null;
 
   // ---- 8. Worked example ----
   const example = problem.workedExample
@@ -217,14 +233,17 @@ export async function problemView(problemId, focusAlgo) {
       ['try', 'Try it'],
       ['compare', 'Compare'],
       ['algorithms', 'Algorithms'],
+      everyday ? ['everyday', 'Everyday JavaScript'] : null,
       ['example', 'Worked example'],
       ['related', 'Related'],
       ['libraries', 'Libraries'],
       ['references', 'References'],
-    ].map(([id, t]) => h('a', { href: `#${id}`, 'data-scroll': id }, t)),
+    ]
+      .filter(Boolean)
+      .map(([id, t]) => h('a', { href: `#${id}`, 'data-scroll': id }, t)),
   );
 
-  const page = h('div.problem-page', header, toc, recognise, guide, playgroundSection, compare, startHere, algoSections, example, related, libs, learn, refs);
+  const page = h('div.problem-page', header, toc, recognise, guide, playgroundSection, compare, startHere, algoSections, everyday, example, related, libs, learn, refs);
 
   // Preset buttons inside content load the playground.
   page.addEventListener('click', (evt) => {
@@ -406,6 +425,45 @@ function algorithmSection(problemId, module, a, cites, playground, toPlayground,
     h('details', h('summary', 'Why it works (or fails)'), para(a.correctness, cites), a.variantNote ? para(a.variantNote, cites) : null),
     sourcePanel(code, codePath, exampleTools({ pm, problem: { ...problem, id: problemId }, algo: module, name: () => a.name, code: () => code, preferred: () => a.example })),
     h('details', h('summary', 'History and further reading'), para(a.history, cites), h('ul', a.learnMore.map((l) => h('li', { html: sourceLine(l.source) + (l.locator ? ` <span class="muted">(${l.locator})</span>` : '') })))),
+    ),
+  );
+}
+
+/** An Everyday JavaScript entry: a built-in, with a short write-up and its code. No claims or analysis. */
+function everydaySection(problemId, module, a, cites, playground, toPlayground, open, sourceFiles, { pm, problem }) {
+  if (!a) return null;
+  const id = a.id;
+  const codePath = `src/problems/${problemId}/${id}.js`;
+  const code = sourceFiles[codePath] ?? '';
+  cites.cite(a.primarySource);
+  return h(
+    'details.algo.everyday#algo-' + id,
+    { 'data-algo': id, open },
+    h(
+      'summary.algo-head',
+      h('span.algo-title', h('h3', a.name), reviewBadge(`algorithm/${problemId}/${id}`), h('span.algo-facts', 'Built-in: ', h('code', a.builtin))),
+      h('span.algo-summary', { html: renderInline(a.summary, cites) }),
+    ),
+    h(
+      'div.algo-body',
+      AUTHORING ? h('p.author-links', h('a', { href: `/author/?problem=${problemId}&edit=${id}` }, 'Edit')) : null,
+      h('p.small.muted', 'Main source: ', h('span', { html: sourceLine(a.primarySource) })),
+      a.notes?.length ? h('ul.everyday-notes', a.notes.map((n) => para(n, cites, 'li'))) : null,
+      h(
+        'div.btn-row',
+        h(
+          'button.btn',
+          {
+            type: 'button',
+            onclick: () => {
+              playground.select([id]);
+              toPlayground();
+            },
+          },
+          'Run it in the playground',
+        ),
+      ),
+      sourcePanel(code, codePath, exampleTools({ pm, problem: { ...problem, id: problemId }, algo: module, name: () => a.name, code: () => code, preferred: () => a.example })),
     ),
   );
 }

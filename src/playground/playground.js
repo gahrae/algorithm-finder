@@ -93,7 +93,7 @@ export function createPlayground({ problem, algorithms, adapter, initialAlgo, us
         const full = !on && state.selected.length >= MAX_COMPARE;
         return h(
           'label.chip',
-          { class: on ? 'chip-on' : '', title: full ? 'Untick one first (three at most)' : '' },
+          { class: [on ? 'chip-on' : '', a.meta.everyday ? 'chip-everyday' : ''].filter(Boolean).join(' '), title: full ? 'Untick one first (three at most)' : a.meta.everyday ? 'Everyday JavaScript: a built-in, not an algorithm' : '' },
           h('input', { type: 'checkbox', checked: on, disabled: full, onchange: () => toggleAlgo(a.meta.id) }),
           a.meta.name,
         );

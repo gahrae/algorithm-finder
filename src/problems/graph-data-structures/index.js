@@ -7,8 +7,9 @@ import * as adjacencyMatrix from './adjacency-matrix.js';
 import * as adjacencyList from './adjacency-list.js';
 import * as edgeList from './edge-list.js';
 import { reference } from './common.js';
+import * as builtinMapOfSets from './builtin-map-of-sets.js';
 
-export const algorithms = [adjacencyMatrix, adjacencyList, edgeList];
+export const algorithms = [adjacencyMatrix, adjacencyList, edgeList, builtinMapOfSets];
 
 export { presets } from './presets.js';
 

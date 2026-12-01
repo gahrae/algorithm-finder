@@ -1,0 +1,14 @@
+{
+  "id": "builtin-indexof",
+  "problem": "searching",
+  "name": "Array indexOf",
+  "everyday": true,
+  "builtin": "Array.prototype.indexOf",
+  "primarySource": "mdn-array-indexof",
+  "summary": "JavaScript's own linear search. indexOf returns the first position of a value, or −1 if it isn't there [@mdn-array-indexof].",
+  "notes": [
+    "It compares with strict equality (===), so it never finds NaN [@mdn-array-indexof].",
+    "It looks at the items in turn from the front, like linear search above, so it works on any order. On sorted data, binary search needs far fewer probes."
+  ],
+  "draftedBy": "ai"
+}

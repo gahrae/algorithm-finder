@@ -23,7 +23,7 @@ export function exampleTools({ pm, problem, algo, name, code, preferred = () => 
     const { pickExample, exampleFiles } = await import('../lib/example.js');
     const example = pickExample(pm, mod, preferred());
     if (!example) throw new Error('It refuses or fails on every example input, so there is nothing to show in usage.js.');
-    return exampleFiles({ problemId: problem.id, problemName: problem.name, kind: pm.kind, algoId: mod.meta.id, algoName: name(), code: code(), load: loadSource, example, pageUrl: pageUrl() });
+    return exampleFiles({ problemId: problem.id, problemName: problem.name, kind: pm.kind, algoId: mod.meta.id, algoName: name(), code: code(), load: loadSource, example, pageUrl: pageUrl(), everyday: !!mod.meta.everyday });
   }
 
   const status = h('span.small.muted', { role: 'status' });

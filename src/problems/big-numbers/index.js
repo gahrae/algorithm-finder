@@ -7,8 +7,9 @@ import * as karatsuba from './karatsuba.js';
 import * as karatsubaHybrid from './karatsuba-hybrid.js';
 import { checkInput } from './digits.js';
 import { randomDigits } from './presets.js';
+import * as builtinBigint from './builtin-bigint.js';
 
-export const algorithms = [schoolbook, karatsuba, karatsubaHybrid];
+export const algorithms = [schoolbook, karatsuba, karatsubaHybrid, builtinBigint];
 
 export { presets } from './presets.js';
 

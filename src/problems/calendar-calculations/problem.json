@@ -41,7 +41,7 @@
     {
       "when": "In everyday JavaScript",
       "use": null,
-      "why": "Use the built-in date objects. getDay() returns 0 for Sunday to 6 for Saturday [@mdn-getday]. Watch out: the Date constructor reads a two-digit year as 19xx, so new Date(99, 5, 24) is 24 June 1999 [@mdn-date]. MDN now recommends Temporal for new code; Temporal.PlainDate is a calendar date with no time zone [@mdn-temporal-plaindate]."
+      "why": "Use the built-in date objects. getDay() returns 0 for Sunday to 6 for Saturday [@mdn-getday]. Watch out: the Date constructor reads a two-digit year as 19xx, so new Date(99, 5, 24) is 24 June 1999 [@mdn-date]. MDN now recommends Temporal for new code; Temporal.PlainDate is a calendar date with no time zone [@mdn-temporal-plaindate].", "try": "builtin-date"
     },
     {
       "when": "One weekday, in code",

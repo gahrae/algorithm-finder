@@ -45,7 +45,8 @@ Every problem page uses the same order:
 4. **Try it.** Shared input, up to three algorithms side by side, step-through with the pseudocode line highlighted, editable input, presets, results table, shareable URL
 5. Comparison table, "start here" recommendations
 6. One section per algorithm: intuition, cost and the reasoning behind it, guarantee, works well / falls short (each with a "Show me" preset), pseudocode, correctness, the exact JavaScript the playground runs, history
-7. Worked example, related problems by link type, libraries, learn more, numbered references
+7. Everyday JavaScript, on pages whose "start here" advice recommends a built-in (such as `Map` or `Array.prototype.sort`): the built-in, runnable in the playground next to the algorithms, with a short write-up. These are recommendations, not algorithms
+8. Worked example, related problems by link type, libraries, learn more, numbered references
 
 ## Project layout
 
@@ -54,7 +55,7 @@ src/problems/<problem>/          one folder per problem; nothing else needs edit
   problem.json                   page content
   index.js                       algorithms, input kind, presets, checks
   presets.js, sources.json       example inputs, problem-only sources
-  <algo>.js + <algo>.json        one pair per algorithm (code + write-up)
+  <algo>.js + <algo>.json        one pair per algorithm (code + write-up), or per Everyday JavaScript entry
 src/playground/kinds/            input kinds: points, graph, array, text, grid, records, number
 src/viz/                         drawings shared by the kinds
 src/views/                       pages
